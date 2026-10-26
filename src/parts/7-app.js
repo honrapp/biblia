@@ -1,0 +1,1320 @@
+/* =====================================================================
+   APRESENTAÇÃO — lê DATA e monta as páginas. Não contém conteúdo editorial.
+   ===================================================================== */
+"use strict";
+
+/* ---------- Utilitários ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* Normaliza para busca sem acentos, preservando o comprimento (posições alinhadas) */
+function fold(s) {
+  s = String(s ?? ""); let o = "";
+  for (let i = 0; i < s.length; i++) {
+    const n = s[i].normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    o += n.length === 1 ? n : (n[0] || " ");
+  }
+  return o;
+}
+const plain = t => String(t ?? "").replace(/\{\{(?:[gtp]:[^|}]+\|)?(.+?)\}\}/g, "$1").replace(/\*+/g, "");
+const fmtNum = n => n.toLocaleString("pt-BR");
+
+/* ---------- Ícones (outline) ---------- */
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  book: '<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/>',
+  library: '<path d="M5 4v16M9 4v16"/><path d="m13 5 4-1 3 15.5-4 1z"/><path d="M3 20h18"/>',
+  tag: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8" r="1.2"/>',
+  glossary: '<path d="M4 19V5a2 2 0 0 1 2-2h12v14H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h12"/><path d="M9 7h5M9 10.5h5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  left: '<path d="m15 6-6 6 6 6"/>',
+  right: '<path d="m9 6 6 6-6 6"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  map: '<path d="m3 6 6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 3.5v14.5M15 6v14.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+  sidebar: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/><path d="m15 10-2 2 2 2"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>'
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+/* ---------- Índices dos dados ---------- */
+const CAT = Object.fromEntries(DATA.categories.map(c => [c.id, c]));
+const BOOKS = DATA.books.map(([id, name, abbr, chapters, cat, aliases], i) =>
+  ({ id, name, abbr, chapters, cat, aliases, order: i, testament: CAT[cat].testament }));
+const BOOK = Object.fromEntries(BOOKS.map(b => [b.id, b]));
+const THEME = Object.fromEntries(DATA.themes.map(t => [t.id, t]));
+const GLOSS = Object.fromEntries(DATA.glossary.map(g => [g.id, g]));
+const SRC = Object.fromEntries(DATA.sources.map(s => [s.id, s]));
+const TEST = { at: "Antigo Testamento", nt: "Novo Testamento" };
+/* Texto bíblico (arquivo biblia-nvi.js, gerado de BibliaNVI.json) */
+const TEXT = window.NVI || null;
+const chText = (b, c) => (TEXT && TEXT.books[b.order] && TEXT.books[b.order][c - 1]) || null;
+/* "genesis-1" → { book, ch } (usado por temas e glossário) */
+const keyToCh = k => { const i = k.lastIndexOf("-"); return { book: BOOK[k.slice(0, i)], ch: +k.slice(i + 1) }; };
+const chLink = (k, extra = "") => { const { book, ch } = keyToCh(k); return `<a class="chip" href="#/biblia/${book.id}/${ch}">${esc(book.name)} ${ch}${extra}</a>`; };
+
+/* ---------- Validação da navegação (nomes, ordem, capítulos) ---------- */
+const VALID = (() => {
+  const at = BOOKS.filter(b => b.testament === "at"), nt = BOOKS.filter(b => b.testament === "nt");
+  const sum = a => a.reduce((s, b) => s + b.chapters, 0);
+  const ids = new Set(BOOKS.map(b => b.id));
+  const r = {
+    books: BOOKS.length, at: at.length, nt: nt.length, chaptersAT: sum(at), chaptersNT: sum(nt),
+    uniqueIds: ids.size === BOOKS.length,
+    text: !!TEXT,
+    textOk: !!TEXT && TEXT.books.length === BOOKS.length && BOOKS.every(b => TEXT.books[b.order].length === b.chapters),
+    verses: TEXT ? TEXT.books.reduce((s, b) => s + b.reduce((t, c) => t + c.length, 0), 0) : 0,
+    linksOk: true
+  };
+  r.ok = r.uniqueIds && (!TEXT || r.textOk) && Object.entries(DATA.expected).every(([k, v]) => r[k] === v);
+  if (!r.ok) console.warn("Validação da navegação falhou", r);
+  return r;
+})();
+
+/* ---------- Livros: nomes e abreviações ---------- */
+const keyOf = s => fold(s).replace(/[\s.º°ª]/g, "");
+const BOOK_KEYS = new Map();
+BOOKS.forEach(b => {
+  [b.name, b.abbr, b.id, ...b.aliases].forEach(k => {
+    const key = keyOf(k);
+    if (key === "jo" && b.id === "jo") return; /* “Jo” sem acento = João; “Jó” é tratado à parte */
+    if (!BOOK_KEYS.has(key)) BOOK_KEYS.set(key, b);
+  });
+});
+function lookupBook(raw) {
+  const r = String(raw).toLowerCase().replace(/[\s.]/g, "");
+  if (r === "jó" || r === "job") return BOOK.jo;
+  return BOOK_KEYS.get(keyOf(raw)) || null;
+}
+
+/* ---------- Referências bíblicas ---------- */
+const REF_RE = /^\s*([1-3]?\s*[^\d:]+?)\s*(\d+)?(?:\s*[:.,]\s*(\d+))?(?:\s*[-–]\s*(\d+))?(?:\s*[:.]\s*(\d+))?\s*$/;
+function parseRef(str) {
+  const m = String(str).match(REF_RE);
+  if (!m) return null;
+  const book = lookupBook(m[1]);
+  if (!book) return null;
+  const r = { book, ch: m[2] ? +m[2] : null, v: m[3] ? +m[3] : null };
+  if (m[4]) { if (r.v && m[5]) { r.chEnd = +m[4]; r.vEnd = +m[5]; } else if (r.v) r.vEnd = +m[4]; else r.chEnd = +m[4]; }
+  if (r.ch !== null && (r.ch < 1 || r.ch > book.chapters)) r.invalid = true;
+  return r;
+}
+function refUrl(r) {
+  if (!r.ch) return `#/livro/${r.book.id}`;
+  return `#/biblia/${r.book.id}/${r.ch}` + (r.v ? `?v=${r.v}${r.vEnd && !r.chEnd ? "-" + r.vEnd : ""}` : "");
+}
+function refLabel(r) {
+  let s = `${r.book.name}${r.ch ? " " + r.ch : ""}`;
+  if (r.v) s += `:${r.v}`;
+  if (r.vEnd) s += `–${r.chEnd ? r.chEnd + ":" : ""}${r.vEnd}`;
+  else if (r.chEnd) s += `–${r.chEnd}`;
+  return s;
+}
+function refHTML(label) {
+  const r = parseRef(label);
+  if (!r || r.invalid) { VALID.linksOk = false; console.warn("Referência não reconhecida:", label); return `<span>${esc(label)}</span>`; }
+  return `<a class="ref" href="${refUrl(r)}" title="${esc(refLabel(r))}">${esc(label)}</a>`;
+}
+
+/* ---------- Marcação editorial → HTML ---------- */
+function rich(t, para = true) {
+  let h = esc(t);
+  h = h.replace(/\{\{(.+?)\}\}/g, (all, inner) => {
+    const m = inner.match(/^([gtp]):([^|]+)\|(.+)$/);
+    if (m) {
+      const [, k, id, label] = m;
+      if (k === "g") { if (!GLOSS[id]) console.warn("Termo inexistente:", id); return `<a class="gl" href="#/glossario/${id}">${label}</a>`; }
+      if (k === "t") { if (!THEME[id]) console.warn("Tema inexistente:", id); return `<a class="th" href="#/temas/${id}">${label}</a>`; }
+      return `<a href="#/${id}">${label}</a>`;
+    }
+    return refHTML(inner.replace(/&#39;/g, "'"));
+  });
+  h = h.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+  return para ? h.split(/\n\n+/).map(p => `<p>${p}</p>`).join("") : h;
+}
+const inl = t => rich(t, false);
+
+/* ---------- Componentes ---------- */
+function seg(name, options, value, label, extra = "") {
+  return `<div class="seg" role="radiogroup" aria-label="${esc(label)}" data-seg="${name}" ${extra}>` +
+    options.map(([v, l]) => `<button type="button" role="radio" aria-checked="${v === value}" tabindex="${v === value ? 0 : -1}" data-v="${v}">${l}</button>`).join("") +
+    `<span class="ind" aria-hidden="true"></span></div>`;
+}
+function placeInd(s, animate = true) {
+  const on = s.querySelector('[aria-checked="true"]'), ind = s.querySelector(".ind");
+  if (!on || !ind || !on.offsetWidth) return;
+  if (!animate) ind.style.transition = "none";
+  ind.style.width = on.offsetWidth + "px";
+  ind.style.transform = `translateX(${on.offsetLeft - 2}px)`;
+  if (!animate) { ind.offsetWidth; ind.style.transition = ""; }
+  ind.style.left = "2px";
+}
+const placeAll = (root = document, animate = false) => $$(".seg", root).forEach(s => placeInd(s, animate));
+
+const crumbs = list => `<nav aria-label="Caminho de navegação"><ol class="crumbs">` +
+  list.map(([l, h], i) => `<li>${h && i < list.length - 1 ? `<a href="${h}">${esc(l)}</a>` : `<span aria-current="page">${esc(l)}</span>`}</li>`).join("") + `</ol></nav>`;
+
+function sec(id, title, body, letter = "") {
+  return `<section class="sec" id="${id}" aria-labelledby="h-${id}"><h2 id="h-${id}">${letter ? `<span class="l" aria-hidden="true">${letter}</span>` : ""}${esc(title)}</h2>${body}</section>`;
+}
+const notice = (html, ic = "info") => `<div class="notice" role="note">${icon(ic)}<div>${html}</div></div>`;
+const bookStatus = b => DATA.bookIntros[b.id]
+  ? `<span class="status on">Introdução</span>` : `<span class="status">Introdução ainda não preparada</span>`;
+function chGrid(b, current) {
+  let h = `<div class="ch-grid" role="list" aria-label="Capítulos de ${esc(b.name)}">`;
+  for (let i = 1; i <= b.chapters; i++)
+    h += `<a role="listitem" href="#/biblia/${b.id}/${i}" ${i === current ? 'aria-current="page"' : ""} aria-label="Ler ${esc(b.name)} ${i}">${i}</a>`;
+  return h + `</div>`;
+}
+function neighbor(b, c, dir) {
+  if (dir < 0) { if (c > 1) return [b, c - 1]; const p = BOOKS[b.order - 1]; return p ? [p, p.chapters] : null; }
+  if (c < b.chapters) return [b, c + 1]; const n = BOOKS[b.order + 1]; return n ? [n, 1] : null;
+}
+function bookPicker(b, c) {
+  const opts = BOOKS.map(x => `<option value="${x.id}" ${x.id === b.id ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+  let ch = `<option value="">Introdução</option>`;
+  for (let i = 1; i <= b.chapters; i++) ch += `<option value="${i}" ${i === c ? "selected" : ""}>Capítulo ${i}</option>`;
+  return `<div class="picker glass" role="group" aria-label="Escolher livro e capítulo">
+    <label for="pkBook">Livro</label><select class="select grow" id="pkBook" data-pick="book">${opts}</select>
+    <label for="pkCh">Capítulo</label><select class="select" id="pkCh" data-pick="ch">${ch}</select></div>`;
+}
+
+/* =====================================================================
+   PÁGINAS
+   ===================================================================== */
+const V = {};
+
+V.home = () => {
+  const at = BOOKS.filter(b => b.testament === "at"), nt = BOOKS.filter(b => b.testament === "nt");
+  const lib = t => DATA.categories.filter(c => c.testament === t).map(c => `<section><h3>${esc(c.name)}</h3><ul>` +
+    BOOKS.filter(b => b.cat === c.id).map(b => `<li><a href="#/livro/${b.id}">${esc(b.name)}</a></li>`).join("") + `</ul></section>`).join("");
+  const nIntros = Object.keys(DATA.bookIntros).length;
+  return {
+    title: "Início", crumbs: null,
+    html: `
+    <section class="home-hero">
+      <p class="eyebrow">Bíblia Sagrada · Nova Versão Internacional</p>
+      <h1 tabindex="-1">Mergulhe na Palavra. <em>Conheça Jesus</em> mais de perto.</h1>
+      <p class="lede">Toda a Escritura conta uma única história que encontra seu centro em Jesus. Leia a Bíblia, descubra o contexto de cada livro, percorra os lugares no mapa e deixe que cada passagem fale com você hoje.</p>
+      <blockquote class="home-verse">${passagePreview("Jo 5:39", 1).replace('<blockquote class="vq">', "").replace("</blockquote>", "")}<cite>João 5:39</cite></blockquote>
+      <form role="search" data-search action="#" style="position:relative">
+        <label class="sr-only" for="homeQ">Buscar no guia</label>
+        <div class="field big">${icon("search")}<input id="homeQ" type="search" placeholder="Busque um livro, capítulo, tema ou palavra" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeSuggest"></div>
+        <div class="suggest" id="homeSuggest" role="listbox" aria-label="Sugestões" hidden></div>
+      </form>
+      <p class="hint">Experimente: <button type="button" data-try="Jo 3:16">Jo 3:16</button> · <button type="button" data-try="Salmo 23">Salmo 23</button> · <button type="button" data-try="imagem de Deus">imagem de Deus</button> · <button type="button" data-try="misericordia">misericordia</button></p>
+      <div class="row" style="margin-top:20px"><a class="btn primary" href="#/biblia/joao/1">${icon("book")}Começar pelo Evangelho de João</a><a class="btn" href="#/biblia">${icon("book")}Abrir a Bíblia</a><a class="btn" href="#/atlas">${icon("map")}Explorar o Atlas</a></div>
+    </section>
+
+    <div class="testaments">
+      <a class="testament glass" href="#/testamento/at"><p class="meta">${at.length} livros · ${fmtNum(VALID.chaptersAT)} capítulos</p><h2>Antigo Testamento</h2><p>Da criação ao período após o exílio: Lei, livros históricos, poesia e sabedoria, e profetas.</p></a>
+      <a class="testament glass" href="#/testamento/nt"><p class="meta">${nt.length} livros · ${fmtNum(VALID.chaptersNT)} capítulos</p><h2>Novo Testamento</h2><p>A vida de Jesus, a expansão da igreja, as cartas e a esperança da nova criação.</p></a>
+    </div>
+
+    <section class="home-sec" aria-labelledby="h-como">
+      <h2 id="h-como">Como consultar</h2>
+      <ol class="steps">
+        <li><span><strong>Busque</strong> um livro (“Gênesis”, “Gn”), uma referência (“Gn 3:15”, “Salmo 23”), um tema ou qualquer palavra do texto bíblico. Acentos e maiúsculas são ignorados.</span></li>
+        <li><span><strong>Leia</strong> na tela Bíblia: escolha livro e capítulo, avance com as setas e toque nos versículos para copiar ou compartilhar.</span></li>
+        <li><span><strong>Aprofunde</strong> na introdução de cada livro: autoria, data, contexto, estrutura, versículos-chave e conexões.</span></li>
+        <li><span><strong>Observe as marcações:</strong> referências bíblicas aparecem como ${refHTML("Gn 1:1")} e abrem o texto; termos sublinhados levam ao glossário.</span></li>
+      </ol>
+    </section>
+
+    <section class="home-sec" aria-labelledby="h-areas">
+      <h2 id="h-areas">Para entender o conjunto</h2>
+      <div class="shortcuts">
+        <a href="#/visao-geral">${icon("compass")}Visão Geral<small>Organização, narrativa, gêneros e contexto</small></a>
+        <a href="#/temas">${icon("tag")}Temas Bíblicos<small>Assuntos que atravessam os livros</small></a>
+        <a href="#/glossario">${icon("glossary")}Glossário<small>Termos, costumes e instituições</small></a>
+        <a href="#/linha-do-tempo">${icon("clock")}Linha do Tempo<small>Períodos, eventos e composição</small></a>
+        <a href="#/atlas">${icon("map")}Atlas Bíblico<small>Mapa dos principais acontecimentos</small></a>
+      </div>
+    </section>
+
+    <section class="home-sec" aria-labelledby="h-lib">
+      <h2 id="h-lib">Livros por categoria literária</h2>
+      <p class="muted small">Cada livro abre sua introdução (${nIntros} de ${BOOKS.length} preparadas), com acesso direto aos capítulos.</p>
+      <h3 class="eyebrow" style="margin-top:20px">Antigo Testamento</h3>
+      <div class="library">${lib("at")}</div>
+      <h3 class="eyebrow" style="margin-top:12px">Novo Testamento</h3>
+      <div class="library">${lib("nt")}</div>
+    </section>`
+  };
+};
+
+V.overview = () => {
+  const O = DATA.overview;
+  const KIND = { narrativa: "Resumo da narrativa", historia: "Informação histórica", teologia: "Interpretação teológica", leitura: "Orientação de leitura" };
+  return {
+    title: "Visão Geral", crumbs: [["Início", "#/"], ["Visão Geral"]],
+    toc: O.sections.map(s => ({ id: s.id, label: s.title })),
+    html: `<header class="page-head"><p class="eyebrow">Visão geral</p><h1 tabindex="-1">A Bíblia em perspectiva</h1><p class="lede">${inl(O.intro)}</p>
+      <div class="legend" aria-label="Legenda dos tipos de conteúdo">${Object.entries(KIND).map(([k, l]) => `<span class="kind ${k}">${l}</span>`).join("")}</div></header>` +
+      `<div class="board">${O.sections.map((s, i) => qcard(s.id, s.title, ["book", "library", "clock", "tag", "glossary", "map", "link", "list"][i % 8], s.blocks.map(b => `<div class="block"><span class="kind ${b.kind}">${KIND[b.kind]}</span>${chunk(b.text)}</div>`).join(""), s.blocks.length > 4 ? "wide" : "")).join("")}</div>`
+  };
+};
+
+V.testament = t => {
+  t = t === "nt" ? "nt" : "at";
+  const panel = tt => `<div data-panel="${tt}" ${tt !== t ? "hidden" : ""}>` + DATA.categories.filter(c => c.testament === tt).map(c => `
+    <section class="sec" aria-labelledby="h-${c.id}"><h2 id="h-${c.id}">${esc(c.name)}</h2><p class="muted">${esc(c.desc)}</p>
+    <ul class="lines">${BOOKS.filter(b => b.cat === c.id).map(b => `<li class="book-row"><a href="#/livro/${b.id}">${esc(b.name)}</a><span class="small muted">${b.chapters} cap.</span><a class="btn sm" href="#/biblia/${b.id}/1">Ler</a></li>`).join("")}</ul></section>`).join("") + `</div>`;
+  return {
+    title: TEST[t], crumbs: [["Início", "#/"], [TEST[t]]],
+    html: `<header class="page-head"><p class="eyebrow">Testamentos</p><h1 tabindex="-1">${TEST[t]}</h1><p class="lede">Escolha um livro para ver a introdução ou comece a leitura. A ordem segue a NVI.</p>
+      ${seg("testament-page", [["at", "Antigo Testamento"], ["nt", "Novo Testamento"]], t, "Testamento", 'data-href="#/testamento/"')}</header>
+      <div data-panels>${panel("at")}${panel("nt")}</div>`
+  };
+};
+
+/* Divide um texto longo em parágrafos curtos (2 frases ou ~280 caracteres) para leitura em quadros */
+const ABBR = /(?:^|\s)(?:séc|sécs|c|cf|ex|v|vv|cap|caps|aprox|p|pp|ss|sr|sra|dr|st|a\.C|d\.C|[A-ZÀ-Ý])$/;
+function chunk(text, maxLen = 280) {
+  if (!text) return "";
+  return String(text).split(/\n\n+/).map(par => {
+    const sents = []; let start = 0;
+    for (const m of par.matchAll(/[.!?…]["”’)]?\s+(?=[A-ZÀ-Ý“"(¿])/g)) {
+      const end = m.index + m[0].trimEnd().length;
+      const before = par.slice(start, m.index);
+      if (ABBR.test(before.replace(/\{\{[^}]*\}\}/g, "x"))) continue;
+      sents.push(par.slice(start, end)); start = m.index + m[0].length;
+    }
+    sents.push(par.slice(start));
+    const out = []; let cur = "";
+    sents.forEach(s => { if (cur && (cur.length + s.length > maxLen)) { out.push(cur); cur = s; } else cur = cur ? cur + " " + s : s; });
+    if (cur) out.push(cur);
+    return out.map(p => `<p>${inl(p)}</p>`).join("");
+  }).join("");
+}
+/* Quadro de conteúdo */
+const qcard = (id, title, ic, body, cls = "") =>
+  `<section class="qcard glass ${cls}" id="${id}" aria-labelledby="h-${id}"><h2 id="h-${id}"><span class="qi" aria-hidden="true">${icon(ic)}</span>${esc(title)}</h2>${body}</section>`;
+/* Prévia breve do texto da NVI de uma passagem (até 3 versículos; intervalos maiores mostram o início) */
+function passagePreview(ref, max = 3) {
+  const r = parseRef(ref); if (!r || !r.ch || r.chEnd) return "";
+  const vs = chText(r.book, r.ch); if (!vs) return "";
+  const a = r.v || 1, z = Math.min(r.v ? (r.vEnd || r.v) : 1, vs.length);
+  if (a > vs.length) return "";
+  const end = Math.min(z, a + max - 1);
+  const html = vs.slice(a - 1, end).map((t, i) => (end > a ? `<sup>${a + i}</sup>` : "") + verseHTML(t)).join(" ");
+  return `<blockquote class="vq">${html}${end < z || !r.v ? " …" : ""}</blockquote>`;
+}
+
+V.books = view => {
+  view = view === "az" ? "az" : "cat";
+  const card = b => {
+    const I = DATA.bookIntros[b.id];
+    return `<article class="bcard glass" data-filter="${esc(fold(b.name + " " + b.abbr + " " + (I ? I.keyword : "")))}">
+      <header><span class="babbr" aria-hidden="true">${esc(b.abbr)}</span><div><h3><a href="#/livro/${b.id}">${esc(b.name)}</a></h3><p class="bmeta">${b.chapters} ${b.chapters > 1 ? "capítulos" : "capítulo"}</p></div></header>
+      ${I ? `<p class="bkey">${esc(I.keyword)}</p><p class="bmsg">${esc(plain(I.message))}</p>` : `<p class="bmsg muted">Introdução ainda não preparada.</p>`}
+      <div class="bact"><a class="btn sm" href="#/livro/${b.id}" aria-label="Introdução de ${esc(b.name)}">${icon("info")}Introdução</a><a class="btn sm primary" href="#/biblia/${b.id}/1" aria-label="Ler ${esc(b.name)}">${icon("book")}Ler</a></div>
+    </article>`;
+  };
+  const byCat = ["at", "nt"].map(t => `<h2 class="tgroup">${TEST[t]}</h2>` + DATA.categories.filter(c => c.testament === t).map(c =>
+    `<section class="bgroup" aria-labelledby="h-${c.id}"><h3 id="h-${c.id}" class="cat-title">${esc(c.name)} <span>${BOOKS.filter(b => b.cat === c.id).length} livros</span></h3><p class="muted small">${esc(c.desc)}</p>
+     <div class="bgrid">${BOOKS.filter(b => b.cat === c.id).map(card).join("")}</div></section>`).join("")).join("");
+  const az = [...BOOKS].sort((a, b) => fold(a.name.replace(/^\d/, "")).localeCompare(fold(b.name.replace(/^\d/, ""))) || a.name.localeCompare(b.name));
+  const table = `<div class="tbl-wrap glass"><table class="books"><thead><tr><th scope="col">Livro</th><th scope="col">Abrev.</th><th scope="col" class="hide-sm">Categoria</th><th scope="col" class="n">Cap.</th><th scope="col" class="hide-sm">Palavra central</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead><tbody>` +
+    az.map(b => `<tr data-filter="${esc(fold(b.name + " " + b.abbr + " " + (DATA.bookIntros[b.id]?.keyword || "")))}"><td><a href="#/livro/${b.id}">${esc(b.name)}</a><span class="small muted"> · ${b.testament.toUpperCase()}</span></td><td>${esc(b.abbr)}</td><td class="hide-sm">${esc(CAT[b.cat].name)}</td><td class="n">${b.chapters}</td><td class="hide-sm">${esc(DATA.bookIntros[b.id]?.keyword || "—")}</td><td class="nowrap"><a href="#/livro/${b.id}">Introdução</a> · <a href="#/biblia/${b.id}/1">Ler</a></td></tr>`).join("") + `</tbody></table></div>`;
+  return {
+    title: "Livros da Bíblia", crumbs: [["Início", "#/"], ["Livros da Bíblia"]],
+    html: `<header class="page-head"><p class="eyebrow">Livros da Bíblia</p><h1 tabindex="-1">Os 66 livros</h1>
+      <p class="lede">Cada livro tem uma introdução (quem escreveu, quando, para quem, estrutura e mensagem) e o texto completo para leitura. Use a palavra central para ter uma ideia rápida do livro.</p>
+      <div class="toolbar">${seg("books-view", [["cat", "Por categoria"], ["az", "Lista A–Z"]], view, "Organização da lista", 'data-param="view"')}
+      <div class="field"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS.search}</svg><input type="search" id="bookFilter" placeholder="Filtrar por nome, abreviação ou palavra central" aria-label="Filtrar livros" autocomplete="off"></div></div>
+      <p class="small muted" id="bookCount" role="status"></p></header>
+      <div data-panels><div data-panel="cat" ${view !== "cat" ? "hidden" : ""}>${byCat}</div><div data-panel="az" ${view !== "az" ? "hidden" : ""}>${table}</div></div>`
+  };
+};
+
+V.book = b => {
+  const I = DATA.bookIntros[b.id], c = CAT[b.cat];
+  const prevB = BOOKS[b.order - 1], nextB = BOOKS[b.order + 1];
+  const base = [["Início", "#/"], ["Livros", "#/livros"], [b.name]];
+  const head = `<header class="page-head book-head"><p class="eyebrow">${TEST[b.testament]} · ${esc(c.name)}</p><h1 tabindex="-1">${esc(b.name)}</h1>
+    <div class="row"><a class="btn primary" href="#/biblia/${b.id}/1">${icon("book")}Ler ${esc(b.name)}</a><a class="btn" href="#capitulos" data-sec="capitulos">${icon("list")}Escolher capítulo</a></div></header>`;
+  const pager = `<nav class="pager" aria-label="Outros livros">
+    ${prevB ? `<a class="prev" href="#/livro/${prevB.id}" rel="prev"><small>Livro anterior</small><span>${esc(prevB.name)}</span></a>` : "<span></span>"}
+    <a class="mid" href="#/livros"><small>Índice</small><span>Livros</span></a>
+    ${nextB ? `<a class="next" href="#/livro/${nextB.id}" rel="next"><small>Próximo livro</small><span>${esc(nextB.name)}</span></a>` : "<span></span>"}</nav>`;
+  const facts = [["Testamento", TEST[b.testament]], ["Categoria", c.name], ["Capítulos", b.chapters], ["Abreviação", b.abbr]];
+  const factsHTML = `<dl class="facts">${facts.map(([k, v]) => `<div class="fact glass"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  if (!I) {
+    return { title: b.name, crumbs: base, toc: [{ id: "capitulos", label: "Capítulos" }],
+      html: head + factsHTML + notice(`<p><strong>Introdução ainda não preparada.</strong> O texto de ${esc(b.name)} já pode ser lido.</p>`, "alert") + qcard("capitulos", "Capítulos", "list", chGrid(b), "wide") + pager };
+  }
+  const authorship = I.authorship.map(a => `<h3>${esc(a.label)}</h3>${chunk(a.text)}`).join("");
+  const themes = `${I.themes.length ? `<p class="chips">${I.themes.map(t => THEME[t] ? `<a class="chip" href="#/temas/${t}">${esc(THEME[t].title)}</a>` : "").join("")}</p>` : ""}${chunk(I.themesText)}`;
+  const structure = `<ol class="steps-h">${I.structure.map((s, i) => `<li><span class="sn">${i + 1}</span><div><p class="rng">${esc(s.range)}</p><h3>${esc(s.title)}</h3><p>${refHTML(s.ref)}</p></div></li>`).join("")}</ol>${I.structureNote ? `<p class="small muted" style="margin-top:12px">${inl(I.structureNote)}</p>` : ""}`;
+  const keyv = `<div class="kv-grid">${I.keyVerses.map(k => `<article class="kv">${refHTML(k.ref)}${passagePreview(k.ref)}<p>${inl(k.why)}</p></article>`).join("")}</div>`;
+  const conn = `<ul class="conn">${I.connections.map(k => `<li>${refHTML(k.ref)}<p>${inl(k.text)}</p></li>`).join("")}</ul>`;
+  const S = [
+    ["autoria", "Autoria", "info", authorship],
+    ["data", "Data ou período", "clock", chunk(I.date)],
+    ["destinatarios", "Destinatários", "users", chunk(I.audience)],
+    ["genero", "Gênero literário", "glossary", chunk(I.genre)],
+    ["proposito", "Propósito", "target", chunk(I.purpose)],
+    ["contexto", "Contexto histórico e cultural", "compass", chunk(I.context)],
+    ["personagens", "Personagens", "users", chunk(I.people)],
+    ["lugares", "Lugares", "map", chunk(I.places)],
+    ["temas", "Temas principais", "tag", themes],
+    ["contribuicao", "Contribuição para a Bíblia", "layers", chunk(I.contribution)]
+  ];
+  const toc = [["resumo", "Resumo"], ...S.map(([id, l]) => [id, l]), ["estrutura", "Estrutura"], ["versiculos", "Versículos-chave"], ["conexoes", "Conexões"], ["licoes", "Lições"], ["capitulos", "Capítulos"], ["fontes", "Fontes"]];
+  return {
+    title: `${b.name} — introdução`, crumbs: base,
+    toc: toc.map(([id, label]) => ({ id, label })),
+    html: head +
+      `<section class="intro-hero glass" id="resumo" aria-label="Resumo do livro">
+        <div class="ih-key"><p class="eyebrow">Palavra central</p><p class="keyword">${esc(I.keyword)}</p></div>
+        <div class="ih-msg"><p class="eyebrow">Mensagem central</p><p class="message">${inl(I.message)}</p></div>
+        <div class="ih-sum"><p class="eyebrow">Resumo</p>${chunk(I.summary, 240)}</div>
+      </section>` + factsHTML +
+      `<p class="small muted" style="margin:0 0 12px">Nome: ${inl(I.name)}</p>` +
+      `<div class="board">${S.map(([id, l, ic, h]) => qcard(id, l, ic, h)).join("")}</div>` +
+      qcard("estrutura", "Estrutura do livro", "list", structure, "wide") +
+      qcard("versiculos", "Versículos-chave", "book", keyv, "wide") +
+      qcard("conexoes", "Conexões com outros livros", "link", conn, "wide") +
+      qcard("licoes", "Lições para o leitor atual", "heart", chunk(I.lessons), "wide accent") +
+      qcard("capitulos", "Capítulos", "list", chGrid(b), "wide") +
+      qcard("fontes", "Fontes utilizadas", "info", sourcesList(I.sources), "wide") + pager
+  };
+};
+
+function sourcesList(ids) {
+  return `<ul class="lines">${ids.map(id => SRC[id]).map(s => `<li><strong class="small" style="color:var(--gold);text-transform:uppercase;letter-spacing:.05em">${esc(s.kind)}</strong><br>${esc(s.ref)}<br><span class="small muted">${esc(s.note)}</span></li>`).join("")}</ul>
+    <p class="small muted">As obras foram usadas como referência de conhecimento geral; o guia não as cita literalmente. Veja os <a href="#/sobre?s=criterios">critérios editoriais</a>.</p>`;
+}
+
+/* ---------- Texto bíblico ---------- */
+/* Formata um versículo: SENHOR em versalete, [Pausa] discreto */
+const verseHTML = t => esc(t).replace(/\bSENHOR\b/g, '<span class="sc">Senhor</span>').replace(/\[(Pausa)\]/g, '<span class="selah">$1</span>');
+function verseRange(r) {
+  if (!r || !r.ch || r.chEnd) return null;
+  const vs = chText(r.book, r.ch); if (!vs || !r.v) return null;
+  const a = r.v, z = Math.min(r.vEnd || r.v, vs.length);
+  if (a > vs.length) return null;
+  return vs.slice(a - 1, z).map((t, i) => (z > a ? `<sup>${a + i}</sup>` : "") + verseHTML(t)).join(" ");
+}
+/* Trecho breve do texto da NVI abaixo de um versículo-chave (até 3 versículos) */
+function versePreview(ref) {
+  const r = parseRef(ref); if (!r || !r.v || (r.vEnd && r.vEnd - r.v > 2)) return "";
+  const h = verseRange(r); return h ? `<blockquote class="vq">${h}</blockquote>` : "";
+}
+
+V.reader = (b, n, vparam) => {
+  const vs = chText(b, n);
+  const prev = neighbor(b, n, -1), next = neighbor(b, n, 1);
+  let sel = [];
+  if (vparam) { const [a, z] = String(vparam).split("-").map(Number); if (a) for (let i = a; i <= (z || a); i++) sel.push(i); }
+  const mode = prefs.read || "flow";
+  const head = `<div class="rbar glass" role="toolbar" aria-label="Navegação de leitura">
+      <a class="icon-btn" ${prev ? `href="#/biblia/${prev[0].id}/${prev[1]}" aria-label="Capítulo anterior: ${esc(prev[0].name)} ${prev[1]}"` : 'aria-disabled="true" aria-label="Não há capítulo anterior"'}>${icon("left")}</a>
+      <button class="rpick" type="button" id="readerPick" aria-haspopup="dialog">${esc(b.name)} ${n}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="icon-btn" ${next ? `href="#/biblia/${next[0].id}/${next[1]}" aria-label="Próximo capítulo: ${esc(next[0].name)} ${next[1]}"` : 'aria-disabled="true" aria-label="Não há próximo capítulo"'}>${icon("right")}</a>
+      <span class="rbar-sp"></span>
+      <span class="rver" title="Nova Versão Internacional">NVI</span>
+      ${seg("read-mode", [["flow", "Corrido"], ["lines", "Versículos"]], mode, "Disposição do texto")}
+      <a class="btn sm" href="#/livro/${b.id}">${icon("info")}<span class="hide-xs">Sobre o livro</span></a>
+    </div>`;
+  if (!vs) {
+    return { title: `${b.name} ${n}`, crumbs: [["Início", "#/"], ["Bíblia", "#/biblia"], [`${b.name} ${n}`]], reader: true,
+      html: head + notice(`<p><strong>Texto bíblico indisponível.</strong> O arquivo <code>biblia-nvi.js</code> não foi encontrado na mesma pasta do guia. Ele é gerado a partir de BibliaNVI.json.</p>`, "alert") };
+  }
+  const invalid = sel.length && sel[0] > vs.length;
+  const body = vs.map((t, i) => `<span class="v${sel.includes(i + 1) ? " hl" : ""}" id="v${i + 1}" data-v="${i + 1}"><sup class="vn">${i + 1}</sup>${verseHTML(t)}</span>`).join(mode === "lines" ? "" : " ");
+  return {
+    title: `${b.name} ${n} (NVI)`, crumbs: [["Início", "#/"], ["Bíblia", "#/biblia"], [b.name, `#/livro/${b.id}`], [`Capítulo ${n}`]], reader: true,
+    html: head + (invalid ? notice(`<p>${esc(b.name)} ${n} tem ${vs.length} versículos; o versículo ${sel[0]} não existe nesse capítulo.</p>`, "alert") : "") +
+      `<article class="rtext ${mode}" lang="pt-BR" aria-labelledby="rTitle">
+        <h1 id="rTitle" tabindex="-1"><span class="rbook">${esc(b.name)}</span><span class="rnum">${n}</span></h1>
+        ${n === 1 && DATA.bookIntros[b.id] ? `<aside class="rintro glass"><p class="eyebrow">Sobre ${esc(b.name)} · ${esc(DATA.bookIntros[b.id].keyword)}</p><p>${inl(DATA.bookIntros[b.id].message)}</p><a href="#/livro/${b.id}">Ler a introdução do livro →</a></aside>` : ""}
+        <div class="rbody" data-book="${b.id}" data-ch="${n}">${body}</div>
+        <p class="rcopy">Nova Versão Internacional (NVI) · Biblica, Inc. Toque em um versículo para selecioná-lo.</p>
+      </article>
+      <nav class="rnav" aria-label="Capítulos">
+        ${prev ? `<a class="rnav-btn" rel="prev" href="#/biblia/${prev[0].id}/${prev[1]}" aria-label="Capítulo anterior: ${esc(prev[0].name)} ${prev[1]}">${icon("left")}</a>` : "<span></span>"}
+        ${next ? `<a class="rnav-btn" rel="next" href="#/biblia/${next[0].id}/${next[1]}" aria-label="Próximo capítulo: ${esc(next[0].name)} ${next[1]}">${icon("right")}</a>` : "<span></span>"}
+      </nav>`
+  };
+};
+
+const THEME_GROUPS = ["Deus", "Ser humano", "Salvação", "Povo de Deus", "Reino e esperança", "Vida diante de Deus"];
+V.themes = () => {
+  const groups = [...THEME_GROUPS, ...new Set(DATA.themes.map(t => t.group).filter(g => g && !THEME_GROUPS.includes(g)))];
+  const card = t => `<a class="tcard glass" href="#/temas/${t.id}"><strong>${esc(t.title)}</strong><span>${esc(t.summary)}</span><small>${(t.passages || []).length} passagens · ${(t.books || []).length} livros</small></a>`;
+  const list = groups.map(g => { const ts = DATA.themes.filter(t => (t.group || "Outros") === g); return ts.length ? `<section class="tgroup-sec" id="g-${fold(g).replace(/\W+/g, "-")}"><h2 class="cat-title">${esc(g)} <span>${ts.length} temas</span></h2><div class="index-list">${ts.map(card).join("")}</div></section>` : ""; }).join("");
+  return {
+    title: "Temas Bíblicos", crumbs: [["Início", "#/"], ["Temas Bíblicos"]],
+    toc: groups.filter(g => DATA.themes.some(t => t.group === g)).map(g => ({ id: "g-" + fold(g).replace(/\W+/g, "-"), label: g })),
+    html: `<header class="page-head"><p class="eyebrow">Temas bíblicos</p><h1 tabindex="-1">Índice de assuntos</h1>
+      <p class="lede">${DATA.themes.length} temas que atravessam a Bíblia, com explicação, diferentes sentidos de cada conceito, passagens comentadas e os livros em que cada tema se destaca.</p>
+      <div class="toolbar"><div class="field"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS.search}</svg><input type="search" id="themeFilter" placeholder="Filtrar temas" aria-label="Filtrar temas" autocomplete="off"></div></div></header>${list}`
+  };
+};
+
+V.theme = t => {
+  const terms = DATA.glossary.filter(g => (g.def || "").includes(`{{t:${t.id}|`) || (t.intro || "").includes(`{{g:${g.id}|`));
+  const S = [
+    ["introducao", "Introdução", "info", chunk(t.intro, 320), "wide"],
+    ["usos", "Usos e sentidos", "glossary", `<dl class="def">${(t.usages || []).map(u => `<dt>${esc(u.label)}</dt><dd>${inl(u.text)}</dd>`).join("")}</dl>`, ""],
+    ["livros", "Livros em que se destaca", "library", `<div class="mini-books">${(t.books || []).map(id => { const b = BOOK[id], I = DATA.bookIntros[id]; return `<a href="#/livro/${id}"><strong>${esc(b.name)}</strong>${I ? `<span>${esc(I.keyword)}</span>` : ""}</a>`; }).join("")}</div>
+      ${(t.chapters || []).length ? `<h3>Leia na Bíblia</h3><p class="chips">${t.chapters.map(k => chLink(k)).join("")}</p>` : ""}`, ""],
+    ["passagens", "Passagens relacionadas", "book", `<div class="kv-grid">${(t.passages || []).map(p => `<article class="kv">${refHTML(p.ref)}${passagePreview(p.ref, 2)}<p>${inl(p.context)}</p></article>`).join("")}</div>`, "wide"]
+  ];
+  if (t.application) S.push(["aplicacao", "Para a vida hoje", "heart", chunk(t.application), "wide accent"]);
+  const rel = (t.related || []).filter(id => THEME[id]);
+  S.push(["relacionados", "Veja também", "link", `${rel.length ? `<h3>Temas relacionados</h3><p class="chips">${rel.map(id => `<a class="chip" href="#/temas/${id}">${esc(THEME[id].title)}</a>`).join("")}</p>` : ""}
+    ${terms.length ? `<h3>Termos do glossário</h3><p class="chips">${terms.map(g => `<a class="chip" href="#/glossario/${g.id}">${esc(g.term)}</a>`).join("")}</p>` : ""}
+    <h3>Outros temas do grupo ${esc(t.group || "")}</h3><p class="chips">${DATA.themes.filter(x => x.group === t.group && x.id !== t.id).map(x => `<a class="chip" href="#/temas/${x.id}">${esc(x.title)}</a>`).join("")}</p>`, "wide"]);
+  return {
+    title: t.title, crumbs: [["Início", "#/"], ["Temas Bíblicos", "#/temas"], [t.title]],
+    toc: S.map(([id, l]) => ({ id, label: l })),
+    html: `<header class="page-head"><p class="eyebrow">Tema bíblico · ${esc(t.group || "")}</p><h1 tabindex="-1">${esc(t.title)}</h1><p class="lede">${esc(t.summary)}</p></header>
+      <div class="board">${S.map(([id, l, ic, h, cls]) => qcard(id, l, ic, h, cls)).join("")}</div>`
+  };
+};
+
+V.glossary = view => {
+  view = view === "cat" ? "cat" : "az";
+  const sorted = [...DATA.glossary].sort((a, b) => fold(a.term).localeCompare(fold(b.term)));
+  const item = g => `<a class="gcard glass" href="#/glossario/${g.id}" data-filter="${esc(fold(g.term + " " + g.cat + " " + plain(g.original || "")))}"><strong>${esc(g.term)}</strong><span>${esc(plain(g.def).slice(0, 110))}…</span><small>${esc(g.cat)}</small></a>`;
+  const letters = {}; sorted.forEach(g => (letters[fold(g.term)[0].toUpperCase()] ||= []).push(g));
+  const cats = {}; sorted.forEach(g => (cats[g.cat] ||= []).push(g));
+  return {
+    title: "Glossário", crumbs: [["Início", "#/"], ["Glossário"]],
+    html: `<header class="page-head"><p class="eyebrow">Glossário</p><h1 tabindex="-1">Termos, conceitos e costumes</h1>
+      <p class="lede">${DATA.glossary.length} termos com definições acessíveis: palavras hebraicas e gregas, conceitos, festas, instituições, grupos, lugares, moedas e medidas — com referências e ligações para o texto bíblico.</p>
+      <div class="toolbar">${seg("gloss-view", [["az", "A–Z"], ["cat", "Por categoria"]], view, "Organização do glossário", 'data-param="view"')}
+      <div class="field"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS.search}</svg><input type="search" id="glossFilter" placeholder="Filtrar termos" aria-label="Filtrar termos" autocomplete="off"></div></div>
+      <nav class="az" aria-label="Letras">${Object.keys(letters).map(l => `<a href="#/glossario" data-jump="L-${l}">${l}</a>`).join("")}</nav>
+      <p class="small muted" id="glossCount" role="status"></p></header>
+      <div data-panels>
+      <div data-panel="az" ${view !== "az" ? "hidden" : ""}>${Object.entries(letters).map(([l, gs]) => `<section class="gsec"><h2 class="letter" id="L-${l}">${l}</h2><div class="index-list">${gs.map(item).join("")}</div></section>`).join("")}</div>
+      <div data-panel="cat" ${view !== "cat" ? "hidden" : ""}>${Object.keys(cats).sort((a, b) => a.localeCompare(b, "pt")).map(c => `<section class="gsec"><h2 class="cat-title">${esc(c)} <span>${cats[c].length}</span></h2><div class="index-list">${cats[c].map(item).join("")}</div></section>`).join("")}</div></div>`
+  };
+};
+
+V.term = g => {
+  const refs = (g.refs || []);
+  const see = (g.see || []).filter(id => GLOSS[id]);
+  const themes = DATA.themes.filter(t => (t.intro || "").includes(`{{g:${g.id}|`) || (g.def || "").includes(`{{t:${t.id}|`));
+  const sameCat = DATA.glossary.filter(x => x.cat === g.cat && x.id !== g.id).slice(0, 12);
+  return {
+    title: g.term, crumbs: [["Início", "#/"], ["Glossário", "#/glossario"], [g.term]],
+    html: `<header class="page-head"><p class="eyebrow">Glossário · ${esc(g.cat)}</p><h1 tabindex="-1">${esc(g.term)}</h1>${g.original ? `<p class="orig">${inl(g.original)}</p>` : ""}</header>
+      <div class="board">` +
+      qcard("definicao", "Definição", "glossary", chunk(g.def, 320), "wide") +
+      (refs.length ? qcard("referencias", "Na Bíblia", "book", `<div class="kv-grid">${refs.map(r => `<article class="kv">${refHTML(r)}${passagePreview(r, 2)}</article>`).join("")}</div>`, "wide") : "") +
+      ((g.chapters || []).length ? qcard("capitulos", "Capítulos em que é central", "list", `<p class="chips">${g.chapters.map(k => chLink(k)).join("")}</p>`) : "") +
+      (see.length || themes.length ? qcard("veja", "Veja também", "link", `${see.length ? `<p class="chips">${see.map(id => `<a class="chip" href="#/glossario/${id}">${esc(GLOSS[id].term)}</a>`).join("")}</p>` : ""}${themes.length ? `<h3>Temas</h3><p class="chips">${themes.map(t => `<a class="chip" href="#/temas/${t.id}">${esc(t.title)}</a>`).join("")}</p>` : ""}`) : "") +
+      (sameCat.length ? qcard("categoria", `Outros termos: ${g.cat}`, "tag", `<p class="chips">${sameCat.map(x => `<a class="chip" href="#/glossario/${x.id}">${esc(x.term)}</a>`).join("")}</p>`) : "") +
+      `</div><p style="margin-top:24px"><a class="btn" href="#/glossario">${icon("left")}Voltar ao glossário</a></p>`
+  };
+};
+
+V.timeline = view => {
+  view = view === "composicao" ? "composicao" : "eventos";
+  const T = DATA.timeline, CERT = { exata: "Bem estabelecida", aprox: "Aproximada", debate: "Discutida", nd: "Sem datação" };
+  const books = ids => (ids || []).length ? `<p class="chips">${ids.map(id => `<a class="chip" href="#/livro/${id}">${esc(BOOK[id].name)}</a>`).join("")}</p>` : "";
+  const refs = rs => (rs || []).length ? `<p class="tl-refs">${rs.map(r => refHTML(r)).join(" ")}</p>` : "";
+  const events = T.periods.map(p => { const es = T.events.filter(e => e.period === p.id); return `<section class="tl-sec" id="p-${p.id}" aria-labelledby="h-p-${p.id}">
+      <div class="tl-head glass"><h2 id="h-p-${p.id}">${esc(p.name)}</h2><p class="tl-range">${esc(p.range || "")}</p>${p.desc ? chunk(p.desc, 320) : ""}</div>
+      <ol class="tl">${es.map(e => `<li class="${e.certainty}"><span class="tl-date">${esc(e.date)}</span><span class="cert ${e.certainty}">${CERT[e.certainty] || ""}</span><h3>${esc(e.title)}</h3><p>${inl(e.text)}</p>${refs(e.refs)}${books(e.books)}</li>`).join("")}</ol></section>`; }).join("");
+  const comp = DATA.categories.map(c => { const items = T.composition.filter(x => BOOK[x.book] && BOOK[x.book].cat === c.id); return items.length ? `<section class="tl-sec"><h2 class="cat-title">${esc(c.name)} <span>${TEST[c.testament]}</span></h2>
+      <div class="comp-grid">${items.map(x => `<article class="comp glass"><header><a href="#/livro/${x.book}"><strong>${esc(BOOK[x.book].name)}</strong></a><span class="cert ${x.certainty}">${CERT[x.certainty] || ""}</span></header><p class="tl-date">${esc(x.date)}</p><p>${inl(x.text)}</p></article>`).join("")}</div></section>` : ""; }).join("");
+  return {
+    title: "Linha do Tempo", crumbs: [["Início", "#/"], ["Linha do Tempo"]],
+    toc: view === "eventos" ? T.periods.map(p => ({ id: "p-" + p.id, label: p.name })) : [],
+    html: `<header class="page-head"><p class="eyebrow">Linha do tempo</p><h1 tabindex="-1">Períodos e acontecimentos</h1>
+      <p class="lede">A ordem dos acontecimentos narrados não é a mesma da escrita dos livros. Alterne entre as duas perspectivas. Toque em uma referência para abrir o texto.</p>
+      <div class="toolbar">${seg("tl-view", [["eventos", "Acontecimentos"], ["composicao", "Composição dos livros"]], view, "Perspectiva da linha do tempo", 'data-param="view"')}
+      <a class="btn" href="#/atlas">${icon("map")}Ver no atlas</a></div>
+      <div class="legend" aria-label="Legenda das datas"><span class="cert exata">Bem estabelecida</span><span class="cert aprox">Aproximada</span><span class="cert debate">Discutida</span><span class="cert nd">Sem datação</span></div>
+      <nav class="az periods" aria-label="Períodos">${T.periods.map(p => `<a href="#/linha-do-tempo" data-jump="p-${p.id}">${esc(p.name)}</a>`).join("")}</nav></header>
+      <div data-panels><div data-panel="eventos" ${view !== "eventos" ? "hidden" : ""}>${events}</div><div data-panel="composicao" ${view !== "composicao" ? "hidden" : ""}>${comp}</div></div>`
+  };
+};
+
+/* =====================================================================
+   ATLAS
+   ===================================================================== */
+const ATL = (() => {
+  const A = DATA.atlas, K = 24, C = Math.cos(33 * Math.PI / 180);
+  const px = (lon, lat) => [+((lon - 10) * K * C).toFixed(2), +((43 - lat) * K).toFixed(2)];
+  const box = v => { const [a, b, c, d] = v.box; const [x1, y1] = px(a, d), [x2, y2] = px(c, b); return [x1, y1, x2 - x1, y2 - y1]; };
+  const place = Object.fromEntries(A.places.map(([id, name, lat, lon, tier, note]) => [id, { id, name, lat, lon, tier, note, xy: px(lon, lat) }]));
+  const per = Object.fromEntries(A.periods.map(p => [p.id, p]));
+  const events = A.events.map(([id, period, pl, title, ref, date, text]) => ({ id, period: per[period], place: place[pl], title, ref, date, text }));
+  const ev = Object.fromEntries(events.map(e => [e.id, e]));
+  const inBox = (p, v) => p.lon >= v.box[0] && p.lon <= v.box[2] && p.lat >= v.box[1] && p.lat <= v.box[3];
+  return { A, px, box, place, events, ev, inBox, view: "mundo", vb: null, sel: null, filter: "all" };
+})();
+
+function atlasSVG() {
+  const g = DATA.atlas.geo, P = (a) => ATL.px(a[0], a[1]).join(",");
+  const poly = pts => "M" + pts.map(P).join("L") + "Z", line = pts => "M" + pts.map(P).join("L");
+  const vb = ATL.box(DATA.atlas.views[0]);
+  const routes = DATA.atlas.routes.map(r => `<path class="m-route ${r.testament}" data-route="${r.id}" d="${line(r.stops.map(s => [ATL.place[s].lon, ATL.place[s].lat]))}"><title>${esc(r.name)} (rota aproximada)</title></path>`).join("");
+  const places = Object.values(ATL.place).map(p => {
+    const n = ATL.events.filter(e => e.place === p).length;
+    return `<g class="m-pl t${p.tier}" data-place="${p.id}" transform="translate(${p.xy[0]} ${p.xy[1]})" tabindex="0" role="button" aria-label="${esc(p.name)}: ${n} ${n > 1 ? "acontecimentos" : "acontecimento"}"><title>${esc(p.name)}</title><circle class="m-hit" r="1"/><circle class="m-dot" r="1"/><text class="m-name" x="0" y="0">${esc(p.name)}</text></g>`;
+  }).join("");
+  return `<svg class="atlas-svg" id="atlasSvg" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa esquemático do mundo bíblico">
+    <rect class="m-land" x="-200" y="-200" width="1400" height="1000"/>
+    <g class="m-sea">${g.seas.map(s => `<path d="${poly(s)}"/>`).join("")}</g>
+    <g class="m-isl">${g.islands.map(s => `<path d="${poly(s)}"/>`).join("")}</g>
+    <g class="m-riv">${g.rivers.map(s => `<path d="${line(s)}"/>`).join("")}</g>
+    <g class="m-lbl">${g.labels.map(([t, lon, lat, k]) => { const [x, y] = ATL.px(lon, lat); return `<text class="m-${k}" x="${x}" y="${y}">${esc(t)}</text>`; }).join("")}</g>
+    <g class="m-routes">${routes}</g>
+    <g class="m-places">${places}</g></svg>`;
+}
+/* ajusta tamanhos ao zoom: unidades do SVG por pixel de tela */
+function atlasScale() {
+  const svg = $("#atlasSvg"); if (!svg || !ATL.vb) return;
+  const u = Math.max(ATL.vb[2] / Math.max(svg.clientWidth, 1), ATL.vb[3] / Math.max(svg.clientHeight, 1));
+  const showMinor = ATL.vb[2] < 430; /* acontecimentos locais aparecem ao aproximar */
+  svg.style.setProperty("--u", u);
+  /* rótulos sem sobreposição: o selecionado primeiro, depois os principais */
+  const placed = [], fs = 12.5 * u;
+  const order = $$(".m-pl", svg).sort((a, b) => (b.classList.contains("sel") - a.classList.contains("sel")) || (a.classList.contains("t2") - b.classList.contains("t2")));
+  order.forEach(g => {
+    const sel = g.classList.contains("sel"), has = g.classList.contains("has");
+    const minor = !showMinor && g.classList.contains("t2");
+    g.querySelector(".m-dot").setAttribute("r", (sel ? 7 : minor ? 3.2 : 5) * u);
+    g.querySelector(".m-hit").setAttribute("r", 14 * u);
+    g.style.display = (has || sel) && (!minor || sel) ? "" : "none";
+    const t = g.querySelector(".m-name"), p = ATL.place[g.dataset.place];
+    const [px, py] = p.xy, right = ATL.vb[0] + ATL.vb[2];
+    const w = p.name.length * fs * .56, flip = px > right - w - 12 * u;
+    t.setAttribute("x", (flip ? -8 : 8) * u); t.setAttribute("y", 4 * u); t.setAttribute("font-size", fs); t.setAttribute("text-anchor", flip ? "end" : "start");
+    const box = flip ? [px - 8 * u - w, py - fs * .8, px - 8 * u, py + fs * .4] : [px + 8 * u, py - fs * .8, px + 8 * u + w, py + fs * .4];
+    const wanted = (showMinor || g.classList.contains("t1") || sel) && (has || sel);
+    const clash = placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+    const show = wanted && (sel || !clash);
+    t.style.display = show ? "" : "none";
+    if (show) placed.push(box);
+  });
+  $$(".m-lbl text", svg).forEach(t => { const k = t.getAttribute("class"); t.setAttribute("font-size", (k === "m-land" ? 13 : k === "m-sea-s" ? 10 : 11.5) * u); t.style.display = k === "m-sea-s" ? (ATL.vb[2] < 140 ? "" : "none") : ""; });
+  const [vx, vy, vw, vh] = ATL.vb, inView = p => p.xy[0] >= vx && p.xy[0] <= vx + vw && p.xy[1] >= vy && p.xy[1] <= vy + vh;
+  const shown = ATL.events.filter(e => (ATL.filter === "all" || e.period.testament === ATL.filter) && inView(e.place) && (showMinor || e.place.tier === 1 || ATL.sel === e.id));
+  const cnt = $("#atlasCount"); if (cnt) cnt.textContent = `${shown.length} ${shown.length === 1 ? "acontecimento visível" : "acontecimentos visíveis"}${showMinor ? "" : " · aproxime para ver mais"}`;
+  const z = $("#atlasZoom"); if (z) z.value = Math.round(ATL.box(DATA.atlas.views[0])[2] / vw * 100);
+  svg.querySelector(".m-routes").style.strokeWidth = 2 * u;
+  svg.querySelector(".m-riv").style.strokeWidth = 1.4 * u;
+  svg.querySelector(".m-sea").style.strokeWidth = .8 * u;
+}
+/* limites de navegação do mapa */
+function clampVB(vb) {
+  const W = ATL.box(DATA.atlas.views[0]), svg = $("#atlasSvg");
+  const asp = svg ? svg.clientHeight / Math.max(svg.clientWidth, 1) : W[3] / W[2];
+  let [x, y, w] = vb; w = Math.min(Math.max(w, 22), W[2] * 1.25); const h = w * asp;
+  x = Math.min(Math.max(x, W[0] - w * .4), W[0] + W[2] - w * .6); y = Math.min(Math.max(y, W[1] - h * .4), W[1] + W[3] - h * .6);
+  return [x, y, w, h];
+}
+function setVB(vb) { ATL.vb = clampVB(vb); $("#atlasSvg").setAttribute("viewBox", ATL.vb.join(" ")); atlasScale(); }
+/* zoom em torno de um ponto (coordenadas do SVG); sem ponto, usa o centro */
+function atlasZoom(f, cx, cy) {
+  const [x, y, w, h] = ATL.vb; if (cx === undefined) { cx = x + w / 2; cy = y + h / 2; }
+  const nw = w * f, nh = h * f;
+  setVB([cx - (cx - x) * (nw / w), cy - (cy - y) * (nh / h), nw, nh]);
+  ATL.view = "";
+  $$('[data-seg="atlas-view"] button').forEach(b => { b.setAttribute("aria-checked", "false"); }); const ind = $('[data-seg="atlas-view"] .ind'); if (ind) ind.style.width = "0px";
+}
+function atlasBind() {
+  const svg = $("#atlasSvg"); if (!svg || svg.dataset.bound) return; svg.dataset.bound = "1";
+  const pts = new Map(); let last = null, moved = 0;
+  const toSvg = (cx, cy) => { const m = svg.getScreenCTM().inverse(); return [m.a * cx + m.c * cy + m.e, m.b * cx + m.d * cy + m.f]; };
+  const unit = () => Math.max(ATL.vb[2] / svg.clientWidth, ATL.vb[3] / svg.clientHeight);
+  svg.addEventListener("pointerdown", e => { svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; last = null; svg.classList.add("grabbing"); });
+  svg.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) {
+      const u = unit(), dx = (e.clientX - prev[0]) * u, dy = (e.clientY - prev[1]) * u;
+      moved += Math.abs(e.clientX - prev[0]) + Math.abs(e.clientY - prev[1]);
+      if (moved > 5) { ATL.dragged = true; ATL.view = ""; setVB([ATL.vb[0] - dx, ATL.vb[1] - dy, ATL.vb[2], ATL.vb[3]]); }
+    } else if (pts.size === 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mid = toSvg((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      if (last) atlasZoom(last / d, mid[0], mid[1]);
+      last = d; ATL.dragged = true;
+    }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) last = null; if (!pts.size) svg.classList.remove("grabbing"); };
+  svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+  svg.addEventListener("wheel", e => { e.preventDefault(); const p = toSvg(e.clientX, e.clientY); atlasZoom(Math.pow(1.0018, e.deltaY), p[0], p[1]); }, { passive: false });
+  svg.addEventListener("dblclick", e => { const p = toSvg(e.clientX, e.clientY); atlasZoom(1 / 1.8, p[0], p[1]); });
+}
+function atlasView(id, animate = true) {
+  const v = DATA.atlas.views.find(x => x.id === id) || DATA.atlas.views[0];
+  ATL.view = v.id;
+  const svg = $("#atlasSvg"); if (!svg) return;
+  const to = clampVB(ATL.box(v).map((n, i, a) => n)); { const b = ATL.box(v), asp = svg.clientHeight / Math.max(svg.clientWidth, 1); if (b[3] / b[2] > asp) { const w = b[3] / asp; to[0] = b[0] - (w - b[2]) / 2; to[2] = w; to[3] = b[3]; to[1] = b[1]; } else { const h = b[2] * asp; to[0] = b[0]; to[2] = b[2]; to[1] = b[1] - (h - b[3]) / 2; to[3] = h; } }
+  const from = ATL.vb || to;
+  const still = document.documentElement.dataset.still || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const seg = $('[data-seg="atlas-view"]');
+  if (seg) { $$("button", seg).forEach(b => { const on = b.dataset.v === v.id; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; }); placeInd(seg); }
+  if (!animate || still) { ATL.vb = to; svg.setAttribute("viewBox", to.join(" ")); atlasScale(); return; }
+  const t0 = performance.now(), D = 500, ease = t => 1 - Math.pow(1 - t, 3);
+  const step = now => { const k = ease(Math.min(1, (now - t0) / D)); ATL.vb = from.map((f, i) => f + (to[i] - f) * k); svg.setAttribute("viewBox", ATL.vb.join(" ")); atlasScale(); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function atlasFilter(f) {
+  ATL.filter = f;
+  const show = e => f === "all" || e.period.testament === f;
+  $$(".atlas-list [data-ev]").forEach(b => { const e = ATL.ev[b.dataset.ev]; b.closest("li").hidden = !show(e); });
+  $$(".atlas-list .ap").forEach(h => { h.hidden = !$$("li", h.nextElementSibling).some(li => !li.hidden); h.nextElementSibling.hidden = h.hidden; });
+  const vis = new Set(ATL.events.filter(show).map(e => e.place.id));
+  $$(".m-pl").forEach(g => g.classList.toggle("has", vis.has(g.dataset.place)));
+  $$(".m-route").forEach(r => r.classList.toggle("off", f !== "all" && !r.classList.contains(f)));
+  atlasScale();
+}
+function atlasSelect(id, opts = {}) {
+  const e = ATL.ev[id]; if (!e) return;
+  ATL.sel = id;
+  $$(".m-pl").forEach(g => g.classList.toggle("sel", g.dataset.place === e.place.id));
+  $$(".atlas-list [data-ev]").forEach(b => b.setAttribute("aria-current", String(b.dataset.ev === id)));
+  const others = ATL.events.filter(x => x.place === e.place && x.id !== id);
+  const r = parseRef(e.ref);
+  $("#atlasCard").innerHTML = `<p class="eyebrow">${esc(e.period.name)} · ${esc(e.date)}</p><h2>${esc(e.title)}</h2>
+    <p class="ac-place">${icon("map")}${esc(e.place.name)}${e.place.note ? ` <span class="small muted">— ${esc(e.place.note)}</span>` : ""}</p>
+    <p>${inl(e.text)}</p>${passagePreview(e.ref, 4)}
+    <div class="row"><a class="btn primary" href="${refUrl(r)}">${icon("book")}Ler ${esc(refLabel(r))}</a></div>
+    ${others.length ? `<h3>Também neste lugar</h3><p class="chips">${others.map(o => `<button type="button" class="chip" data-ev="${o.id}">${esc(o.title)}</button>`).join("")}</p>` : ""}`;
+  const [vx, vy, vw, vh] = ATL.vb || [0, 0, 0, 0], visible = e.place.xy[0] > vx && e.place.xy[0] < vx + vw && e.place.xy[1] > vy && e.place.xy[1] < vy + vh;
+  const cur = DATA.atlas.views.find(v => v.id === ATL.view) || (visible ? { box: [-999, -999, 999, 999] } : null);
+  const best = ATL.inBox(e.place, DATA.atlas.views[1]) ? "israel" : (e.period.testament === "nt" && ATL.inBox(e.place, DATA.atlas.views[2])) ? "paulo" : "mundo";
+  if (!cur || !visible || (best === "israel" && ATL.vb[2] > 200)) atlasView(best);
+  else atlasScale();
+  if (!opts.silent) setUrl(`#/atlas?e=${id}`);
+  if (opts.scroll && matchMedia("(max-width:1023px)").matches) $(".atlas-map").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+V.atlas = (sel) => {
+  const A = DATA.atlas;
+  const list = A.periods.map(p => `<h3 class="ap">${esc(p.name)} <span>${p.testament === "at" ? "AT" : "NT"}</span></h3><ol>${ATL.events.filter(e => e.period === p).map(e => `<li><button type="button" data-ev="${e.id}"><strong>${esc(e.title)}</strong><span>${esc(e.place.name)} · ${esc(e.ref)}</span></button></li>`).join("")}</ol>`).join("");
+  return {
+    title: "Atlas Bíblico", crumbs: [["Início", "#/"], ["Atlas Bíblico"]], atlas: sel || null,
+    html: `<header class="page-head"><p class="eyebrow">Atlas</p><h1 tabindex="-1">Atlas dos acontecimentos bíblicos</h1>
+      <p class="lede">${ATL.events.length} acontecimentos no mapa, de Abraão às viagens de Paulo. Selecione um ponto ou um item da lista para ver o que aconteceu ali e abrir o texto na Bíblia.</p></header>
+      <div class="atlas">
+        <div class="atlas-map glass">
+          <div class="atlas-tools">${seg("atlas-view", A.views.map(v => [v.id, v.name]), "mundo", "Região do mapa")}
+            <label class="atlas-sw"><span>Rotas</span><input class="switch" type="checkbox" id="atlasRoutes" role="switch" checked></label></div>
+          <div class="atlas-canvas">${atlasSVG()}
+            <div class="atlas-zoom" role="group" aria-label="Zoom do mapa"><button type="button" data-zoom="in" aria-label="Aproximar">+</button><button type="button" data-zoom="out" aria-label="Afastar">−</button><button type="button" data-zoom="reset" aria-label="Ver mapa inteiro">${icon("compass")}</button></div>
+            <p class="atlas-count" id="atlasCount" aria-live="polite"></p><output id="atlasZoom" hidden></output>
+          </div>
+          <p class="atlas-hint">Arraste para mover · use a roda do mouse ou dois dedos para aproximar</p>
+          <p class="atlas-note">Mapa esquemático: contornos simplificados e localizações aproximadas. Rotas são ilustrativas. <span class="leg"><i class="at"></i>Antigo Testamento <i class="nt"></i>Novo Testamento</span></p>
+        </div>
+        <aside class="atlas-side" aria-label="Acontecimentos">
+          <div class="atlas-card glass" id="atlasCard" aria-live="polite"><p class="eyebrow">Como usar</p><h2>Escolha um acontecimento</h2><p>Toque em um ponto do mapa ou em um item da lista. O mapa aproxima a região e mostra o texto bíblico correspondente.</p></div>
+          ${seg("atlas-filter", [["all", "Todos"], ["at", "Antigo T."], ["nt", "Novo T."]], "all", "Filtrar acontecimentos")}
+          <div class="atlas-list">${list}</div>
+        </aside>
+      </div>`
+  };
+};
+
+V.about = () => {
+  const KIND = { narrativa: "Resumo da narrativa", historia: "Informação histórica", teologia: "Interpretação teológica", leitura: "Orientação de leitura" };
+  const S = [
+    ["objetivo", "Objetivo", `<p>Este guia é exclusivamente de leitura, consulta e aprofundamento bíblico. Ele reúne o texto da Bíblia na NVI, introduções a cada livro, temas, glossário, linha do tempo e um atlas dos principais acontecimentos. O mapa do atlas é esquemático: contornos simplificados, localizações aproximadas (as discutidas são indicadas) e rotas apenas ilustrativas. Não há contas, registro de progresso nem coleta de dados.</p>`],
+    ["criterios", "Critérios editoriais", `<ul class="bul">
+      <li>Introduções, resumos e comentários são autorais, em português claro, com profundidade proporcional à complexidade do livro.</li>
+      <li>O texto bíblico é sempre o da NVI e aparece separado dos comentários; o guia não apresenta paráfrases como se fossem o texto.</li>
+      <li>A abordagem é cristã e respeitosa, sem presumir uma denominação. Quando tradições divergem, as leituras são identificadas.</li>
+      <li>Autoria, datas e interpretações incertas são apresentadas como tais. O guia não inventa citações, fontes ou datas.</li>
+      <li>Conteúdo ainda não preparado é identificado como tal, sem textos de exemplo.</li></ul>`],
+    ["nvi", "Texto e edição da NVI", `<p>O texto bíblico exibido na tela Bíblia, nas buscas e nos versículos-chave é a <strong>Nova Versão Internacional (NVI)</strong> em português, publicada pela Biblica, Inc., a partir dos arquivos BibliaNVI fornecidos para este projeto (${fmtNum(VALID.verses)} versículos). Os arquivos não informam o ano da edição; registre aqui a edição exata antes de publicar o guia.</p>
+      <p>A NVI é uma obra protegida por direitos autorais. Para uso público ou distribuição do guia com o texto completo, verifique as condições de licença junto à Biblica / editora responsável no Brasil.</p>`],
+    ["distincoes", "Como o guia distingue os tipos de conteúdo", `<dl class="def">
+      <dt>Texto bíblico</dt><dd>Apresentado na tela Bíblia e em citações marcadas com borda dourada, sempre da NVI. Referências aparecem como ${refHTML("Jo 1:1")} e abrem o texto.</dd>
+      <dt>Resumo</dt><dd>Descreve o que o texto narra ou argumenta, em linguagem própria (na visão geral, o rótulo <span class="kind narrativa" style="margin:0">${KIND.narrativa}</span>).</dd>
+      <dt>Contexto histórico</dt><dd>Informações sobre época, lugares, costumes, autoria e composição (<span class="kind historia" style="margin:0">${KIND.historia}</span>).</dd>
+      <dt>Interpretação</dt><dd>Leituras teológicas e debates, sempre identificados (<span class="kind teologia" style="margin:0">${KIND.teologia}</span>; nas introduções, “Questões discutidas”).</dd>
+      <dt>Aplicação</dt><dd>Reunida em “Lições para o leitor atual”, separada do sentido no contexto original.</dd></dl>`],
+    ["fontes", "Fontes consultadas", sourcesList(DATA.sources.map(s => s.id))],
+    ["verificacao", "Verificação da navegação", `<p>${VALID.ok ? "Conferido" : "Atenção: divergência encontrada"} automaticamente ao abrir o guia: ${VALID.books} livros (${VALID.at} no Antigo Testamento e ${VALID.nt} no Novo), ${fmtNum(VALID.chaptersAT + VALID.chaptersNT)} capítulos (${fmtNum(VALID.chaptersAT)} + ${fmtNum(VALID.chaptersNT)}), identificadores únicos${TEXT ? ` e texto bíblico com ${fmtNum(VALID.verses)} versículos, ${VALID.textOk ? "com o número de capítulos de cada livro conferido" : "com divergência no número de capítulos"}` : "; o arquivo do texto bíblico não foi carregado"}.</p>`],
+    ["preferencias", "Preferências e privacidade", `<p>O guia salva somente preferências visuais (aparência, tamanho do texto, largura, cor de destaque, disposição do texto, transparência e movimento), apenas neste navegador. A posição de leitura não é registrada. Nenhum dado é enviado a serviços externos. As fontes tipográficas são carregadas do Google Fonts quando há conexão; sem ela, são usadas fontes do sistema.</p>`]
+  ];
+  return {
+    title: "Guia e Fontes", crumbs: [["Início", "#/"], ["Guia e Fontes"]],
+    toc: S.map(([id, l]) => ({ id, label: l })),
+    html: `<header class="page-head"><p class="eyebrow">Guia e Fontes</p><h1 tabindex="-1">Guia e Fontes</h1></header>` + S.map(([id, l, h]) => sec(id, l, h)).join("")
+  };
+};
+
+V.notFound = () => ({
+  title: "Página não encontrada", crumbs: [["Início", "#/"], ["Página não encontrada"]],
+  html: `<header class="page-head"><h1 tabindex="-1">Página não encontrada</h1><p class="lede">O endereço não corresponde a nenhuma área do guia. Verifique o link ou use um dos caminhos abaixo.</p></header>
+    <div class="row"><a class="btn primary" href="#/">Ir para o início</a><a class="btn" href="#/livros">Ver todos os livros</a><a class="btn" href="#/busca">Buscar</a></div>`
+});
+
+/* =====================================================================
+   BUSCA
+   ===================================================================== */
+const INDEX = [];
+(function buildIndex() {
+  const add = (type, title, url, text, path, extra = "") => INDEX.push({ type, title, url, text: plain(text), path, f: fold(title + " " + extra), ft: fold(plain(text)) });
+  BOOKS.forEach(b => {
+    const I = DATA.bookIntros[b.id];
+    add("Livros", b.name, `#/livro/${b.id}`, I ? I.summary : `${CAT[b.cat].name} · ${b.chapters} capítulos · introdução ainda não preparada`, TEST[b.testament], [b.abbr, ...b.aliases].join(" "));
+    b._ft = I ? fold(plain(JSON.stringify(I))) : "";
+  });
+  Object.entries(DATA.bookIntros).forEach(([id, I]) => {
+    const b = BOOK[id];
+    [["autoria", "Autoria", I.authorship.map(a => a.text).join(" ")], ["data", "Data", I.date], ["contexto", "Contexto", I.context], ["proposito", "Propósito", I.purpose], ["personagens", "Personagens e lugares", I.people + " " + I.places], ["temas", "Temas", I.themesText], ["contribuicao", "Contribuição", I.contribution], ["licoes", "Lições", I.lessons]]
+      .forEach(([s, l, t]) => add("Introduções de livros", `${b.name} · ${l}`, `#/livro/${id}?s=${s}`, t, `${b.name} › Introdução`));
+  });
+  DATA.themes.forEach(t => add("Temas", t.title, `#/temas/${t.id}`, `${t.summary} ${t.intro} ${(t.usages || []).map(u => u.label + ": " + u.text).join(" ")} ${(t.passages || []).map(p => p.context).join(" ")} ${t.application || ""}`, `Temas bíblicos · ${t.group || ""}`));
+  DATA.atlas.events.forEach(([id, , pl, title, ref, date, text]) => add("Atlas", title, `#/atlas?e=${id}`, `${text} (${ref})`, `Atlas · ${ATL.place[pl].name} · ${date}`));
+  DATA.glossary.forEach(g => add("Glossário", g.term, `#/glossario/${g.id}`, g.def, `Glossário · ${g.cat}`, plain(g.original || "")));
+  DATA.overview.sections.forEach(s => add("Visão geral", s.title, `#/visao-geral?s=${s.id}`, s.blocks.map(b => b.text).join(" "), "Visão geral da Bíblia"));
+  DATA.timeline.periods.forEach(p => p.desc && add("Linha do tempo", `${p.name} (${p.range || ""})`, `#/linha-do-tempo?s=p-${p.id}`, p.desc, "Linha do tempo · período"));
+  DATA.timeline.events.forEach(e => add("Linha do tempo", `${e.title} (${e.date})`, `#/linha-do-tempo?s=p-${e.period}`, e.text, "Linha do tempo"));
+  DATA.timeline.composition.forEach(e => add("Linha do tempo", `Composição de ${e.book ? BOOK[e.book].name : e.title} (${e.date})`, `#/linha-do-tempo?view=composicao`, e.text, "Linha do tempo · composição"));
+})();
+const TYPE_ORDER = ["Referência", "Livros", "Versículos", "Introduções de livros", "Temas", "Glossário", "Atlas", "Visão geral", "Linha do tempo"];
+/* Índice do texto bíblico, montado só na primeira busca */
+let VF = null;
+function verseIndex() {
+  if (VF || !TEXT) return VF || [];
+  VF = [];
+  BOOKS.forEach(b => TEXT.books[b.order].forEach((c, ci) => c.forEach((t, vi) => VF.push([b, ci + 1, vi + 1, t, fold(t)]))));
+  return VF;
+}
+const VERSE_LIMIT = 300;
+
+/* encontra o termo apenas no início de palavras ("ex" não casa com "Gênesis") */
+const isW = ch => /[a-z0-9]/.test(ch || "");
+function findAt(f, t, from = 0) { let i = f.indexOf(t, from); while (i > -1 && isW(f[i - 1])) i = f.indexOf(t, i + 1); return i; }
+const has = (f, t) => findAt(f, t) > -1;
+function highlight(raw, terms, around = 0) {
+  const f = fold(raw);
+  let ranges = [];
+  terms.forEach(t => { let i = findAt(f, t); while (i > -1) { ranges.push([i, i + t.length]); i = findAt(f, t, i + t.length); } });
+  let start = 0, end = raw.length;
+  if (around) {
+    const first = ranges.length ? Math.min(...ranges.map(r => r[0])) : 0;
+    start = Math.max(0, first - 70); end = Math.min(raw.length, start + around);
+    if (start > 0) { const sp = raw.indexOf(" ", start); if (sp > -1 && sp < first) start = sp + 1; }
+  }
+  ranges = ranges.filter(r => r[0] >= start && r[1] <= end).sort((a, b) => a[0] - b[0]);
+  let out = "", pos = start;
+  ranges.forEach(([a, b]) => { if (a < pos) return; out += esc(raw.slice(pos, a)) + "<mark>" + esc(raw.slice(a, b)) + "</mark>"; pos = b; });
+  out += esc(raw.slice(pos, end));
+  return (start > 0 ? "… " : "") + out + (end < raw.length ? " …" : "");
+}
+
+function search(q) {
+  q = String(q || "").trim();
+  if (!q) return { q, groups: [], total: 0 };
+  const fq = fold(q).replace(/\s+/g, " ");
+  const terms = fq.split(" ").filter(t => t.length > 1 || fq.length === 1);
+  const results = [];
+  const ref = parseRef(q);
+  if (ref && ref.ch) {
+    const vs = !ref.invalid && chText(ref.book, ref.ch), vt = !ref.invalid && verseRange(ref);
+    results.push({
+      type: "Referência", title: refLabel(ref), url: ref.invalid ? `#/livro/${ref.book.id}` : refUrl(ref), score: 1000,
+      preview: ref.invalid ? `${esc(ref.book.name)} tem ${ref.book.chapters} capítulos. Abra a página do livro para escolher outro.`
+        : vt ? vt : vs ? `Ler ${esc(ref.book.name)} ${ref.ch} (${vs.length} versículos): ${verseHTML(vs[0])} …` : `Abrir ${esc(ref.book.name)} ${ref.ch}.`,
+      path: `${TEST[ref.book.testament]} › ${ref.book.name}`
+    });
+  }
+  const bookHit = lookupBook(q);
+  /* referência com capítulo: mostra só a referência e o livro, sem ruído de palavras soltas */
+  if (ref && ref.ch) {
+    results.push({ type: "Livros", title: ref.book.name, url: `#/livro/${ref.book.id}`, score: 1, preview: esc(INDEX.find(e => e.url === `#/livro/${ref.book.id}`).text).slice(0, 220), path: TEST[ref.book.testament] });
+    const groups = TYPE_ORDER.map(type => ({ type, items: results.filter(r => r.type === type) })).filter(g => g.items.length);
+    return { q, groups, total: results.length, terms };
+  }
+  INDEX.forEach(e => {
+    let score = 0;
+    if (e.type === "Livros") {
+      const b = BOOKS.find(x => `#/livro/${x.id}` === e.url);
+      if (bookHit === b) score = 500;
+      else if (terms.length && terms.every(t => has(e.f, t))) score = 200;
+      else if (b._ft && terms.length && terms.every(t => has(b._ft, t))) score = 5;
+      if (!score) return;
+      results.push({ type: e.type, title: e.title, url: e.url, score, preview: highlight(e.text, terms, 170), path: e.path });
+      return;
+    }
+    if (!terms.length) return;
+    const inTitle = terms.every(t => has(e.f, t)), inText = terms.every(t => has(e.f, t) || has(e.ft, t));
+    if (!inTitle && !inText) return;
+    score = (inTitle ? 50 : 0) + terms.reduce((s, t) => s + (e.ft.split(t).length - 1), 0) + (e.f.startsWith(terms[0]) ? 20 : 0);
+    results.push({ type: e.type, title: e.title, url: e.url, score, preview: highlight(e.text, terms, 170), path: e.path, titleHL: highlight(e.title, terms) });
+  });
+  /* versículos do texto bíblico (NVI) */
+  let verseTotal = 0;
+  if (terms.length && TEXT) {
+    for (const [b, c, v, t, f] of verseIndex()) {
+      if (!terms.every(x => has(f, x))) continue;
+      if (++verseTotal <= VERSE_LIMIT) results.push({ type: "Versículos", title: `${b.name} ${c}:${v}`, url: `#/biblia/${b.id}/${c}?v=${v}`, score: 0, preview: highlight(t, terms).replace(/SENHOR/g, '<span class="sc">Senhor</span>'), path: `${TEST[b.testament]} · NVI` });
+    }
+  }
+  const groups = TYPE_ORDER.map(type => ({ type, items: results.filter(r => r.type === type).sort((a, b) => b.score - a.score) })).filter(g => g.items.length);
+  const vg = groups.find(g => g.type === "Versículos"); if (vg) vg.total = verseTotal;
+  return { q, groups, total: results.length - Math.min(verseTotal, VERSE_LIMIT) + verseTotal, terms };
+}
+
+V.search = q => {
+  const R = search(q);
+  const form = `<form role="search" data-search action="#" style="position:relative;margin-bottom:28px"><label class="sr-only" for="pageQ">Buscar no guia</label>
+    <div class="field big">${icon("search")}<input id="pageQ" type="search" value="${esc(q || "")}" placeholder="Busque um livro, capítulo, tema ou palavra" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pageSuggest"></div>
+    <div class="suggest" id="pageSuggest" role="listbox" aria-label="Sugestões" hidden></div></form>`;
+  let body;
+  if (!q) body = `<p class="muted">Digite um termo para buscar. A busca encontra livros (pelo nome ou abreviação), referências como “João 3”, “Jo 3:16” ou “Salmo 23”, palavras do texto bíblico, temas, termos do glossário e o conteúdo das introduções.</p>`;
+  else if (!R.total) body = `<div class="empty glass"><h2>Nenhum resultado para “${esc(q)}”</h2>
+    <p>A busca percorre o texto bíblico da NVI, as introduções dos livros, a visão geral, os temas, o glossário e a linha do tempo. Todas as palavras digitadas precisam aparecer, no início de palavras.</p>
+    <ul class="bul"><li>Confira a grafia ou tente uma palavra mais curta (por exemplo, “criação” em vez de “criacionismo”).</li><li>Para um capítulo, use a forma “livro capítulo”, como “Gn 2” ou “Romanos 5”.</li>
+    <li>Explore o <a href="#/temas">índice de temas</a>, o <a href="#/glossario">glossário</a> ou a <a href="#/livros">lista de livros</a>.</li></ul></div>`;
+  else body = `<p class="muted small" role="status">${R.total} ${R.total > 1 ? "resultados" : "resultado"}, agrupados por tipo.</p>` + R.groups.map(g => `<section class="res-group" aria-label="${esc(g.type)}"><h2><span>${esc(g.type)}</span><span>${fmtNum(g.total || g.items.length)}</span></h2><ul class="res">${g.items.map((r, i) =>
+    `<li ${i >= 40 ? "hidden" : ""}><a href="${r.url}"><span class="t">${r.titleHL || esc(r.title)}</span><span class="path">${esc(r.path)}</span><span class="p${r.type === "Versículos" || r.type === "Referência" ? " vtext" : ""}">${r.preview}</span></a></li>`).join("")}</ul>${g.items.length > 40 ? `<button class="btn" type="button" data-more>Mostrar mais</button>` : ""}${g.total > VERSE_LIMIT ? `<p class="small muted">Exibindo os primeiros ${VERSE_LIMIT} de ${fmtNum(g.total)} versículos. Acrescente palavras para refinar a busca.</p>` : ""}</section>`).join("");
+  return { title: q ? `Busca: ${q}` : "Busca", crumbs: [["Início", "#/"], ["Busca"]], html: `<header class="page-head"><p class="eyebrow">Busca</p><h1 tabindex="-1">${q ? `Resultados para “${esc(q)}”` : "Buscar no guia"}</h1></header>` + form + body };
+};
+
+/* Sugestões enquanto digita */
+function suggestHTML(q) {
+  const R = search(q);
+  if (!q.trim()) return "";
+  if (!R.total) return `<p class="small muted" style="padding:10px">Nenhum resultado para “${esc(q)}”. Pressione Enter para ver sugestões de caminhos.</p>`;
+  let n = 0, h = "";
+  for (const g of R.groups) {
+    if (n >= 8) break;
+    const items = g.items.slice(0, g.type === "Versículos" ? 3 : 2);
+    h += `<h4>${esc(g.type)}</h4>` + items.map(r => (n++, `<a role="option" id="sg-${n}" href="${r.url}" aria-selected="false">${r.titleHL || esc(r.title)}<small>${g.type === "Versículos" || g.type === "Referência" ? r.preview.replace(/<(?!\/?mark)[^>]+>/g, "") : esc(r.path)}</small></a>`)).join("");
+  }
+  return h + `<a class="all" role="option" id="sg-all" href="#/busca?q=${encodeURIComponent(q)}" aria-selected="false">Ver todos os ${R.total} resultados</a>`;
+}
+function bindSearch(form) {
+  if (form.dataset.bound) return; form.dataset.bound = "1";
+  const input = $("input", form), box = $(".suggest", form);
+  let sel = -1;
+  const close = () => { box.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); sel = -1; };
+  const opts = () => $$('[role="option"]', box);
+  const mark = () => opts().forEach((o, i) => { o.setAttribute("aria-selected", i === sel); if (i === sel) { input.setAttribute("aria-activedescendant", o.id); o.scrollIntoView({ block: "nearest" }); } });
+  input.addEventListener("input", () => { const h = suggestHTML(input.value); box.innerHTML = h; box.hidden = !h; input.setAttribute("aria-expanded", String(!!h)); sel = -1; });
+  input.addEventListener("keydown", e => {
+    const o = opts();
+    if (e.key === "ArrowDown" && !box.hidden) { e.preventDefault(); sel = (sel + 1) % o.length; mark(); }
+    else if (e.key === "ArrowUp" && !box.hidden) { e.preventDefault(); sel = (sel - 1 + o.length) % o.length; mark(); }
+    else if (e.key === "Escape") { if (!box.hidden) { e.preventDefault(); close(); } else input.blur(); }
+    else if (e.key === "Enter" && sel > -1 && o[sel]) { e.preventDefault(); location.hash = o[sel].getAttribute("href"); close(); input.blur(); }
+  });
+  input.addEventListener("blur", () => setTimeout(() => { if (!form.contains(document.activeElement)) close(); }, 150));
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const q = input.value.trim(); if (!q) return;
+    const r = parseRef(q);
+    close(); input.blur();
+    /* Referência com capítulo → abre o capítulo diretamente (com o versículo destacado) */
+    location.hash = r && r.ch && !r.invalid ? refUrl(r).slice(1) : `/busca?q=${encodeURIComponent(q)}`;
+    if (form.closest(".top")) input.value = "";
+  });
+  box.addEventListener("click", e => { if (e.target.closest("a")) { close(); if (form.closest(".top")) input.value = ""; } });
+}
+
+/* =====================================================================
+   NAVEGAÇÃO LATERAL
+   ===================================================================== */
+const NAV = [
+  ["#/", "home", "Início", "home"], ["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/biblia", "book", "Bíblia", "biblia"],
+  ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ["#/glossario", "glossary", "Glossário", "glossario"],
+  ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/sobre", "info", "Guia e Fontes", "sobre"]
+];
+let sideTestament = "at";
+function sideBooks(cur) {
+  return DATA.categories.filter(c => c.testament === sideTestament).map(c => `<p class="cat-h">${esc(c.name)}</p><ul class="book-list">` +
+    BOOKS.filter(b => b.cat === c.id).map(b => {
+      const active = cur && cur.book === b;
+      let h = `<li><a href="#/livro/${b.id}" class="${active ? "active" : ""}" ${active && !cur.ch ? 'aria-current="page"' : ""}>${esc(b.name)}<span>${b.chapters}</span></a>`;
+      if (active) {
+        h += `<div class="ch-mini" aria-label="Capítulos de ${esc(b.name)}">` + Array.from({ length: b.chapters }, (_, i) => i + 1).map(i =>
+          `<a href="#/biblia/${b.id}/${i}" ${cur.ch === i ? 'aria-current="page"' : ""} aria-label="Ler ${esc(b.name)} ${i}">${i}</a>`).join("") + `</div>`;
+      }
+      return h + `</li>`;
+    }).join("") + `</ul>`).join("");
+}
+function renderSide(section, cur) {
+  if (cur && cur.book) sideTestament = cur.book.testament;
+  $("#side").innerHTML = `<div class="side-top"><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
+    <ul class="nav-main">${NAV.map(([h, ic, l, k]) => `<li><a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}${l}</a></li>`).join("")}</ul>
+    <div class="side-books"><p class="side-label" id="sideBooksLbl">Livros</p>${seg("testament-side", [["at", "Antigo"], ["nt", "Novo"]], sideTestament, "Testamento na lista de livros")}
+    <div id="sideList">${sideBooks(cur)}</div></div>`;
+  STATE.cur = cur;
+  placeAll($("#side"));
+  const a = $(".book-list a.active", $("#side"));
+  if (a && !isDrawer()) { const s = $("#side"); const top = a.offsetTop - s.clientHeight / 3; if (a.offsetTop < s.scrollTop || a.offsetTop > s.scrollTop + s.clientHeight - 60) s.scrollTop = top; }
+}
+/* modo gaveta: menu recolhível quando a tela é estreita ou a largura ampla (95%) está ativa */
+const isDrawer = () => document.documentElement.classList.contains("drawer");
+function updateDrawer() {
+  const r = document.documentElement, narrow = innerWidth < 1024;
+  r.classList.toggle("drawer", narrow);
+  r.classList.toggle("side-closed", !narrow && prefs.side === "closed");
+  const b = $("#sideBtn"); if (b) { const open = prefs.side !== "closed"; b.setAttribute("aria-expanded", String(open)); b.setAttribute("aria-label", open ? "Recolher menu lateral" : "Expandir menu lateral"); b.title = b.getAttribute("aria-label"); }
+  updateBottomNav();
+}
+/* navegação inferior (celular) */
+const BOTTOM = [["#/", "home", "Início", "home"], ["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros", "livros"], ["#/atlas", "map", "Atlas", "atlas"]];
+function updateBottomNav(section) {
+  const nav = $("#bottomNav"); if (!nav) return;
+  if (section !== undefined) nav.dataset.section = section;
+  const cur = nav.dataset.section || "";
+  const inMain = BOTTOM.some(x => x[3] === cur);
+  nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${h}" ${k === cur ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
+    `<button type="button" id="moreBtn" aria-haspopup="true" aria-controls="side" aria-expanded="${$("#side")?.classList.contains("open") ? "true" : "false"}" ${!inMain && cur ? 'class="on"' : ""}>${icon("menu")}<span>Mais</span></button>`;
+}
+function openSide(open) {
+  const side = $("#side"), btn = $("#menuBtn");
+  side.classList.toggle("open", open); $("#scrim").classList.toggle("on", open);
+  btn.setAttribute("aria-expanded", String(open));
+  $("#moreBtn")?.setAttribute("aria-expanded", String(open));
+  if (open) { placeAll(side); setTimeout(() => ($('[aria-current="page"]', side) || $("a", side)).focus(), 50); }
+  else if (side.contains(document.activeElement)) btn.focus();
+}
+
+/* =====================================================================
+   ROTEADOR
+   ===================================================================== */
+const STATE = { key: null, cur: null };
+function parseHash() {
+  const h = location.hash.replace(/^#/, "") || "/";
+  const [p, qs = ""] = h.split("?");
+  const parts = p.split("/").filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+  return { parts, q: new URLSearchParams(qs), path: p };
+}
+const pageKey = r => [r.path, r.q.get("v") || "", r.q.get("q") || ""].join("|");
+
+function route() {
+  const r = parseHash(), key = pageKey(r);
+  if (key === STATE.key) { const s = r.q.get("s"); if (s) scrollToSec(s); if (r.parts[0] === "atlas" && r.q.get("e") && r.q.get("e") !== ATL.sel) atlasSelect(r.q.get("e"), { silent: true }); return; }
+  STATE.key = key;
+  const [a, b, c] = r.parts;
+  let view, section = a || "home", cur = null;
+  if (!a) view = V.home();
+  else if (a === "visao-geral") view = V.overview();
+  else if (a === "biblia") {
+    /* leitor: #/biblia/livro/capítulo?v=versículo(s) */
+    if (b === "at" || b === "nt") { location.replace(`#/testamento/${b}`); return; }
+    const bk = BOOK[b];
+    if (!bk) { location.replace(`#/biblia/${(STATE.lastBook || BOOK.genesis).id}/${STATE.lastCh || 1}`); return; }
+    const ch = +c;
+    if (!(ch >= 1 && ch <= bk.chapters)) { location.replace(`#/biblia/${bk.id}/1`); return; }
+    STATE.lastBook = bk; STATE.lastCh = ch; /* somente na memória desta visita */
+    view = V.reader(bk, ch, r.q.get("v")); cur = { book: bk, ch };
+  }
+  else if (a === "testamento") { view = V.testament(b); section = "livros"; }
+  else if (a === "livros") view = V.books(r.q.get("view"));
+  else if (a === "livro" && BOOK[b]) {
+    const bk = BOOK[b]; section = "livros";
+    if (c === undefined) { view = V.book(bk); cur = { book: bk }; }
+    else if (/^\d+$/.test(c) && +c >= 1 && +c <= bk.chapters) { location.replace(`#/biblia/${bk.id}/${c}${r.q.get("v") ? "?v=" + r.q.get("v") : ""}`); return; }
+    else view = { ...V.book(bk), html: notice(`<p>${esc(bk.name)} tem ${bk.chapters} ${bk.chapters > 1 ? "capítulos" : "capítulo"}; o capítulo “${esc(c)}” não existe. Escolha abaixo.</p>`, "alert") + V.book(bk).html };
+  }
+  else if (a === "temas") view = b ? (THEME[b] ? V.theme(THEME[b]) : V.notFound()) : V.themes();
+  else if (a === "glossario") view = b ? (GLOSS[b] ? V.term(GLOSS[b]) : V.notFound()) : V.glossary(r.q.get("view"));
+  else if (a === "linha-do-tempo") view = V.timeline(r.q.get("view"));
+  else if (a === "atlas") view = V.atlas(r.q.get("e"));
+  else if (a === "sobre") view = V.about();
+  else if (a === "busca") view = V.search(r.q.get("q") || "");
+  else { view = V.notFound(); section = ""; }
+  render(view, r, section, cur);
+}
+
+let observer;
+function render(view, r, section, cur) {
+  const main = $("#conteudo"), hasToc = !!(view.toc && view.toc.length);
+  document.title = view.title === "Início" ? "Bíblia — mergulhe na Palavra" : `${view.title} · Bíblia`;
+  main.innerHTML = `<div class="page ${view.reader ? "reader" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
+  $("#shell").classList.toggle("has-toc", hasToc);
+  const tocList = hasToc ? `<ol>${view.toc.map(t => `<li><a href="#${r.path}?s=${t.id}" data-sec="${t.id}">${t.letter ? `<span class="l" aria-hidden="true">${t.letter}</span>` : ""}${esc(t.label)}</a></li>`).join("")}</ol>` : "";
+  $("#toc").innerHTML = hasToc ? `<p class="toc-title" id="tocTitle">Nesta página</p><nav aria-labelledby="tocTitle">${tocList}</nav>` : "";
+  $("#sheetNav").innerHTML = tocList;
+  $("#fab").hidden = !hasToc;
+  renderSide(section, cur);
+  updateBottomNav(section);
+  openSide(false);
+  $$("form[data-search]", main).forEach(bindSearch);
+  clearSelection();
+  if ("atlas" in view) { ATL.vb = null; ATL.sel = null; ATL.view = "mundo"; setTimeout(() => { atlasView("mundo", false); atlasBind(); atlasFilter("all"); if (view.atlas) atlasSelect(view.atlas, { silent: true }); }, 0); }
+  placeAll(main);
+  $("#live").textContent = view.title;
+  /* foco e rolagem */
+  const s = r.q.get("s"), hl = $(".hl", main);
+  if (s && document.getElementById(s)) scrollToSec(s, false);
+  else if (hl) hl.scrollIntoView({ block: "center" });
+  else window.scrollTo(0, 0);
+  const h1 = $("h1", main);
+  if (h1 && !STATE.first) h1.focus({ preventScroll: true });
+  STATE.first = false;
+  /* destaque da seção atual no índice */
+  if (observer) observer.disconnect();
+  if (hasToc) {
+    observer = new IntersectionObserver(es => {
+      const vis = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (vis) $$("[data-sec]").forEach(a => a.setAttribute("aria-current", String(a.dataset.sec === vis.target.id)));
+    }, { rootMargin: "-80px 0px -65% 0px" });
+    $$(".sec", main).forEach(el => observer.observe(el));
+  }
+}
+function scrollToSec(id, smooth = true) {
+  const el = document.getElementById(id); if (!el) return;
+  const still = document.documentElement.dataset.still || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: smooth && !still ? "smooth" : "auto", block: "start" });
+  const h = $("h2", el); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+}
+/* altera um parâmetro do endereço sem recarregar a página (compartilhável) */
+function setUrl(hash) { history.replaceState(null, "", hash); STATE.key = pageKey(parseHash()); }
+
+/* =====================================================================
+   PREFERÊNCIAS VISUAIS
+   ===================================================================== */
+const PREF_KEY = "biblia.prefs";
+const ACCENTS = [["green", "Verde"], ["teal", "Petróleo"], ["blue", "Azul"], ["indigo", "Índigo"], ["wine", "Vinho"], ["terracotta", "Terracota"], ["olive", "Oliva"]];
+let prefs = {};
+try { prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { prefs = {}; }
+const mqDark = matchMedia("(prefers-color-scheme: dark)");
+function applyPrefs() {
+  const r = document.documentElement, t = prefs.theme || "light";
+  r.dataset.theme = t === "dark" || (t === "system" && mqDark.matches) ? "dark" : "light";
+  r.dataset.size = prefs.size || "m"; r.dataset.accent = prefs.accent || "green";
+  ["solid", "still", "serif"].forEach(k => prefs[k] ? r.dataset[k] = "1" : delete r.dataset[k]);
+  r.dataset.width = prefs.width || "wide";
+  updateDrawer();
+  const dark = r.dataset.theme === "dark";
+  $("#themeBtn").innerHTML = icon(dark ? "sun" : "moon");
+  $("#themeBtn").setAttribute("aria-label", dark ? "Ativar modo claro" : "Ativar modo escuro");
+  requestAnimationFrame(() => placeAll(document));
+}
+function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* armazenamento indisponível: preferências valem só nesta visita */ } applyPrefs(); }
+mqDark.addEventListener?.("change", () => { if (prefs.theme === "system") applyPrefs(); });
+
+function buildSettings() {
+  $('[data-slot="theme"]').innerHTML = seg("theme", [["system", "Auto"], ["light", "Claro"], ["dark", "Escuro"]], prefs.theme || "light", "Aparência");
+  $('[data-slot="size"]').innerHTML = seg("size", [["s", "<span style='font-size:.8em'>A</span>"], ["m", "A"], ["l", "<span style='font-size:1.15em'>A</span>"], ["xl", "<span style='font-size:1.3em'>A</span>"]], prefs.size || "m", "Tamanho do texto");
+  $$('[data-seg="size"] button').forEach((b, i) => b.setAttribute("aria-label", ["Pequeno", "Médio", "Grande", "Muito grande"][i]));
+  $('[data-slot="width"]').innerHTML = seg("width", [["wide", "Ampla"], ["comfort", "Leitura"]], prefs.width || "wide", "Largura do conteúdo");
+  $('[data-slot="accent"]').innerHTML = `<div class="swatches" role="radiogroup" aria-label="Cor de destaque">${ACCENTS.map(([v, l]) => `<button type="button" role="radio" class="sw sw-${v}" data-accent="${v}" aria-checked="${(prefs.accent || "green") === v}" aria-label="${l}" title="${l}"></button>`).join("")}</div>`;
+  [["optSerif", "serif"], ["optSolid", "solid"], ["optStill", "still"]].forEach(([id, k]) => {
+    const el = $("#" + id); el.checked = !!prefs[k];
+    el.onchange = () => { prefs[k] = el.checked; savePrefs(); };
+  });
+}
+
+/* =====================================================================
+   EVENTOS
+   ===================================================================== */
+const SEG_ACTIONS = {
+  "testament-side": v => { sideTestament = v; $("#sideList").innerHTML = sideBooks(STATE.cur && STATE.cur.book && STATE.cur.book.testament === v ? STATE.cur : null); },
+  theme: v => { prefs.theme = v; savePrefs(); },
+  size: v => { prefs.size = v; savePrefs(); },
+  accent: v => { prefs.accent = v; savePrefs(); },
+  width: v => { prefs.width = v; savePrefs(); openSide(false); },
+  "read-mode": v => { prefs.read = v; savePrefs(); const t = $(".rtext"); if (t) { t.classList.toggle("lines", v === "lines"); t.classList.toggle("flow", v !== "lines"); } },
+  "pass-test": v => { PASS.t = v; PASS.filter = ""; renderPassage(); },
+  "atlas-view": v => atlasView(v),
+  "atlas-filter": v => atlasFilter(v)
+};
+function selectSeg(btn, focus) {
+  const s = btn.closest(".seg"), v = btn.dataset.v;
+  $$("button", s).forEach(b => { const on = b === btn; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+  if (focus) btn.focus();
+  placeInd(s);
+  /* painéis alternáveis na própria página */
+  const root = s.closest(".page")?.querySelector("[data-panels]");
+  if (root) $$("[data-panel]", root).forEach(p => p.hidden = p.dataset.panel !== v);
+  if (s.dataset.href) setUrl(s.dataset.href + v);
+  else if (s.dataset.param) { const r = parseHash(); r.q.set(s.dataset.param, v); setUrl(`#${r.path}?${r.q}`); }
+  if (s.dataset.seg === "testament-page") { const cr = $(".crumbs li:last-child span"); if (cr) cr.textContent = TEST[v]; document.title = `${TEST[v]} · Bíblia`; }
+  SEG_ACTIONS[s.dataset.seg]?.(v, s);
+}
+
+document.addEventListener("click", e => {
+  const sb = e.target.closest(".seg button"); if (sb) { selectSeg(sb); return; }
+  const ac = e.target.closest(".sw[data-accent]"); if (ac) { prefs.accent = ac.dataset.accent; savePrefs(); $$(".sw[data-accent]").forEach(b => b.setAttribute("aria-checked", String(b === ac))); return; }
+  if (e.target.closest("#moreBtn")) { openSide(!$("#side").classList.contains("open")); return; }
+  if (e.target.closest("#sideBtn")) { prefs.side = prefs.side === "closed" ? "open" : "closed"; savePrefs(); return; }
+  const vv = e.target.closest(".rbody .v"); if (vv && !getSelection().toString()) { toggleVerse(vv); return; }
+  if (e.target.closest("#readerPick")) { openPassage(); return; }
+  const evb = e.target.closest("[data-ev]"); if (evb) { atlasSelect(evb.dataset.ev, { scroll: !!evb.closest(".atlas-list") }); return; }
+  const mp = e.target.closest(".m-pl"); if (mp) { if (!ATL.dragged) atlasPlace(mp.dataset.place); ATL.dragged = false; return; }
+  const zb = e.target.closest("[data-zoom]"); if (zb) { const k = zb.dataset.zoom; if (k === "reset") atlasView("mundo"); else atlasZoom(k === "in" ? 1 / 1.6 : 1.6); return; }
+  const jp = e.target.closest("[data-jump]"); if (jp) { e.preventDefault(); const t = document.getElementById(jp.dataset.jump); if (t) { const h = t.matches("h2,h3") ? t : $("h2", t) || t; h.setAttribute("tabindex", "-1"); t.scrollIntoView({ behavior: document.documentElement.dataset.still ? "auto" : "smooth", block: "start" }); h.focus({ preventScroll: true }); } return; }
+  const pb = e.target.closest("[data-pass-book]"); if (pb) { PASS.book = BOOK[pb.dataset.passBook]; renderPassage(); return; }
+  if (e.target.closest("[data-pass-back]")) { PASS.book = null; renderPassage(); return; }
+  if (e.target.closest("#passage a")) { $("#passage").close(); }
+  const sa = e.target.closest("[data-sel]"); if (sa) { selAction(sa.dataset.sel); return; }
+  const more = e.target.closest("[data-more]");
+  if (more) { const box = more.parentElement; $$("li[hidden]", box).slice(0, 40).forEach(li => li.hidden = false); if (!$("li[hidden]", box)) more.remove(); return; }
+  const t = e.target.closest("[data-try]");
+  if (t) { const inp = $("#homeQ"); inp.value = t.dataset.try; inp.dispatchEvent(new Event("input")); inp.focus(); return; }
+  const sl = e.target.closest("a[data-sec]");
+  if (sl) { e.preventDefault(); const r = parseHash(); r.q.set("s", sl.dataset.sec); setUrl(`#${r.path}?${r.q}`); if ($("#sheet").open) $("#sheet").close(); scrollToSec(sl.dataset.sec); return; }
+  if (e.target.closest("[data-close-side]") || e.target.id === "scrim") { openSide(false); return; }
+  const dc = e.target.closest("dialog [data-close]"); if (dc) dc.closest("dialog").close();
+  if (e.target.tagName === "DIALOG") e.target.close(); /* clique fora do painel */
+});
+document.addEventListener("keydown", e => {
+  const sb = e.target.closest?.(".seg button");
+  if (sb && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
+    e.preventDefault();
+    const bs = $$("button", sb.closest(".seg")), i = bs.indexOf(sb);
+    const n = e.key === "Home" ? 0 : e.key === "End" ? bs.length - 1 : (i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1) + bs.length) % bs.length;
+    selectSeg(bs[n], true); return;
+  }
+  if (e.key === "Escape" && $("#side").classList.contains("open")) { openSide(false); return; }
+  if (e.key === "Escape" && SELECTED.size && !e.target.closest?.("dialog")) { clearSelection(); return; }
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && $(".rnav") && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.closest?.("input,select,textarea,dialog,.seg")) {
+    const a = $(e.key === "ArrowLeft" ? ".rnav [rel=prev]" : ".rnav [rel=next]");
+    if (a) { e.preventDefault(); location.hash = a.getAttribute("href"); }
+    return;
+  }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".rbody .v")) { e.preventDefault(); toggleVerse(e.target); return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".m-pl")) { e.preventDefault(); atlasPlace(e.target.dataset.place); return; }
+  if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $("#topQ").focus(); }
+});
+document.addEventListener("change", e => {
+  const p = e.target.closest("[data-pick]"); if (!p) return;
+  if (p.dataset.pick === "book") location.hash = `/livro/${p.value}`;
+  else { const b = $("#pkBook").value; location.hash = p.value ? `/biblia/${b}/${p.value}` : `/livro/${b}`; }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "passFilter") { PASS.filter = e.target.value; renderPassage(true); return; }
+  const F = { bookFilter: ["[data-filter]", "#bookCount", "livros"], glossFilter: [".gcard", "#glossCount", "termos"], themeFilter: [".tcard", null, "temas"] }[e.target.id];
+  if (!F) return;
+  const q = fold(e.target.value.trim());
+  let n = 0;
+  $$(F[0], $("#conteudo")).forEach(el => { const txt = el.dataset.filter || fold(el.textContent); const ok = !q || txt.includes(q); el.hidden = !ok; if (ok && el.offsetParent !== null || ok) n++; });
+  /* esconde grupos vazios */
+  $$(".bgroup, .gsec, .tgroup-sec, .tgroup", $("#conteudo")).forEach(g => { if (g.classList.contains("tgroup")) return; g.hidden = !!q && !$$(F[0], g).some(x => !x.hidden); });
+  $$("h2.tgroup", $("#conteudo")).forEach(h => { let el = h.nextElementSibling, any = false; while (el && !el.matches("h2.tgroup")) { if (!el.hidden) any = true; el = el.nextElementSibling; } h.hidden = !!q && !any; });
+  if (F[1] && $(F[1])) $(F[1]).textContent = q ? `${$$(F[0], $("#conteudo")).filter(x => !x.hidden && x.closest("[data-panel]:not([hidden])")).length} ${F[2]} encontrados` : "";
+});
+document.addEventListener("change", e => { if (e.target.id === "atlasRoutes") $("#atlasSvg")?.classList.toggle("no-routes", !e.target.checked); });
+function atlasPlace(id) {
+  const evs = ATL.events.filter(x => x.place.id === id && (ATL.filter === "all" || x.period.testament === ATL.filter));
+  if (!evs.length) return;
+  const i = evs.findIndex(x => x.id === ATL.sel);
+  atlasSelect(evs[(i + 1) % evs.length].id);
+}
+
+/* =====================================================================
+   LEITOR — seleção de versículos e escolha de passagem
+   ===================================================================== */
+const SELECTED = new Set();
+function toggleVerse(el) {
+  const v = +el.dataset.v;
+  SELECTED.has(v) ? SELECTED.delete(v) : SELECTED.add(v);
+  el.classList.toggle("sel", SELECTED.has(v));
+  el.setAttribute("aria-pressed", String(SELECTED.has(v)));
+  updateSelbar();
+}
+function clearSelection() { SELECTED.clear(); $$(".rbody .v.sel").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-pressed", "false"); }); updateSelbar(); }
+function rangesLabel(nums) {
+  const a = [...nums].sort((x, y) => x - y), out = [];
+  for (let i = 0; i < a.length; i++) { let j = i; while (a[j + 1] === a[j] + 1) j++; out.push(j > i ? `${a[i]}-${a[j]}` : `${a[i]}`); i = j; }
+  return out.join(", ");
+}
+function selInfo() {
+  const body = $(".rbody"); if (!body || !SELECTED.size) return null;
+  const b = BOOK[body.dataset.book], c = +body.dataset.ch, nums = [...SELECTED].sort((x, y) => x - y), vs = chText(b, c);
+  const label = `${b.name} ${c}:${rangesLabel(nums)}`;
+  const first = nums[0], last = nums[nums.length - 1], contiguous = last - first + 1 === nums.length;
+  const url = location.href.split("#")[0] + `#/biblia/${b.id}/${c}?v=${contiguous && last > first ? first + "-" + last : first}`;
+  return { label, url, text: nums.map(n => vs[n - 1]).join(" ") + `\n— ${label} (NVI)` };
+}
+function updateSelbar() {
+  const bar = $("#selbar"), info = selInfo();
+  bar.hidden = !info;
+  if (info) $("#selLabel").textContent = info.label;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) { ok = false; } ta.remove(); return ok;
+  }
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2200); }
+async function selAction(kind) {
+  if (kind === "clear") return clearSelection();
+  const info = selInfo(); if (!info) return;
+  if (kind === "copy") toast(await copyText(info.text) ? "Versículos copiados" : "Não foi possível copiar");
+  if (kind === "link") toast(await copyText(info.url) ? "Link copiado" : "Não foi possível copiar");
+  if (kind === "share") {
+    if (navigator.share) { try { await navigator.share({ title: info.label, text: info.text, url: info.url }); } catch (e) { /* compartilhamento cancelado */ } }
+    else toast(await copyText(info.text + "\n" + info.url) ? "Texto e link copiados" : "Não foi possível copiar");
+  }
+}
+const PASS = { t: "at", book: null, filter: "" };
+function openPassage() {
+  const body = $(".rbody"), cur = body ? BOOK[body.dataset.book] : null;
+  PASS.t = cur ? cur.testament : "at"; PASS.book = null; PASS.filter = "";
+  renderPassage(); $("#passage").showModal();
+  requestAnimationFrame(() => { placeAll($("#passage")); $("#passFilter")?.focus(); });
+}
+function renderPassage(listOnly) {
+  const body = $(".rbody"), curB = body ? body.dataset.book : null, curC = body ? +body.dataset.ch : 0;
+  $("[data-pass-back]").hidden = !PASS.book;
+  if (PASS.book) {
+    const b = PASS.book;
+    $("#passTitle").textContent = b.name;
+    $("#passBody").innerHTML = `<p class="small muted" style="margin:0 0 12px">Escolha o capítulo · <a href="#/livro/${b.id}">Introdução do livro</a></p>
+      <div class="ch-grid">${Array.from({ length: b.chapters }, (_, i) => `<a href="#/biblia/${b.id}/${i + 1}" ${b.id === curB && curC === i + 1 ? 'aria-current="page"' : ""}>${i + 1}</a>`).join("")}</div>`;
+    ($("#passBody a[aria-current]") || $("#passBody .ch-grid a")).focus();
+    return;
+  }
+  $("#passTitle").textContent = "Escolher livro";
+  const f = fold(PASS.filter.trim());
+  const list = BOOKS.filter(b => f ? (fold(b.name).includes(f) || fold(b.abbr).startsWith(f)) : b.testament === PASS.t);
+  const html = list.length
+    ? DATA.categories.filter(c => list.some(b => b.cat === c.id)).map(c => `<p class="cat-h">${esc(c.name)}</p><div class="pass-books">${list.filter(b => b.cat === c.id).map(b => `<button type="button" data-pass-book="${b.id}" class="${b.id === curB ? "on" : ""}"><span>${esc(b.name)}</span><small>${b.chapters}</small></button>`).join("")}</div>`).join("")
+    : `<p class="muted">Nenhum livro com “${esc(PASS.filter)}”.</p>`;
+  if (listOnly && $("#passList")) { $("#passList").innerHTML = html; return; }
+  $("#passBody").innerHTML = `<div class="pass-tools">${seg("pass-test", [["at", "Antigo Testamento"], ["nt", "Novo Testamento"]], PASS.t, "Testamento")}
+    <div class="field">${icon("search")}<input id="passFilter" type="search" placeholder="Filtrar livros" autocomplete="off" aria-label="Filtrar livros" value="${esc(PASS.filter)}"></div></div>
+    <div id="passList">${html}</div>`;
+  placeAll($("#passage"));
+}
+
+$("#menuBtn").addEventListener("click", () => openSide(!$("#side").classList.contains("open")));
+$("#themeBtn").addEventListener("click", () => { prefs.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; savePrefs(); buildSettings(); });
+$("#settingsBtn").addEventListener("click", () => { buildSettings(); $("#settings").showModal(); requestAnimationFrame(() => placeAll($("#settings"))); });
+$("#fab").addEventListener("click", () => { $("#sheet").showModal(); });
+window.addEventListener("resize", () => { updateDrawer(); placeAll(document); if (ATL.vb && $("#atlasSvg")) setVB(ATL.vb); if (!isDrawer()) openSide(false); });
+window.addEventListener("hashchange", route);
+
+/* ícones estáticos do cabeçalho */
+$("#menuBtn").innerHTML = icon("menu");
+$("#sideBtn").innerHTML = icon("sidebar");
+$("#settingsBtn").innerHTML = icon("sliders");
+$("#brandMark").innerHTML = icon("book");
+$$("[data-icon]").forEach(el => el.outerHTML = icon(el.dataset.icon));
+$$("dialog [data-close], [data-sel=clear]").forEach(b => b.innerHTML = icon("x"));
+$("[data-pass-back]").innerHTML = icon("left");
+bindSearch($(".top-search"));
+
+/* início */
+STATE.first = true;
+applyPrefs();
+route();
+document.fonts?.ready.then(() => placeAll(document));
+if (!VALID.linksOk) console.warn("Há referências internas não reconhecidas (veja avisos acima).");

@@ -1,0 +1,88 @@
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="top">
+  <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Abrir menu de navegação" aria-controls="side" aria-expanded="false"></button>
+  <a class="brand" href="#/" aria-label="Bíblia — página inicial"><span class="brand-mark" id="brandMark"></span><span class="brand-text">Bíblia</span></a>
+  <form class="top-search" role="search" data-search action="#">
+    <label class="sr-only" for="topQ">Buscar no guia</label>
+    <div class="field">
+      <span data-icon="search"></span>
+      <input id="topQ" type="search" placeholder="Buscar livro, capítulo, tema…" autocomplete="off" spellcheck="false"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topSuggest">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <div class="suggest" id="topSuggest" role="listbox" aria-label="Sugestões" hidden></div>
+  </form>
+  <button class="icon-btn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Recolher menu lateral"></button>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Ativar modo escuro"></button>
+  <button class="icon-btn" id="settingsBtn" type="button" aria-label="Abrir ajustes de leitura" aria-haspopup="dialog"></button>
+</header>
+
+<div class="shell" id="shell">
+  <nav class="side" id="side" aria-label="Navegação principal"></nav>
+  <main id="conteudo" tabindex="-1"></main>
+  <aside class="toc" id="toc" aria-label="Índice das seções"></aside>
+</div>
+<button class="fab" id="fab" type="button" aria-haspopup="dialog"><span data-icon="list"></span>Seções</button>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Navegação principal"></nav>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="setTitle">Ajustes de leitura</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Fechar ajustes"></button>
+    </div>
+    <div class="set-group">
+      <div class="set-row"><span class="lbl" id="lblTheme">Aparência</span><span data-slot="theme"></span></div>
+      <div class="set-row"><span class="lbl" id="lblSize">Tamanho do texto</span><span data-slot="size"></span></div>
+      <div class="set-row"><span class="lbl" id="lblWidth">Largura do conteúdo<small>Ampla aproveita toda a área de leitura</small></span><span data-slot="width"></span></div>
+      <div class="set-row"><span class="lbl" id="lblAccent">Cor de destaque</span><span data-slot="accent"></span></div>
+    </div>
+    <div class="set-group">
+      <div class="set-row"><label for="optSerif">Texto em fonte serifada<small>Usa a fonte dos títulos também no corpo do texto</small></label><input class="switch" type="checkbox" id="optSerif" role="switch"></div>
+      <div class="set-row"><label for="optSolid">Reduzir transparência<small>Substitui o efeito de vidro por fundos sólidos</small></label><input class="switch" type="checkbox" id="optSolid" role="switch"></div>
+      <div class="set-row"><label for="optStill">Reduzir movimento<small>Desativa animações e transições</small></label><input class="switch" type="checkbox" id="optStill" role="switch"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-inner sheet">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">Seções desta página</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Fechar índice de seções"></button>
+    </div>
+    <nav aria-label="Seções desta página" id="sheetNav"></nav>
+  </div>
+</dialog>
+
+<dialog id="passage" aria-labelledby="passTitle">
+  <div class="sheet-inner pass">
+    <div class="sheet-head">
+      <button class="icon-btn" type="button" data-pass-back aria-label="Voltar à lista de livros" hidden></button>
+      <h2 id="passTitle">Escolher livro</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Fechar seletor de passagem"></button>
+    </div>
+    <div class="pass-body" id="passBody"></div>
+  </div>
+</dialog>
+
+<div class="selbar" id="selbar" role="region" aria-label="Versículos selecionados" hidden>
+  <span class="sel-label" id="selLabel"></span>
+  <button class="btn sm" type="button" data-sel="copy">Copiar</button>
+  <button class="btn sm" type="button" data-sel="link">Copiar link</button>
+  <button class="btn sm" type="button" data-sel="share">Compartilhar</button>
+  <button class="icon-btn" type="button" data-sel="clear" aria-label="Limpar seleção"></button>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<!-- Texto bíblico (NVI), gerado a partir de BibliaNVI.json -->
+<script src="biblia-nvi.js"></script>
+
+<script>
