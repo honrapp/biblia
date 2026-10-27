@@ -1,0 +1,7 @@
+# Publica apenas o site (index.html + biblia-nvi.js)
+BibliaNVI.json
+BibliaNVI.sqlite
+BibliaNVI.xml
+src
+arquivo
+README.md
