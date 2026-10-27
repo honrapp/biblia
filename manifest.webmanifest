@@ -21,7 +21,8 @@
   ],
   "shortcuts": [
     { "name": "Abrir a Bíblia", "short_name": "Bíblia", "url": "./#/biblia", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Jesus em cada livro", "short_name": "Jesus", "url": "./#/jesus", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "História de Jesus", "short_name": "História", "url": "./#/historia-de-jesus", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Jesus nas Escrituras", "short_name": "Escrituras", "url": "./#/jesus", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Orações da Bíblia", "short_name": "Orações", "url": "./#/oracoes", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Atlas Bíblico", "short_name": "Atlas", "url": "./#/atlas", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]

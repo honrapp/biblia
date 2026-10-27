@@ -7,7 +7,7 @@ const [kind, file, exp] = process.argv.slice(2);
 const ctx = { console }; vm.createContext(ctx);
 const run = f => vm.runInContext(fs.readFileSync(f, "utf8").replace(/^const DATA = \{\};/m, "var DATA = {};"), ctx, { filename: f });
 run(path.join(P, "1-data-base.js")); run(path.join(P, "content", "themes.js"));
-vm.runInContext("DATA.glossary = []; DATA.jesus = {}; DATA.prayers = []; DATA.collections = { eusou: [], parabolas: [], milagres: [] };", ctx);
+vm.runInContext("DATA.glossary = []; DATA.jesus = {}; DATA.prayers = []; DATA.collections = { eusou: [], parabolas: [], milagres: [] }; DATA.story = [];", ctx);
 run(path.join(P, "content", "glossary-1.js")); run(path.join(P, "content", "glossary-2.js"));
 run(path.resolve(file));
 const D = ctx.DATA;
@@ -108,6 +108,36 @@ if (kind === "collections") {
     });
     console.log(`${k}: ${arr.length}`);
   });
+}
+if (kind === "story") {
+  vm.runInContext("DATA.story = DATA.story || [];", ctx);
+  run(path.join(P, "content", "atlas.js")); run(path.join(P, "content", "timeline.js"));
+  const S = D.story, PL = new Set(D.atlas.places.map(p => p[0])), EV = new Set(D.atlas.events.map(e => e[0])), TP = new Set(D.timeline.periods.map(p => p.id)), TE = new Set(D.timeline.events.map(e => e.id));
+  const ids = (exp || "").split(",").filter(Boolean);
+  ids.forEach(id => { if (!S.find(c => c.id === id)) err(`faltando capítulo: ${id}`); });
+  uniq(S.map(c => c.id), "capítulo");
+  const GOS = { mt: "mateus", mc: "marcos", lc: "lucas", jo: "joao" };
+  S.forEach(c => {
+    const w = `capítulo ${c.id}`;
+    ["title", "subtitle", "when"].forEach(k => { if (!c[k]) err(`${w}.${k} ausente`); });
+    if (!Number.isInteger(c.n)) err(`${w}.n deve ser número inteiro`);
+    checkText(c.lead, `${w}.lead`);
+    if (!Array.isArray(c.panels) || c.panels.length < 2 || c.panels.length > 5) err(`${w}.panels: 2 a 5 quadros`); else c.panels.forEach((p, i) => { if (!p.title) err(`${w}.panels[${i}].title`); checkText(p.text, `${w}.panels[${i}].text`); });
+    (c.texts || []).forEach(t => { checkRef(t.ref, `${w}.texts`, true); if (!t.label) err(`${w}.texts: label ausente`); });
+    (c.episodes || []).forEach((e, i) => {
+      if (!e.title) err(`${w}.episodes[${i}].title`);
+      const ks = Object.keys(e.refs || {}); if (!ks.length) err(`${w}.episodes[${i}]: refs vazio`);
+      ks.forEach(k => { if (!GOS[k]) err(`${w}.episodes[${i}]: chave ${k} (use mt, mc, lc, jo)`); const b = checkRef(e.refs[k], `${w}.episodes[${i}].refs.${k}`, true); if (b && GOS[k] && b.id !== GOS[k]) err(`${w}.episodes[${i}].refs.${k} deve ser de ${GOS[k]}`);
+        const m = String(e.refs[k]).match(/:(\d+)-(\d+)$/); if (m && +m[2] - +m[1] > 24) err(`${w}.episodes[${i}].refs.${k}: no máximo 25 versículos por coluna`); });
+    });
+    if (!(c.texts || []).length && !(c.episodes || []).length) err(`${w}: informe texts ou episodes`);
+    (c.prophecies || []).forEach((p, i) => { const x = `${w}.prophecies[${i}]`; if (!["citacao", "alusao", "leitura"].includes(p.kind)) err(`${x}.kind deve ser citacao|alusao|leitura`); checkRef(p.ot, `${x}.ot`, true); checkRef(p.nt, `${x}.nt`, true); if (!p.title) err(`${x}.title`); checkText(p.text, `${x}.text`); });
+    (c.places || []).forEach(p => { if (!PL.has(p)) err(`${w}.places: lugar inexistente no atlas "${p}"`); });
+    (c.atlas || []).forEach(p => { if (!EV.has(p)) err(`${w}.atlas: acontecimento inexistente "${p}"`); });
+    if (c.timeline && !TP.has(c.timeline) && !TE.has(c.timeline)) err(`${w}.timeline: período/evento inexistente "${c.timeline}"`);
+    if (!c.meditation || !/\?$/.test(c.meditation.trim())) err(`${w}.meditation: uma pergunta terminando com "?"`);
+  });
+  console.log(`${S.length} capítulos`);
 }
 if (warns.length) console.log("AVISOS (corrija citando exatamente a NVI ou retire as aspas):\n" + warns.slice(0, 40).join("\n"));
 console.log(errs.length ? errs.slice(0, 80).join("\n") + (errs.length > 80 ? `\n... e mais ${errs.length - 80}` : "") : `OK — ${kind} válido.`);
