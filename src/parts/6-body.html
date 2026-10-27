@@ -18,6 +18,7 @@
   </form>
   <button class="icon-btn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Recolher menu lateral"></button>
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Ativar modo escuro"></button>
+  <button class="icon-btn" id="installBtn" type="button" aria-label="Instalar aplicativo" title="Instalar aplicativo" hidden></button>
   <button class="icon-btn" id="settingsBtn" type="button" aria-label="Abrir ajustes de leitura" aria-haspopup="dialog"></button>
 </header>
 
@@ -41,6 +42,9 @@
       <div class="set-row"><span class="lbl" id="lblSize">Tamanho do texto</span><span data-slot="size"></span></div>
       <div class="set-row"><span class="lbl" id="lblWidth">Largura do conteúdo<small>Leitura estreita a coluna do texto bíblico</small></span><span data-slot="width"></span></div>
       <div class="set-row"><span class="lbl" id="lblAccent">Cor de destaque</span><span data-slot="accent"></span></div>
+    </div>
+    <div class="set-group" id="installRow">
+      <div class="set-row"><span class="lbl">Instalar aplicativo<small>Ícone na tela inicial e leitura offline</small></span><span id="installAction"></span></div>
     </div>
     <div class="set-group">
       <div class="set-row"><label for="optSerif">Texto em fonte serifada<small>Usa a fonte dos títulos também no corpo do texto</small></label><input class="switch" type="checkbox" id="optSerif" role="switch"></div>
@@ -79,6 +83,13 @@
     </div>
     <div class="rm-body" id="rmBody"></div>
     <div class="rm-foot"><button class="btn" type="button" data-rm-copy></button><a class="btn primary" id="rmGo" href="#/biblia"></a></div>
+  </div>
+</dialog>
+
+<dialog id="infoModal" aria-labelledby="infoTitle">
+  <div class="sheet-inner">
+    <div class="sheet-head"><h2 id="infoTitle"></h2><button class="icon-btn" type="button" data-close aria-label="Fechar"></button></div>
+    <div class="rm-body info-body" id="infoBody"></div>
   </div>
 </dialog>
 

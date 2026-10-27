@@ -44,6 +44,13 @@ const ICONS = {
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   map: '<path d="m3 6 6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 3.5v14.5M15 6v14.5"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+  cross: '<path d="M12 3v18M7 8h10"/>',
+  pray: '<path d="M12 21c-3.5 0-6-2.4-6-5.6 0-3.3 2.6-5 3.4-8.4.2-.8 1.2-1 1.6-.3C12.6 9 15 10 15 13c.8-.5 1.4-1.4 1.6-2.4 1.3 1.3 2.4 3 2.4 4.8 0 3.2-2.5 5.6-6 5.6z"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  share: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+  broom: '<path d="M19.5 3.5 13 10"/><path d="M13.5 9.5 16 12c.6.6.6 1.5 0 2l-1 1-6-6 1-1c.5-.6 1.4-.6 2 0z"/><path d="M9 9c-2 1-4.5 1.5-6 1.5 0 4 2.5 9 8.5 10 .5-2 1-4 2.5-5.5"/><path d="M6.5 14.5 9 13"/>',
   sidebar: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/><path d="m15 10-2 2 2 2"/>',
   heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>'
 };
@@ -226,14 +233,55 @@ V.home = () => {
 };
 
 V.overview = () => {
-  const O = DATA.overview;
+  const O = DATA.overview, S = id => O.sections.find(s => s.id === id) || { blocks: [] };
   const KIND = { narrativa: "Resumo da narrativa", historia: "Informação histórica", teologia: "Interpretação teológica", leitura: "Orientação de leitura" };
+  /* "**Título.** texto" → { title, body } */
+  const split = t => { const m = String(t).match(/^\*\*(.+?)\*\*\s*([\s\S]*)$/); return m ? { title: m[1].replace(/\.$/, ""), body: m[2] } : { title: "", body: t }; };
+  const kindTag = k => `<span class="kind ${k}">${KIND[k]}</span>`;
+  const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+  const stats = [
+    [fmtNum(BOOKS.length), "livros", "39 no Antigo e 27 no Novo Testamento"],
+    [fmtNum(VALID.chaptersAT + VALID.chaptersNT), "capítulos", `${fmtNum(VALID.chaptersAT)} + ${fmtNum(VALID.chaptersNT)}`],
+    [fmtNum(VALID.verses || 31105), "versículos", "na divisão da NVI"],
+    ["3", "línguas", "hebraico, aramaico e grego"],
+    ["c. 1.500", "anos de escrita", "estimativa aproximada"],
+    ["c. 40", "autores", "segundo a tradição"]
+  ];
+  /* estante: cada testamento como barra dividida por categoria (proporcional aos capítulos) */
+  const shelf = t => {
+    const cats = DATA.categories.filter(c => c.testament === t), tot = sum(BOOKS.filter(b => b.testament === t), b => b.chapters);
+    return `<div class="shelf"><div class="shelf-head"><h3>${TEST[t]}</h3><span>${BOOKS.filter(b => b.testament === t).length} livros · ${fmtNum(tot)} capítulos</span></div>
+      <div class="shelf-bar" role="img" aria-label="Distribuição dos capítulos por categoria no ${TEST[t]}">${cats.map((c, i) => { const ch = sum(BOOKS.filter(b => b.cat === c.id), b => b.chapters); return `<span class="seg-${i}" style="flex:${ch}" title="${esc(c.name)}: ${ch} capítulos"></span>`; }).join("")}</div>
+      <ul class="shelf-legend">${cats.map((c, i) => { const bs = BOOKS.filter(b => b.cat === c.id); return `<li><a href="#/testamento/${t}"><i class="seg-${i}"></i><strong>${esc(c.name)}</strong><span>${bs.length} ${bs.length > 1 ? "livros" : "livro"} · ${fmtNum(sum(bs, b => b.chapters))} cap.</span><small>${esc(c.desc)}</small></a></li>`; }).join("")}</ul></div>`;
+  };
+  const story = S("narrativa").blocks.filter(b => b.kind === "narrativa").map(b => split(b.text));
+  const storyNote = S("narrativa").blocks.find(b => b.kind === "teologia");
+  const genres = S("generos").blocks.map(b => split(b.text));
+  const GICON = { "Narrativa": "book", "Lei": "list", "Poesia": "heart", "Sabedoria": "compass", "Profecia": "info", "Evangelhos": "users", "Cartas": "glossary", "Apocalíptico": "layers" };
+  const steps = S("como-ler").blocks.map(b => split(b.text)).map(s => ({ title: s.title.replace(/^\d+\.\s*/, ""), body: s.body }));
+  const card = (b) => `<article class="ov-card glass">${kindTag(b.kind)}${chunk(b.text, 300)}</article>`;
+  const sec = (id, eyebrow, title, lede, body) => `<section class="ov-sec" id="${id}" aria-labelledby="h-${id}"><p class="eyebrow">${eyebrow}</p><h2 id="h-${id}">${title}</h2>${lede ? `<p class="ov-lede">${lede}</p>` : ""}${body}</section>`;
+  const toc = [["numeros", "Em números"], ["biblioteca", "Uma biblioteca"], ["historia", "A grande história"], ["o-que-e", "O que é a Bíblia"], ["generos", "Gêneros"], ["mundo", "O mundo da Bíblia"], ["testamentos", "AT e NT"], ["temas-ov", "Grandes temas"], ["como-ler", "Como ler"]];
   return {
     title: "Visão Geral", crumbs: [["Início", "#/"], ["Visão Geral"]],
-    toc: O.sections.map(s => ({ id: s.id, label: s.title })),
-    html: `<header class="page-head"><p class="eyebrow">Visão geral</p><h1 tabindex="-1">A Bíblia em perspectiva</h1><p class="lede">${inl(O.intro)}</p>
-      <div class="legend" aria-label="Legenda dos tipos de conteúdo">${Object.entries(KIND).map(([k, l]) => `<span class="kind ${k}">${l}</span>`).join("")}</div></header>` +
-      `<div class="board eq">${O.sections.map((s, i) => qcard(s.id, s.title, ["book", "library", "clock", "tag", "glossary", "map", "link", "list"][i % 8], s.blocks.map(b => `<div class="block"><span class="kind ${b.kind}">${KIND[b.kind]}</span>${chunk(b.text)}</div>`).join(""))).join("")}</div>`
+    toc: toc.map(([id, label]) => ({ id, label })),
+    html: `<header class="page-head ov-hero"><p class="eyebrow">Visão Geral</p><h1 tabindex="-1">A Bíblia em perspectiva</h1>
+      <p class="lede">Antes de mergulhar em um livro, veja o conjunto: como a Bíblia está organizada, que história ela conta do começo ao fim e como ler cada parte com proveito.</p>
+      <div class="legend" aria-label="Como o conteúdo é identificado">${Object.keys(KIND).map(kindTag).join("")}</div></header>` +
+      sec("numeros", "Em números", "Uma coleção de livros, uma só história", "", `<div class="stats">${stats.map(([n, l, s]) => `<div class="stat glass"><strong>${n}</strong><span>${l}</span><small>${s}</small></div>`).join("")}</div>`) +
+      sec("biblioteca", "Organização", "Uma biblioteca em dois testamentos", inl(split(S("organizacao").blocks[0]?.text || "").body || ""), `<div class="shelves">${shelf("at")}${shelf("nt")}</div>
+        <div class="ov-grid two">${S("organizacao").blocks.slice(1).map(card).join("")}</div>`) +
+      sec("historia", "Resumo da narrativa", "A grande história em atos", "Do jardim à cidade: a Bíblia avança como uma narrativa em que cada parte prepara a seguinte.", `<ol class="journey">${story.map((s, i) => `<li class="glass"><span class="jn">${i + 1}</span><h3>${esc(s.title)}</h3>${chunk(s.body, 260)}</li>`).join("")}</ol>
+        ${storyNote ? `<div class="ov-note">${kindTag(storyNote.kind)}${chunk(storyNote.text)}</div>` : ""}<p class="ov-cta"><a class="btn" href="#/linha-do-tempo">${icon("clock")}Ver na Linha do Tempo</a><a class="btn" href="#/atlas">${icon("map")}Ver no Atlas</a></p>`) +
+      sec("o-que-e", "Fundamentos", "O que é a Bíblia", "", `<div class="ov-grid three">${S("o-que-e").blocks.map(card).join("")}</div>`) +
+      sec("generos", "Orientação de leitura", "Cada gênero se lê de um jeito", "Saber o tipo de texto evita confundir poesia com relatório, provérbio com promessa ou visão simbólica com mapa do futuro.", `<div class="genres">${genres.map(g => `<article class="genre glass"><span class="qi">${icon(GICON[g.title] || "book")}</span><h3>${esc(g.title)}</h3><p>${inl(g.body)}</p></article>`).join("")}</div>`) +
+      sec("mundo", "Informação histórica", "O mundo da Bíblia", "", `<div class="ov-grid three">${S("contexto").blocks.map(card).join("")}</div>
+        <div class="ov-links"><a class="ov-link glass" href="#/atlas">${icon("map")}<strong>Atlas Bíblico</strong><span>${ATL.events.length} acontecimentos no mapa</span></a><a class="ov-link glass" href="#/linha-do-tempo">${icon("clock")}<strong>Linha do Tempo</strong><span>${DATA.timeline.events.length} acontecimentos em ${DATA.timeline.periods.length} períodos</span></a><a class="ov-link glass" href="#/glossario">${icon("glossary")}<strong>Glossário</strong><span>${DATA.glossary.length} termos, lugares e costumes</span></a></div>`) +
+      sec("testamentos", "Relações", "Antigo e Novo Testamento conversam", "", `<div class="ov-grid three">${S("relacoes").blocks.map(card).join("")}</div>
+        <div class="ov-links"><a class="ov-link glass feature" href="#/jesus">${icon("cross")}<strong>Jesus em cada livro</strong><span>Como cada um dos 66 livros aponta para Cristo ou se cumpre nele</span></a></div>`) +
+      sec("temas-ov", "Interpretação teológica", "Grandes temas que atravessam os livros", "", `<div class="ov-grid two">${S("temas").blocks.map(card).join("")}</div>
+        <p class="chips">${DATA.themes.slice(0, 18).map(t => `<a class="chip" href="#/temas/${t.id}">${esc(t.title)}</a>`).join("")}<a class="chip" href="#/temas">Todos os ${DATA.themes.length} temas →</a></p>`) +
+      sec("como-ler", "Orientação de leitura", "Como compreender uma passagem", "Seis passos simples que valem para qualquer texto bíblico.", `<ol class="ov-steps">${steps.map((s, i) => `<li class="glass"><span class="jn">${i + 1}</span><div><h3>${esc(s.title)}</h3><p>${inl(s.body)}</p></div></li>`).join("")}</ol>`)
   };
 };
 
@@ -287,9 +335,9 @@ function passagePreview(ref, max = 3) {
    Itens filtráveis carregam data-t (testamento), data-c (categoria/grupo), data-p (período),
    data-b (ids de livros) e data-q (texto normalizado). Contêineres com data-group somem quando vazios. */
 const filterBar = (items, one, many, controls, after = "") =>
-  `<div class="filters glass" data-items="${items}" data-one="${one}" data-many="${many}" ${after ? `data-after="${after}"` : ""} role="search" aria-label="Filtros">${controls}<button type="button" class="btn sm fclear" data-fclear hidden>Limpar filtros</button><span class="fcount" data-count aria-live="polite"></span></div>`;
+  `<div class="filters glass" data-items="${items}" data-one="${one}" data-many="${many}" ${after ? `data-after="${after}"` : ""} role="search" aria-label="Filtros">${controls}<button type="button" class="icon-btn fclear" data-fclear hidden aria-label="Limpar filtros" title="Limpar filtros">${icon("broom")}</button><span class="fcount" data-count aria-live="polite"></span></div>`;
 const fSearch = ph => `<div class="field fsearch">${icon("search")}<input type="search" data-f="q" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off"></div>`;
-const fSelect = (k, label, opts) => `<select class="select" data-f="${k}" aria-label="${esc(label)}"><option value="all">${esc(label)}: todos</option>${opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select>`;
+const fSelect = (k, label, opts) => `<select class="select" data-f="${k}" aria-label="${esc(label)}"><option value="all">${esc(label)}</option>${opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select>`;
 const fSeg = (k, label, opts) => seg("f-" + k, opts, "all", label, `data-f="${k}"`);
 const TEST_OPTS = [["all", "Todos"], ["at", "Antigo"], ["nt", "Novo"]];
 const bookOpts = () => BOOKS.map(b => [b.id, b.name]);
@@ -301,13 +349,14 @@ function applyFilters() {
   const q = fold((st.q || "").trim()), on = k => st[k] && st[k] !== "all";
   let n = 0;
   $$(bar.dataset.items, main).forEach(it => {
-    const ok = (!on("t") || it.dataset.t === st.t) && (!on("c") || it.dataset.c === st.c) && (!on("p") || it.dataset.p === st.p) &&
-      (!on("b") || (" " + (it.dataset.b || "") + " ").includes(" " + st.b + " ")) && (!q || (it.dataset.q || fold(it.textContent)).includes(q));
+    const has = (k, v) => (" " + (it.dataset[k] || "") + " ").includes(" " + v + " ");
+    const ok = (!on("t") || it.dataset.t === st.t) && (!on("c") || it.dataset.c === st.c) && (!on("p") || has("p", st.p)) &&
+      (!on("b") || has("b", st.b)) && (!on("k") || has("k", st.k)) && (!q || (it.dataset.q || fold(it.textContent)).includes(q));
     it.hidden = !ok;
     if (ok && !it.closest("[data-panel][hidden]")) n++;
   });
   $$("[data-group]", main).forEach(g => { g.hidden = !$$(bar.dataset.items, g).some(x => !x.hidden); });
-  const any = ["t", "c", "p", "b"].some(on) || !!q;
+  const any = ["t", "c", "p", "b", "k"].some(on) || !!q;
   $("[data-fclear]", bar).hidden = !any;
   $("[data-count]", bar).textContent = `${fmtNum(n)} ${n === 1 ? bar.dataset.one : bar.dataset.many}`;
   if (bar.dataset.after && typeof window[bar.dataset.after] === "function") window[bar.dataset.after](st);
@@ -316,7 +365,7 @@ function clearFilters() {
   const bar = $(".filters", $("#conteudo")); if (!bar) return;
   $$("[data-f]", bar).forEach(el => {
     if (el.matches(".seg")) { $$("button", el).forEach((b, i) => { b.setAttribute("aria-checked", String(i === 0)); b.tabIndex = i === 0 ? 0 : -1; }); placeInd(el); }
-    else el.value = el.tagName === "SELECT" ? "all" : "";
+    else { el.value = el.tagName === "SELECT" ? "all" : ""; el._sync?.(); }
   });
   applyFilters();
 }
@@ -381,7 +430,7 @@ V.book = b => {
     ["temas", "Temas principais", "tag", themes],
     ["contribuicao", "Contribuição para a Bíblia", "layers", chunk(I.contribution)]
   ];
-  const toc = [["resumo", "Resumo"], ...S.map(([id, l]) => [id, l]), ["estrutura", "Estrutura"], ["versiculos", "Versículos-chave"], ["conexoes", "Conexões"], ["licoes", "Lições"], ["capitulos", "Capítulos"], ["fontes", "Fontes"]];
+  const toc = [["resumo", "Resumo"], ...(DATA.jesus[b.id] ? [["jesus", "Jesus neste livro"]] : []), ...S.map(([id, l]) => [id, l]), ["estrutura", "Estrutura"], ["versiculos", "Versículos-chave"], ["conexoes", "Conexões"], ["licoes", "Lições"], ["capitulos", "Capítulos"], ["fontes", "Fontes"]];
   return {
     title: `${b.name} — introdução`, crumbs: base,
     toc: toc.map(([id, label]) => ({ id, label })),
@@ -391,7 +440,7 @@ V.book = b => {
         <div class="ih-msg"><p class="eyebrow">Mensagem central</p><p class="message">${inl(I.message)}</p></div>
         <div class="ih-sum"><p class="eyebrow">Resumo</p>${chunk(I.summary, 240)}</div>
       </section>` + factsHTML +
-      `<p class="small muted" style="margin:0 0 12px">Nome: ${inl(I.name)}</p>` +
+      `<p class="small muted" style="margin:0 0 12px">Nome: ${inl(I.name)}</p>` + jesusCard(b) +
       `<div class="board">${S.map(([id, l, ic, h]) => qcard(id, l, ic, h)).join("")}</div>` +
       qcard("estrutura", "Estrutura do livro", "list", structure, "wide") +
       qcard("versiculos", "Versículos-chave", "book", keyv, "wide") +
@@ -451,7 +500,7 @@ V.reader = (b, n, vparam) => {
         <h1 id="rTitle" tabindex="-1"><span class="rbook">${esc(b.name)}</span><span class="rnum">${n}</span></h1>
         ${n === 1 && DATA.bookIntros[b.id] ? `<aside class="rintro glass"><p class="eyebrow">Sobre ${esc(b.name)} · ${esc(DATA.bookIntros[b.id].keyword)}</p><p>${inl(DATA.bookIntros[b.id].message)}</p><a href="#/livro/${b.id}">Ler a introdução do livro →</a></aside>` : ""}
         <div class="rbody" data-book="${b.id}" data-ch="${n}">${body}</div>
-        <p class="rcopy">Nova Versão Internacional (NVI) · Biblica, Inc. Toque em um versículo para selecioná-lo.</p>
+        <p class="rcopy">Nova Versão Internacional (NVI) · Biblica, Inc.</p>
       </article>
       <nav class="rnav" aria-label="Capítulos">
         ${prev ? `<a class="rnav-btn" rel="prev" href="#/biblia/${prev[0].id}/${prev[1]}" aria-label="Capítulo anterior: ${esc(prev[0].name)} ${prev[1]}">${icon("left")}</a>` : "<span></span>"}
@@ -543,16 +592,17 @@ V.timeline = view => {
   const refs = rs => (rs || []).length ? `<p class="tl-refs">${rs.map(r => refHTML(r)).join(" ")}</p>` : "";
   const events = T.periods.map(p => { const es = T.events.filter(e => e.period === p.id); return `<section class="tl-sec" data-group id="p-${p.id}" aria-labelledby="h-p-${p.id}">
       <div class="tl-head glass"><h2 id="h-p-${p.id}">${esc(p.name)}</h2><p class="tl-range">${esc(p.range || "")}</p>${p.desc ? chunk(p.desc, 320) : ""}</div>
-      <ol class="tl">${es.map(e => `<li class="${e.certainty} tl-item" data-t="${pT(p.id)}" data-c="${e.certainty}" data-b="${esc([...(e.books || []), ...refsBooks(e.refs).split(" ")].filter(Boolean).join(" "))}" data-q="${esc(fold(e.title + " " + plain(e.text) + " " + e.date))}"><span class="tl-date">${esc(e.date)}</span><span class="cert ${e.certainty}">${CERT[e.certainty] || ""}</span><h3>${esc(e.title)}</h3><p>${inl(e.text)}</p>${refs(e.refs)}${books(e.books)}</li>`).join("")}</ol></section>`; }).join("");
+      <ol class="tl">${es.map(e => `<li class="${e.certainty} tl-item" data-t="${pT(p.id)}" data-c="${e.certainty}" data-b="${esc([...(e.books || []), ...refsBooks(e.refs).split(" ")].filter(Boolean).join(" "))}" data-q="${esc(fold(e.title + " " + plain(e.text) + " " + e.date))}"><span class="tl-date">${esc(e.date)}</span><button type="button" class="cert ${e.certainty}" data-cert="${e.certainty}" aria-label="${CERT[e.certainty] || ""}: o que significa">${CERT[e.certainty] || ""}</button><h3>${esc(e.title)}</h3><p>${inl(e.text)}</p>${refs(e.refs)}${books(e.books)}</li>`).join("")}</ol></section>`; }).join("");
   const comp = DATA.categories.map(c => { const items = T.composition.filter(x => BOOK[x.book] && BOOK[x.book].cat === c.id); return items.length ? `<section class="tl-sec" data-group><h2 class="cat-title">${esc(c.name)} <span>${TEST[c.testament]}</span></h2>
-      <div class="comp-grid">${items.map(x => `<article class="comp glass tl-item" data-t="${BOOK[x.book].testament}" data-c="${x.certainty}" data-b="${x.book}" data-q="${esc(fold(BOOK[x.book].name + " " + plain(x.text) + " " + x.date))}"><header><a href="#/livro/${x.book}"><strong>${esc(BOOK[x.book].name)}</strong></a><span class="cert ${x.certainty}">${CERT[x.certainty] || ""}</span></header><p class="tl-date">${esc(x.date)}</p><p>${inl(x.text)}</p></article>`).join("")}</div></section>` : ""; }).join("");
+      <div class="comp-grid">${items.map(x => `<article class="comp glass tl-item" data-t="${BOOK[x.book].testament}" data-c="${x.certainty}" data-b="${x.book}" data-q="${esc(fold(BOOK[x.book].name + " " + plain(x.text) + " " + x.date))}"><header><a href="#/livro/${x.book}"><strong>${esc(BOOK[x.book].name)}</strong></a><button type="button" class="cert ${x.certainty}" data-cert="${x.certainty}" aria-label="${CERT[x.certainty] || ""}: o que significa">${CERT[x.certainty] || ""}</button></header><p class="tl-date">${esc(x.date)}</p><p>${inl(x.text)}</p></article>`).join("")}</div></section>` : ""; }).join("");
   return {
     title: "Linha do Tempo", crumbs: [["Início", "#/"], ["Linha do Tempo"]],
     toc: view === "eventos" ? T.periods.map(p => ({ id: "p-" + p.id, label: p.name })) : [],
     html: `<header class="page-head"><p class="eyebrow">Linha do Tempo</p><h1 tabindex="-1">Períodos e acontecimentos</h1>
       <p class="lede">A ordem dos acontecimentos narrados não é a mesma da escrita dos livros. Alterne entre as duas perspectivas. Toque em uma referência para ler o versículo.</p>
       <div class="toolbar">${seg("tl-view", [["eventos", "Acontecimentos"], ["composicao", "Composição dos livros"]], view, "Perspectiva da linha do tempo", 'data-param="view"')}
-      <a class="btn" href="#/atlas">${icon("map")}Ver no Atlas</a></div></header>
+      <a class="btn" href="#/atlas">${icon("map")}Ver no Atlas</a></div>
+      <div class="legend cert-legend" aria-label="O que significam as etiquetas de data">${Object.keys(CERT).map(c => `<button type="button" class="cert ${c}" data-cert="${c}">${CERT[c]}<span aria-hidden="true">?</span></button>`).join("")}<span class="small muted">Toque em uma etiqueta para entender a datação.</span></div></header>
       ${filterBar(".tl-item", "item", "itens", fSeg("t", "Época", [["all", "Todas"], ["at", "AT"], ["inter", "Entre"], ["nt", "NT"]]) + fSelect("c", "Datação", Object.entries(CERT)) + fSelect("b", "Livro", bookOpts()) + fSearch("Buscar acontecimento, pessoa ou data"))}
       <nav class="az periods" aria-label="Períodos">${T.periods.map(p => `<a href="#/linha-do-tempo" data-jump="p-${p.id}">${esc(p.name)}</a>`).join("")}</nav>
       <div data-panels><div data-panel="eventos" ${view !== "eventos" ? "hidden" : ""}>${events}</div><div data-panel="composicao" ${view !== "composicao" ? "hidden" : ""}>${comp}</div></div>`
@@ -726,8 +776,10 @@ function atlasSelect(id, opts = {}) {
     <p>${inl(e.text)}</p>${passagePreview(e.ref, 4)}
     <div class="row"><a class="btn primary" href="${refUrl(r)}">${icon("book")}Ler ${esc(refLabel(r))}</a></div>
     ${here.length > 1 ? `<h3>Neste lugar · ${here.length} acontecimentos</h3><div class="here-list">${here.map(o => `<button type="button" data-ev="${o.id}" ${o.id === id ? 'aria-current="true"' : ""}><strong>${esc(o.title)}</strong><span>${esc(o.period.name)} · ${esc(o.ref)}</span></button>`).join("")}</div>` : ""}`;
+  const mobile = matchMedia("(max-width:1023px)").matches, sheet = $("#atlasSheet");
+  if (sheet) { $("#atlasSheetBody").innerHTML = $("#atlasCard").innerHTML; sheet.hidden = !mobile; if (mobile) $("#atlasSheetBody").scrollTop = 0; }
   const pop = $("#atlasPop");
-  if (pop) {
+  if (pop && !mobile) {
     pop.innerHTML = `<div class="ap-txt"><strong>${esc(e.title)}</strong><span>${esc(e.place.name)} · ${esc(refLabel(r))}</span></div>
       <div class="ap-act">${here.length > 1 ? `<button type="button" class="icon-btn" data-ev="${here[(idx - 1 + here.length) % here.length].id}" aria-label="Acontecimento anterior neste lugar">${icon("left")}</button><span class="ap-n">${idx + 1}/${here.length}</span><button type="button" class="icon-btn" data-ev="${here[(idx + 1) % here.length].id}" aria-label="Próximo acontecimento neste lugar">${icon("right")}</button>` : ""}
       <a class="btn sm primary" href="${refUrl(r)}">Ler</a><button type="button" class="btn sm" data-pop-details>Detalhes</button><button type="button" class="icon-btn" data-pop-close aria-label="Fechar resumo">${icon("x")}</button></div>`;
@@ -757,6 +809,7 @@ V.atlas = (sel) => {
             <p class="atlas-count" id="atlasCount" aria-live="polite"></p>
             <div class="atlas-pop glass" id="atlasPop" role="status" hidden></div>
           </div>
+          <div class="atlas-sheet glass" id="atlasSheet" role="region" aria-label="Acontecimento selecionado" hidden><button type="button" class="sheet-grab" data-sheet-close aria-label="Fechar"><span></span></button><div id="atlasSheetBody"></div></div>
           <p class="atlas-hint">Toque em um ponto para ver o acontecimento · arraste para mover · use a roda do mouse ou dois dedos para aproximar</p>
           <p class="atlas-note">Mapa esquemático: contornos simplificados e localizações aproximadas. Rotas são ilustrativas. <span class="leg"><i class="at"></i>Antigo Testamento <i class="nt"></i>Novo Testamento</span></p>
         </div>
@@ -805,6 +858,238 @@ V.notFound = () => ({
 });
 
 /* =====================================================================
+   TEXTO DE PASSAGENS (usado no modal, nas orações e nas coleções)
+   ===================================================================== */
+function passageParts(r, firstOnly = 6) {
+  const parts = [];
+  if (r.v && r.chEnd && r.vEnd) for (let c = r.ch; c <= r.chEnd; c++) { const vs = chText(r.book, c) || []; parts.push([c, c === r.ch ? r.v : 1, c === r.chEnd ? r.vEnd : vs.length]); }
+  else if (r.v) parts.push([r.ch, r.v, r.vEnd || r.v]);
+  else if (r.chEnd) for (let c = r.ch; c <= r.chEnd; c++) parts.push([c, 1, null]);
+  else parts.push([r.ch, 1, firstOnly ? null : Infinity]);
+  return parts;
+}
+/* devolve { html, text, cut } com os versículos numerados */
+function passageText(ref, { limit = 60, firstOnly = 6 } = {}) {
+  const r = typeof ref === "string" ? parseRef(ref) : ref;
+  if (!r || !r.ch || r.invalid) return { html: "", text: "", cut: false };
+  const parts = passageParts(r, firstOnly);
+  let html = "", text = [], total = 0, cut = false;
+  for (const [c, a, z0] of parts) {
+    const vs = chText(r.book, c); if (!vs) continue;
+    const z = z0 === null ? Math.min(firstOnly, vs.length) : Math.min(z0, vs.length);
+    if (z0 === null && vs.length > firstOnly) cut = true;
+    if (parts.length > 1) html += `<span class="rm-ch">Capítulo ${c}</span>`;
+    for (let v = a; v <= z; v++) { if (total >= limit) { cut = true; break; } html += `<span class="rm-v"><sup>${v}</sup>${verseHTML(vs[v - 1])}</span> `; text.push(vs[v - 1]); total++; }
+  }
+  return { html, text: text.join(" "), cut, r };
+}
+const readUrl = r => `#/biblia/${r.book.id}/${r.ch}` + (r.v ? `?v=${r.v}${r.vEnd && !r.chEnd && r.vEnd !== r.v ? "-" + r.vEnd : ""}` : "");
+
+/* =====================================================================
+   DROPDOWN COM A IDENTIDADE VISUAL
+   O <select> continua sendo a fonte do valor (e dispara "change");
+   a lista aberta é desenhada pelo aplicativo.
+   ===================================================================== */
+const CHEV = '<svg class="i dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function enhanceSelects(root = document) {
+  $$("select.select:not([data-enh])", root).forEach(sel => {
+    sel.dataset.enh = "1";
+    const wrap = document.createElement("div"); wrap.className = "dd" + (sel.classList.contains("grow") ? " grow" : "");
+    sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel);
+    sel.classList.add("dd-native"); sel.tabIndex = -1; sel.setAttribute("aria-hidden", "true");
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "dd-btn";
+    btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+    if (sel.id) { const lab = document.querySelector(`label[for="${sel.id}"]`); if (lab) { lab.htmlFor = ""; lab.addEventListener("click", () => btn.focus()); } }
+    wrap.appendChild(btn);
+    const sync = () => { const o = sel.options[sel.selectedIndex]; btn.innerHTML = `<span>${esc(o ? o.text : "")}</span>${CHEV}`; btn.setAttribute("aria-label", `${sel.getAttribute("aria-label") || ""}: ${o ? o.text : ""}`); wrap.classList.toggle("on", !!sel.dataset.f && sel.value !== "all"); };
+    sync(); sel.addEventListener("change", sync); sel._sync = sync;
+    btn.addEventListener("click", () => openDD(sel, btn));
+    btn.addEventListener("keydown", e => { if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); openDD(sel, btn); } });
+  });
+}
+let DD = null;
+function closeDD(focusBtn = true) { if (!DD) return; const { pop, btn } = DD; pop.remove(); $(".dd-scrim")?.remove(); btn.setAttribute("aria-expanded", "false"); if (focusBtn) btn.focus(); DD = null; }
+function openDD(sel, btn) {
+  if (DD) { const same = DD.sel === sel; closeDD(false); if (same) return; }
+  const opts = [...sel.options], many = opts.length > 10;
+  const pop = document.createElement("div"); pop.className = "dd-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", sel.getAttribute("aria-label") || "Opções");
+  pop.innerHTML = `${many ? `<div class="field dd-search">${icon("search")}<input type="search" placeholder="Filtrar" aria-label="Filtrar opções" autocomplete="off"></div>` : ""}<ul role="listbox" tabindex="-1">${opts.map((o, i) => `<li role="option" id="dd-${i}" data-i="${i}" aria-selected="${o.selected}">${esc(o.text)}${o.selected ? icon("check") : ""}</li>`).join("")}</ul>`;
+  document.body.appendChild(pop);
+  const sheet = matchMedia("(max-width:640px)").matches;
+  if (sheet) { pop.classList.add("sheet"); const sc = document.createElement("div"); sc.className = "dd-scrim"; sc.addEventListener("click", () => closeDD()); document.body.appendChild(sc); }
+  else {
+    const b = btn.getBoundingClientRect(), w = Math.max(b.width, 220), left = Math.min(b.left, innerWidth - w - 8);
+    const below = innerHeight - b.bottom, up = below < 260 && b.top > below;
+    Object.assign(pop.style, { left: left + "px", width: w + "px", maxHeight: Math.min(380, (up ? b.top : below) - 16) + "px" });
+    if (up) pop.style.bottom = (innerHeight - b.top + 6) + "px"; else pop.style.top = (b.bottom + 6) + "px";
+  }
+  btn.setAttribute("aria-expanded", "true");
+  const ul = $("ul", pop), input = $("input", pop);
+  let act = Math.max(0, sel.selectedIndex);
+  const items = () => $$("li", ul).filter(li => !li.hidden);
+  const mark = () => { $$("li", ul).forEach(li => li.classList.toggle("act", +li.dataset.i === act)); const a = $(`li[data-i="${act}"]`, ul); if (a) { a.scrollIntoView({ block: "nearest" }); ul.setAttribute("aria-activedescendant", a.id); } };
+  const choose = i => { sel.selectedIndex = i; sel.dispatchEvent(new Event("change", { bubbles: true })); closeDD(); };
+  ul.addEventListener("click", e => { const li = e.target.closest("li"); if (li) choose(+li.dataset.i); });
+  const key = e => {
+    const list = items(), pos = list.findIndex(li => +li.dataset.i === act);
+    if (e.key === "ArrowDown") { e.preventDefault(); act = +(list[Math.min(pos + 1, list.length - 1)] || list[0]).dataset.i; mark(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); act = +(list[Math.max(pos - 1, 0)] || list[0]).dataset.i; mark(); }
+    else if (e.key === "Home") { e.preventDefault(); act = +list[0].dataset.i; mark(); }
+    else if (e.key === "End") { e.preventDefault(); act = +list[list.length - 1].dataset.i; mark(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (list.length) choose(act); }
+    else if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); closeDD(); }
+    else if (!input && e.key.length === 1) { const k = fold(e.key); const hit = list.find(li => fold(li.textContent).startsWith(k) && +li.dataset.i > act) || list.find(li => fold(li.textContent).startsWith(k)); if (hit) { act = +hit.dataset.i; mark(); } }
+  };
+  pop.addEventListener("keydown", key);
+  if (input) input.addEventListener("input", () => { const q = fold(input.value.trim()); $$("li", ul).forEach(li => li.hidden = !!q && !fold(li.textContent).includes(q)); const f = items()[0]; if (f) { act = +f.dataset.i; mark(); } });
+  DD = { pop, btn, sel };
+  mark(); (input || ul).focus();
+}
+document.addEventListener("pointerdown", e => { if (DD && !e.target.closest(".dd-pop") && !e.target.closest(".dd-btn")) closeDD(false); });
+window.addEventListener("resize", () => { if (DD && !DD.pop.classList.contains("sheet")) closeDD(false); });
+document.addEventListener("scroll", e => { if (DD && !DD.pop.classList.contains("sheet") && !DD.pop.contains(e.target)) closeDD(false); }, true);
+
+/* =====================================================================
+   JANELA DE INFORMAÇÃO (legendas e explicações)
+   ===================================================================== */
+const CERT_INFO = {
+  exata: ["Bem estabelecida", "A data é confirmada por fontes independentes da Bíblia — como registros assírios e babilônicos, crônicas oficiais ou sincronismos astronômicos — e a margem de erro é pequena, em geral de um ou dois anos. Ex.: a queda de Samaria (722/721 a.C.) e a destruição do templo em 70 d.C."],
+  aprox: ["Aproximada", "A data é estimada a partir da cronologia bíblica combinada com dados históricos e arqueológicos. Os estudiosos concordam no essencial, mas a margem pode ser de alguns anos ou décadas. Por isso aparece com “c.” (cerca de)."],
+  debate: ["Discutida", "Há propostas diferentes entre estudiosos, porque os dados permitem mais de uma leitura. Ex.: o êxodo é datado no século XV ou no XIII a.C. O guia mostra as principais posições sem escolher entre elas."],
+  nd: ["Sem datação", "O próprio texto não oferece elementos para situar o acontecimento em uma data histórica — como nos relatos de origem de Gênesis 1–11. Cálculos tradicionais existem, mas não são considerados confiáveis para datar esses eventos."]
+};
+function openInfo(title, html) { $("#infoTitle").textContent = title; $("#infoBody").innerHTML = html; $("#infoModal").showModal(); }
+
+/* =====================================================================
+   INSTALAR O APLICATIVO (PWA)
+   ===================================================================== */
+let INSTALL = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL = e; updateInstallUI(); });
+window.addEventListener("appinstalled", () => { INSTALL = null; updateInstallUI(); toast("Aplicativo instalado"); });
+function updateInstallUI() {
+  const row = $("#installRow"), hb = $("#installBtn"); if (!row) return;
+  const can = !isStandalone() && (INSTALL || isIOS());
+  row.hidden = isStandalone();
+  $("#installAction").innerHTML = isStandalone() ? "" : INSTALL ? `<button type="button" class="btn sm primary" data-install>${icon("download")}Instalar</button>` : isIOS() ? `<span class="small muted">No Safari: ${icon("share")} Compartilhar → <strong>Adicionar à Tela de Início</strong></span>` : `<span class="small muted">Use o menu do navegador: <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong></span>`;
+  if (hb) hb.hidden = !INSTALL || isStandalone();
+}
+async function doInstall() { if (!INSTALL) return; INSTALL.prompt(); const r = await INSTALL.userChoice; if (r.outcome === "accepted") toast("Instalando…"); INSTALL = null; updateInstallUI(); }
+if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+
+/* =====================================================================
+   JESUS EM CADA LIVRO
+   ===================================================================== */
+const JKIND = { citacao: ["Citação no NT", "O Novo Testamento cita ou aplica este texto a Jesus."], leitura: ["Leitura cristã", "Interpretação cristã tradicional, não feita explicitamente pelo Novo Testamento."], retrato: ["Retrato de Jesus", "O próprio livro apresenta Jesus diretamente."] };
+const jBadge = k => `<button type="button" class="jbadge ${k}" data-jinfo="${k}" title="${esc(JKIND[k][1])}">${JKIND[k][0]}</button>`;
+function jesusItems(id, compact = false) {
+  const J = DATA.jesus[id]; if (!J) return "";
+  return `<div class="jitems">${J.items.map(it => `<article class="jitem ${it.kind}">
+    <header>${jBadge(it.kind)}<span class="jtype">${esc(it.type)}</span></header>
+    <h3>${esc(it.title)}</h3>
+    <p class="jref">${refHTML(it.ref)}${(it.links || []).length ? `<span class="jarrow" aria-hidden="true">→</span>${it.links.map(refHTML).join(" ")}` : ""}</p>
+    ${compact ? "" : passagePreview(it.ref, 2)}
+    <p>${inl(it.text)}</p></article>`).join("")}</div>`;
+}
+function jesusCard(b) {
+  const J = DATA.jesus[b.id]; if (!J) return "";
+  return qcard("jesus", `Jesus em ${b.name}`, "cross", `<p class="jtitle">${esc(J.title)}</p>${chunk(J.summary)}${jesusItems(b.id)}
+    <p class="small muted jlegend">${Object.keys(JKIND).filter(k => J.items.some(i => i.kind === k)).map(k => `${jBadge(k)} ${esc(JKIND[k][1])}`).join("<br>")}</p>
+    <p><a href="#/jesus?b=${b.id}">Ver Jesus em todos os livros →</a></p>`, "wide jesus-card");
+}
+V.jesus = focus => {
+  const books = BOOKS.filter(b => DATA.jesus[b.id]);
+  const card = b => { const J = DATA.jesus[b.id]; return `<article class="jbook glass" id="jb-${b.id}" data-t="${b.testament}" data-c="${b.cat}" data-k="${[...new Set(J.items.map(i => i.kind))].join(" ")}" data-q="${esc(fold(b.name + " " + J.title + " " + plain(J.summary) + " " + J.items.map(i => i.title + " " + i.type + " " + plain(i.text)).join(" ")))}">
+      <header><span class="babbr">${esc(b.abbr)}</span><div><h3><a href="#/livro/${b.id}?s=jesus">${esc(b.name)}</a></h3><p class="jtitle">${esc(J.title)}</p></div></header>
+      <p class="jsum">${inl(J.summary)}</p>${jesusItems(b.id, true)}</article>`; };
+  const groups = ["at", "nt"].map(t => `<section data-group><h2 class="tgroup">${TEST[t]}</h2>${DATA.categories.filter(c => c.testament === t).map(c => { const bs = books.filter(b => b.cat === c.id); return bs.length ? `<div data-group><h3 class="cat-title">${esc(c.name)} <span>${bs.length}</span></h3><div class="jgrid">${bs.map(card).join("")}</div></div>` : ""; }).join("")}</section>`).join("");
+  const nItems = books.reduce((s, b) => s + DATA.jesus[b.id].items.length, 0);
+  return {
+    title: "Jesus em cada livro", crumbs: [["Início", "#/"], ["Jesus"]], focus,
+    html: `<header class="page-head jhero"><p class="eyebrow">Jesus</p><h1 tabindex="-1">Jesus em cada livro</h1>
+      <p class="lede">De Gênesis 3:15 ao Apocalipse, toda a Escritura converge para Cristo. Veja como cada um dos ${books.length} livros aponta para Jesus ou se cumpre nele — em ${nItems} promessas, profecias, figuras e retratos.</p>
+      <div class="jkey">${Object.entries(JKIND).map(([k, [l, d]]) => `<div class="glass">${jBadge(k)}<p>${esc(d)}</p></div>`).join("")}</div></header>
+      ${filterBar(".jbook", "livro", "livros", fSeg("t", "Testamento", TEST_OPTS) + fSelect("c", "Categoria", DATA.categories.map(c => [c.id, c.name])) + fSelect("k", "Tipo de ligação", Object.entries(JKIND).map(([k, v]) => [k, v[0]])) + fSearch("Buscar promessa, figura ou livro"))}${groups}`
+  };
+};
+
+/* =====================================================================
+   ORAÇÕES DA BÍBLIA
+   ===================================================================== */
+const PRAYER_GROUPS = ["Jesus", "Salmos", "Paulo", "Antigo Testamento", "Novo Testamento"];
+V.prayers = () => {
+  const P = DATA.prayers, tags = [...new Set(P.flatMap(p => p.tags || []))].sort((a, b) => a.localeCompare(b, "pt"));
+  const card = p => `<a class="pcard glass" href="#/oracoes/${p.id}" data-c="${esc(p.group)}" data-p="${esc((p.tags || []).join(" "))}" data-b="${esc(parseRef(p.ref)?.book.id || "")}" data-q="${esc(fold(p.title + " " + p.who + " " + p.ref + " " + plain(p.summary) + " " + (p.tags || []).join(" ")))}">
+      <span class="pref">${esc(p.ref)}</span><strong>${esc(p.title)}</strong><span class="pwho">${esc(p.who)}</span><span class="psum">${esc(plain(p.summary))}</span>
+      <span class="ptags">${(p.tags || []).map(t => `<i>${esc(t)}</i>`).join("")}</span></a>`;
+  const groups = PRAYER_GROUPS.map(g => { const ps = P.filter(p => p.group === g); return ps.length ? `<section data-group class="pgroup" id="pg-${fold(g).replace(/\W+/g, "-")}"><h2 class="cat-title">${esc(g)} <span>${ps.length} orações</span></h2><div class="pgrid">${ps.map(card).join("")}</div></section>` : ""; }).join("");
+  const pn = P.find(p => /pai-nosso/.test(p.id)) || P[0];
+  const pt = pn ? passageText(pn.ref) : null;
+  return {
+    title: "Orações da Bíblia", crumbs: [["Início", "#/"], ["Orações"]],
+    toc: PRAYER_GROUPS.filter(g => P.some(p => p.group === g)).map(g => ({ id: "pg-" + fold(g).replace(/\W+/g, "-"), label: g })),
+    html: `<header class="page-head"><p class="eyebrow">Orações</p><h1 tabindex="-1">Orações da Bíblia</h1>
+      <p class="lede">Ore com as próprias palavras da Escritura: o Pai-Nosso, a oração de Jesus em João 17, os Salmos, as orações de Paulo e de homens e mulheres de fé. Cada oração traz o texto, o contexto e um convite para orar hoje.</p></header>
+      ${pn && pt.html ? `<a class="pfeature glass" href="#/oracoes/${pn.id}"><p class="eyebrow">${esc(pn.title)} · ${esc(pn.ref)}</p><p class="ptext">${pt.html}</p><span class="small">Abrir a oração →</span></a>` : ""}
+      ${filterBar(".pcard", "oração", "orações", fSelect("c", "Grupo", PRAYER_GROUPS.map(g => [g, g])) + fSelect("p", "Tipo", tags.map(t => [t, t])) + fSearch("Buscar oração, pessoa ou palavra"), "", "p-multi")}${groups}`
+  };
+};
+V.prayer = p => {
+  const P = DATA.prayers, i = P.indexOf(p), prev = P[i - 1], next = P[i + 1];
+  const t = passageText(p.ref, { limit: 200, firstOnly: 0 }), r = t.r;
+  return {
+    title: p.title, crumbs: [["Início", "#/"], ["Orações", "#/oracoes"], [p.title]],
+    html: `<header class="page-head"><p class="eyebrow">${esc(p.group)} · ${esc(p.who)}</p><h1 tabindex="-1">${esc(p.title)}</h1><p class="chips">${(p.tags || []).map(x => `<span class="chip">${esc(x)}</span>`).join("")}</p></header>
+      <article class="pray-text glass"><p class="eyebrow">${refHTML(p.ref)} · NVI</p><p class="ptext">${t.html}</p>
+        <div class="row"><button type="button" class="btn" data-copy-text="${esc(t.text + "\n— " + refLabel(r) + " (NVI)")}">${icon("list")}Copiar</button><a class="btn" href="${readUrl(r)}">${icon("book")}Ler no capítulo</a></div></article>
+      <div class="board">` +
+      qcard("ocasiao", "Contexto", "info", chunk(p.occasion)) +
+      qcard("sentido", "O que a oração expressa", "heart", chunk(p.summary)) +
+      qcard("orar", "Para orar hoje", "pray", chunk(p.pray), "accent") +
+      ((p.related || []).length || (p.themes || []).length ? qcard("relacionados", "Relacionados", "link", `${(p.related || []).length ? `<p class="chips">${p.related.map(refHTML).join(" ")}</p>` : ""}${(p.themes || []).length ? `<h3>Temas</h3><p class="chips">${p.themes.filter(x => THEME[x]).map(x => `<a class="chip" href="#/temas/${x}">${esc(THEME[x].title)}</a>`).join("")}</p>` : ""}<h3>Livro</h3><p><a href="#/livro/${r.book.id}">Introdução de ${esc(r.book.name)} →</a></p>`) : "") +
+      `</div><nav class="pager" aria-label="Outras orações">${prev ? `<a class="prev" href="#/oracoes/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="#/oracoes"><small>Índice</small><span>Orações</span></a>${next ? `<a class="next" href="#/oracoes/${next.id}" rel="next"><small>Próxima</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
+  };
+};
+
+/* =====================================================================
+   EU SOU, PARÁBOLAS E MILAGRES
+   ===================================================================== */
+const COLL = { eusou: ["Eu sou", "Os sete “Eu sou” de João"], parabolas: ["Parábolas", "As parábolas de Jesus"], milagres: ["Milagres", "Os milagres de Jesus"] };
+V.collections = tab => {
+  tab = COLL[tab] ? tab : "eusou";
+  const C = DATA.collections;
+  const card = (k, x) => `<a class="ccard glass" href="#/eu-sou/${k}/${x.id}" data-c="${esc(x.group)}" data-b="${esc([parseRef(x.ref)?.book.id, ...(x.parallels || []).map(r => parseRef(r)?.book.id)].filter(Boolean).join(" "))}" data-q="${esc(fold(x.title + " " + x.group + " " + x.ref + " " + plain(x.context) + " " + plain(x.reveals)))}">
+      <span class="pref">${esc(x.ref)}</span><strong>${esc(x.title)}</strong><span class="psum">${esc(plain(x.reveals).slice(0, 150))}${plain(x.reveals).length > 150 ? "…" : ""}</span><span class="ptags"><i>${esc(x.group)}</i>${(x.parallels || []).length ? `<i>${x.parallels.length + 1} evangelhos</i>` : ""}</span></a>`;
+  const panel = k => `<div data-panel="${k}" ${k !== tab ? "hidden" : ""}>${[...new Set(C[k].map(x => x.group))].map(g => `<section data-group><h2 class="cat-title">${esc(g)} <span>${C[k].filter(x => x.group === g).length}</span></h2><div class="pgrid">${C[k].filter(x => x.group === g).map(x => card(k, x)).join("")}</div></section>`).join("")}</div>`;
+  const allGroups = [...new Set(Object.values(C).flat().map(x => x.group))];
+  return {
+    title: "Eu Sou e Parábolas", crumbs: [["Início", "#/"], ["Eu Sou e Parábolas"]],
+    html: `<header class="page-head"><p class="eyebrow">Palavras e obras de Jesus</p><h1 tabindex="-1">“Eu sou”, parábolas e milagres</h1>
+      <p class="lede">Coleções para conhecer Jesus pelo que ele disse de si mesmo, pelas histórias que contou e pelos sinais que realizou. Cada item traz o contexto, o texto da NVI e o que ele revela sobre quem Jesus é.</p>
+      ${seg("coll-tab", Object.entries(COLL).map(([k, v]) => [k, `${v[0]} <small>${C[k].length}</small>`]), tab, "Coleção", 'data-href="#/eu-sou/"')}</header>
+      ${filterBar(".ccard", "item", "itens", fSelect("c", "Grupo", allGroups.map(g => [g, g])) + fSelect("b", "Evangelho", ["mateus", "marcos", "lucas", "joao"].map(id => [id, BOOK[id].name])) + fSearch("Buscar parábola, milagre ou palavra"))}
+      <div data-panels>${Object.keys(COLL).map(panel).join("")}</div>`
+  };
+};
+V.collItem = (k, x) => {
+  const arr = DATA.collections[k], i = arr.indexOf(x), prev = arr[i - 1], next = arr[i + 1];
+  const t = passageText(x.ref, { limit: 80, firstOnly: 0 }), r = t.r;
+  return {
+    title: x.title, crumbs: [["Início", "#/"], ["Eu Sou e Parábolas", `#/eu-sou/${k}`], [x.title]],
+    html: `<header class="page-head"><p class="eyebrow">${esc(COLL[k][0])} · ${esc(x.group)}</p><h1 tabindex="-1">${esc(x.title)}</h1></header>
+      <article class="pray-text glass"><p class="eyebrow">${refHTML(x.ref)} · NVI</p><p class="ptext">${t.html}</p>${t.cut ? `<p class="small muted">Trecho exibido parcialmente.</p>` : ""}
+        <div class="row"><a class="btn" href="${readUrl(r)}">${icon("book")}Ler no capítulo</a>${(x.parallels || []).length ? `<span class="small muted">Paralelos: ${x.parallels.map(refHTML).join(" ")}</span>` : ""}</div></article>
+      <div class="board">` +
+      qcard("contexto", "Contexto", "info", chunk(x.context)) +
+      (x.meaning ? qcard("sentido", "Sentido no contexto original", "glossary", chunk(x.meaning)) : "") +
+      qcard("revela", "O que revela sobre Jesus", "cross", chunk(x.reveals), "accent") +
+      ((x.related || []).length ? qcard("relacionados", "Passagens relacionadas", "link", `<div class="kv-grid">${x.related.map(rr => `<article class="kv">${refHTML(rr)}${passagePreview(rr, 2)}</article>`).join("")}</div>`, "wide") : "") +
+      `</div><nav class="pager" aria-label="Outros itens">${prev ? `<a class="prev" href="#/eu-sou/${k}/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="#/eu-sou/${k}"><small>Coleção</small><span>${esc(COLL[k][0])}</span></a>${next ? `<a class="next" href="#/eu-sou/${k}/${next.id}" rel="next"><small>Próximo</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
+  };
+};
+
+/* =====================================================================
    BUSCA
    ===================================================================== */
 const INDEX = [];
@@ -821,6 +1106,9 @@ const INDEX = [];
       .forEach(([s, l, t]) => add("Introduções de livros", `${b.name} · ${l}`, `#/livro/${id}?s=${s}`, t, `${b.name} › Introdução`));
   });
   DATA.themes.forEach(t => add("Temas", t.title, `#/temas/${t.id}`, `${t.summary} ${t.intro} ${(t.usages || []).map(u => u.label + ": " + u.text).join(" ")} ${(t.passages || []).map(p => p.context).join(" ")} ${t.application || ""}`, `Temas bíblicos · ${t.group || ""}`));
+  Object.entries(DATA.jesus).forEach(([id, J]) => add("Jesus em cada livro", `${BOOK[id].name}: ${J.title}`, `#/livro/${id}?s=jesus`, J.summary + " " + J.items.map(i => i.title + ". " + i.text).join(" "), "Jesus em cada livro"));
+  DATA.prayers.forEach(p => add("Orações", p.title, `#/oracoes/${p.id}`, `${p.summary} ${p.occasion} ${p.pray}`, `Orações · ${p.who} · ${p.ref}`));
+  Object.entries(DATA.collections).forEach(([k, arr]) => arr.forEach(x => add(COLL[k][0] === "Eu sou" ? "Eu sou" : COLL[k][0], x.title, `#/eu-sou/${k}/${x.id}`, `${x.context} ${x.meaning || ""} ${x.reveals}`, `${COLL[k][0]} · ${x.ref}`)));
   DATA.atlas.events.forEach(([id, , pl, title, ref, date, text]) => add("Atlas", title, `#/atlas?e=${id}`, `${text} (${ref})`, `Atlas · ${ATL.place[pl].name} · ${date}`));
   DATA.glossary.forEach(g => add("Glossário", g.term, `#/glossario/${g.id}`, g.def, `Glossário · ${g.cat}`, plain(g.original || "")));
   DATA.overview.sections.forEach(s => add("Visão geral", s.title, `#/visao-geral?s=${s.id}`, s.blocks.map(b => b.text).join(" "), "Visão geral da Bíblia"));
@@ -828,7 +1116,7 @@ const INDEX = [];
   DATA.timeline.events.forEach(e => add("Linha do tempo", `${e.title} (${e.date})`, `#/linha-do-tempo?s=p-${e.period}`, e.text, "Linha do tempo"));
   DATA.timeline.composition.forEach(e => add("Linha do tempo", `Composição de ${e.book ? BOOK[e.book].name : e.title} (${e.date})`, `#/linha-do-tempo?view=composicao`, e.text, "Linha do tempo · composição"));
 })();
-const TYPE_ORDER = ["Referência", "Livros", "Versículos", "Introduções de livros", "Temas", "Glossário", "Atlas", "Visão geral", "Linha do tempo"];
+const TYPE_ORDER = ["Referência", "Livros", "Versículos", "Jesus em cada livro", "Orações", "Eu sou", "Parábolas", "Milagres", "Introduções de livros", "Temas", "Glossário", "Atlas", "Visão geral", "Linha do tempo"];
 /* Índice do texto bíblico, montado só na primeira busca */
 let VF = null;
 function verseIndex() {
@@ -976,7 +1264,7 @@ function bindSearch(form) {
 const NAV = [
   ["#/", "home", "Início", "home"], ["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/biblia", "book", "Bíblia", "biblia"],
   ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ["#/glossario", "glossary", "Glossário", "glossario"],
-  ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/sobre", "info", "Guia e Fontes", "sobre"]
+  ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/jesus", "cross", "Jesus", "jesus"], ["#/oracoes", "pray", "Orações", "oracoes"], ["#/eu-sou", "sparkle", "Eu Sou e Parábolas", "eu-sou"], ["#/sobre", "info", "Guia e Fontes", "sobre"]
 ];
 let sideTestament = "at";
 function sideBooks(cur) {
@@ -993,7 +1281,7 @@ function sideBooks(cur) {
 }
 function renderSide(section, cur) {
   if (cur && cur.book) sideTestament = cur.book.testament;
-  $("#side").innerHTML = `<div class="side-top"><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
+  $("#side").innerHTML = `<div class="side-top"><a class="side-brand" href="#/"><span class="brand-mark">${icon("book")}</span><span>Bíblia</span></a><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
     <ul class="nav-main">${NAV.map(([h, ic, l, k]) => `<li><a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}${l}</a></li>`).join("")}</ul>
     <div class="side-books"><p class="side-label" id="sideBooksLbl">Livros</p>${seg("testament-side", [["at", "Antigo"], ["nt", "Novo"]], sideTestament, "Testamento na lista de livros")}
     <div id="sideList">${sideBooks(cur)}</div></div>`;
@@ -1072,6 +1360,9 @@ function route() {
   else if (a === "glossario") view = b ? (GLOSS[b] ? V.term(GLOSS[b]) : V.notFound()) : V.glossary(r.q.get("view"));
   else if (a === "linha-do-tempo") view = V.timeline(r.q.get("view"));
   else if (a === "atlas") view = V.atlas(r.q.get("e"));
+  else if (a === "jesus") view = V.jesus(r.q.get("b"));
+  else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
+  else if (a === "eu-sou") { const k = COLL[b] ? b : "eusou", x = c && DATA.collections[k].find(y => y.id === c); view = c ? (x ? V.collItem(k, x) : V.notFound()) : V.collections(k); }
   else if (a === "sobre") view = V.about();
   else if (a === "busca") view = V.search(r.q.get("q") || "");
   else { view = V.notFound(); section = ""; }
@@ -1093,7 +1384,9 @@ function render(view, r, section, cur) {
   openSide(false);
   $$("form[data-search]", main).forEach(bindSearch);
   clearSelection();
+  enhanceSelects(main);
   if ($(".filters", main) && !("atlas" in view)) applyFilters();
+  if (view.focus) setTimeout(() => { const el = document.getElementById("jb-" + view.focus); if (el) { el.scrollIntoView({ block: "start" }); el.classList.add("flash"); } }, 0);
   if ("atlas" in view) { ATL.vb = null; ATL.sel = null; ATL.view = "mundo"; setTimeout(() => { atlasView("mundo", false); atlasBind(); applyFilters(); if (view.atlas) atlasSelect(view.atlas, { silent: true }); }, 0); }
   placeAll(main);
   $("#live").textContent = view.title;
@@ -1133,7 +1426,7 @@ let prefs = {};
 try { prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { prefs = {}; }
 const mqDark = matchMedia("(prefers-color-scheme: dark)");
 function applyPrefs() {
-  const r = document.documentElement, t = prefs.theme || "light";
+  const r = document.documentElement, t = prefs.theme || "dark";
   r.dataset.theme = t === "dark" || (t === "system" && mqDark.matches) ? "dark" : "light";
   r.dataset.size = prefs.size || "m"; r.dataset.accent = prefs.accent || "green";
   ["solid", "still", "serif"].forEach(k => prefs[k] ? r.dataset[k] = "1" : delete r.dataset[k]);
@@ -1142,13 +1435,15 @@ function applyPrefs() {
   const dark = r.dataset.theme === "dark";
   $("#themeBtn").innerHTML = icon(dark ? "sun" : "moon");
   $("#themeBtn").setAttribute("aria-label", dark ? "Ativar modo claro" : "Ativar modo escuro");
+  $$('meta[name="theme-color"]').forEach(m => m.setAttribute("content", dark ? "#0F1411" : "#F5F0E3"));
   requestAnimationFrame(() => placeAll(document));
 }
 function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* armazenamento indisponível: preferências valem só nesta visita */ } applyPrefs(); }
 mqDark.addEventListener?.("change", () => { if (prefs.theme === "system") applyPrefs(); });
 
 function buildSettings() {
-  $('[data-slot="theme"]').innerHTML = seg("theme", [["system", "Auto"], ["light", "Claro"], ["dark", "Escuro"]], prefs.theme || "light", "Aparência");
+  updateInstallUI();
+  $('[data-slot="theme"]').innerHTML = seg("theme", [["system", "Auto"], ["light", "Claro"], ["dark", "Escuro"]], prefs.theme || "dark", "Aparência");
   $('[data-slot="size"]').innerHTML = seg("size", [["s", "<span style='font-size:.8em'>A</span>"], ["m", "A"], ["l", "<span style='font-size:1.15em'>A</span>"], ["xl", "<span style='font-size:1.3em'>A</span>"]], prefs.size || "m", "Tamanho do texto");
   $$('[data-seg="size"] button').forEach((b, i) => b.setAttribute("aria-label", ["Pequeno", "Médio", "Grande", "Muito grande"][i]));
   $('[data-slot="width"]').innerHTML = seg("width", [["wide", "Ampla"], ["comfort", "Leitura"]], prefs.width || "wide", "Largura do conteúdo");
@@ -1170,6 +1465,10 @@ const SEG_ACTIONS = {
   width: v => { prefs.width = v; savePrefs(); openSide(false); },
   "read-mode": v => { prefs.read = v; savePrefs(); const t = $(".rtext"); if (t) { t.classList.toggle("lines", v === "lines"); t.classList.toggle("flow", v !== "lines"); } },
   "home-test": () => {},
+  "coll-tab": () => applyFilters(),
+  "books-view": () => applyFilters(),
+  "gloss-view": () => applyFilters(),
+  "tl-view": () => applyFilters(),
   "pass-test": v => { PASS.t = v; PASS.filter = ""; renderPassage(); },
   "atlas-view": v => atlasView(v)
 };
@@ -1194,6 +1493,11 @@ document.addEventListener("click", e => {
   if (e.target.closest("#rmGo")) { $("#refModal").close(); return; }
   if (e.target.closest("[data-rm-copy]")) { copyText(REFMODAL.text).then(ok => toast(ok ? "Texto copiado" : "Não foi possível copiar")); return; }
   if (e.target.closest("[data-fclear]")) { clearFilters(); return; }
+  const ce = e.target.closest("[data-cert]"); if (ce) { const [t, d] = CERT_INFO[ce.dataset.cert]; openInfo(t, `<p class="cert-big"><span class="cert ${ce.dataset.cert}">${t}</span></p><p>${d}</p><h3>Todas as etiquetas</h3><dl class="def">${Object.entries(CERT_INFO).map(([k, [tt, dd]]) => `<dt><span class="cert ${k}">${tt}</span></dt><dd>${dd}</dd>`).join("")}</dl>`); return; }
+  const ji = e.target.closest("[data-jinfo]"); if (ji) { const [t, d] = JKIND[ji.dataset.jinfo]; openInfo(t, `<p>${d}</p><dl class="def">${Object.entries(JKIND).map(([k, [tt, dd]]) => `<dt>${jBadge(k)}</dt><dd>${dd}</dd>`).join("")}</dl>`); return; }
+  const ct = e.target.closest("[data-copy-text]"); if (ct) { copyText(ct.dataset.copyText).then(ok => toast(ok ? "Texto copiado" : "Não foi possível copiar")); return; }
+  if (e.target.closest("[data-install]") || e.target.closest("#installBtn")) { doInstall(); return; }
+  if (e.target.closest("[data-sheet-close]")) { $("#atlasSheet").hidden = true; return; }
   if (e.target.closest("[data-pop-close]")) { $("#atlasPop").hidden = true; return; }
   if (e.target.closest("[data-pop-details]")) { const c = $("#atlasCard"); c.scrollIntoView({ behavior: "smooth", block: "nearest" }); c.setAttribute("tabindex", "-1"); c.focus({ preventScroll: true }); return; }
   const sb = e.target.closest(".seg button"); if (sb) { selectSeg(sb); return; }
@@ -1372,6 +1676,7 @@ window.addEventListener("hashchange", route);
 /* ícones estáticos do cabeçalho */
 $("#menuBtn").innerHTML = icon("menu");
 $("#sideBtn").innerHTML = icon("sidebar");
+$("#installBtn").innerHTML = icon("download");
 $("#settingsBtn").innerHTML = icon("sliders");
 $("#brandMark").innerHTML = icon("book");
 $$("[data-icon]").forEach(el => el.outerHTML = icon(el.dataset.icon));

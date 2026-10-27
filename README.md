@@ -12,6 +12,10 @@ Abra `index.html` diretamente no navegador. O arquivo `biblia-nvi.js` precisa es
 | --- | --- |
 | `index.html` | Aplicação completa (gerada a partir de `src/`) |
 | `biblia-nvi.js` | Texto bíblico, gerado de `BibliaNVI.json` |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Aplicativo instalável (PWA) e leitura offline; `sw.js` é gerado pelo build |
+| `src/parts/content/jesus-*.js` | Jesus em cada livro (66 livros) |
+| `src/parts/content/prayers.js` | Orações da Bíblia |
+| `src/parts/content/collections-*.js` | “Eu sou”, parábolas e milagres |
 | `src/parts/` | Fontes: HTML, CSS, lógica (`7-app.js`) e dados |
 | `src/parts/intros/` | Introduções dos 66 livros |
 | `src/parts/content/` | Temas, glossário, linha do tempo e atlas |

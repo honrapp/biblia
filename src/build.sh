@@ -1,8 +1,9 @@
 #!/bin/sh
-# Monta o index.html (arquivo único) a partir das partes em src/parts.
+# Monta o index.html (arquivo único) e o sw.js a partir das partes em src/parts.
 # Uso: sh src/build.sh
 P="$(dirname "$0")/parts"
-OUT="$(dirname "$0")/../index.html"
+ROOT="$(dirname "$0")/.."
+OUT="$ROOT/index.html"
 {
   cat "$P/0-head.html" "$P/5-style.css" "$P/6-body.html"
   cat "$P/1-data-base.js" "$P/2-data-ref.js" "$P/3-data-overview.js"
@@ -11,10 +12,15 @@ OUT="$(dirname "$0")/../index.html"
   printf '\nDATA.glossary = [];\n'
   for f in "$P"/content/glossary-*.js; do cat "$f"; printf '\n'; done
   cat "$P/content/timeline.js" "$P/content/atlas.js"
+  printf '\n/* ---------- Jesus em cada livro, orações e coleções ---------- */\nDATA.jesus = {};\nDATA.prayers = [];\nDATA.collections = { eusou: [], parabolas: [], milagres: [] };\n'
+  for f in "$P"/content/jesus-*.js "$P"/content/prayers.js "$P"/content/collections-*.js; do [ -f "$f" ] && { cat "$f"; printf '\n'; }; done
   printf '\n/* ---------- Introduções dos livros ---------- */\nDATA.bookIntros = {};\n'
   for f in "$P"/intros/g*.js; do cat "$f"; printf '\n'; done
   printf '</script>\n<script>\n'
   cat "$P/7-app.js"
   printf '</script>\n</body>\n</html>\n'
 } > "$OUT"
-echo "index.html gerado"
+# versão do cache offline = data e hora do build
+V="$(date +%Y%m%d%H%M%S)"
+sed "s/__VERSION__/$V/" "$P/sw.js" > "$ROOT/sw.js"
+echo "index.html e sw.js gerados (versão $V)"

@@ -1,0 +1,28 @@
+{
+  "name": "Bíblia — mergulhe na Palavra",
+  "short_name": "Bíblia",
+  "description": "Leia a Bíblia (NVI) e aprofunde-se na Palavra: introdução a cada livro, Jesus em cada livro, orações, temas, glossário, linha do tempo e atlas.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./#/",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0F1411",
+  "theme_color": "#0F1411",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Abrir a Bíblia", "short_name": "Bíblia", "url": "./#/biblia", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Jesus em cada livro", "short_name": "Jesus", "url": "./#/jesus", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Orações da Bíblia", "short_name": "Orações", "url": "./#/oracoes", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Atlas Bíblico", "short_name": "Atlas", "url": "./#/atlas", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
