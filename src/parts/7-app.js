@@ -215,7 +215,7 @@ V.home = () => {
     title: "Início", crumbs: null,
     html: `
     <section class="home-hero">
-      <p class="eyebrow">Bíblia Sagrada · Nova Versão Internacional</p>
+      <p class="eyebrow">Bíblia Sagrada · NVI</p>
       <h1 tabindex="-1">Mergulhe na Palavra.<br><em>Conheça Jesus</em> mais de perto.</h1>
       <p class="lede">Toda a Escritura conta uma única história que encontra seu centro em Jesus. Leia a Bíblia, descubra o contexto de cada livro, percorra os lugares no mapa e deixe que cada passagem fale com você hoje.</p>
       <blockquote class="home-verse">${passagePreview("Jo 5:39", 1).replace('<blockquote class="vq">', "").replace("</blockquote>", "")}<cite>João 5:39</cite></blockquote>
@@ -1362,7 +1362,7 @@ function updateDrawer() {
   updateBottomNav();
 }
 /* navegação inferior (celular) */
-const BOTTOM = [["#/", "home", "Início", "home"], ["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros", "livros"], ["#/atlas", "map", "Atlas", "atlas"]];
+const BOTTOM = [["#/", "home", "Início", "home"], ["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros", "livros"], ["#/oracoes", "pray", "Orações", "oracoes"]];
 function updateBottomNav(section) {
   const nav = $("#bottomNav"); if (!nav) return;
   if (section !== undefined) nav.dataset.section = section;
