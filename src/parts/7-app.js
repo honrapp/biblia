@@ -1343,7 +1343,7 @@ function sideBooks(cur) {
 }
 function renderSide(section, cur) {
   if (cur && cur.book) sideTestament = cur.book.testament;
-  $("#side").innerHTML = `<div class="side-top"><a class="side-brand" href="#/"><span class="brand-mark">${icon("book")}</span><span>Bíblia</span></a><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
+  $("#side").innerHTML = `<div class="side-top"><a class="side-brand" href="#/"><img class="brand-logo" src="icons/logo-96.png" alt="" width="34" height="34"><span><span class="brand-name">Raízes</span><span class="brand-tag">Conheça Jesus mais de perto.</span></span></a><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
     <ul class="nav-main">${NAV.map(([h, ic, l, k]) => `<li><a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}${l}</a></li>`).join("")}</ul>
     <div class="side-books"><p class="side-label" id="sideBooksLbl">Livros</p>${seg("testament-side", [["at", "Antigo"], ["nt", "Novo"]], sideTestament, "Testamento na lista de livros")}
     <div id="sideList">${sideBooks(cur)}</div></div>`;
@@ -1435,7 +1435,7 @@ function route() {
 let observer;
 function render(view, r, section, cur) {
   const main = $("#conteudo"), hasToc = !!(view.toc && view.toc.length);
-  document.title = view.title === "Início" ? "Bíblia — mergulhe na Palavra" : `${view.title} · Bíblia`;
+  document.title = view.title === "Início" ? "Raízes — Conheça Jesus mais de perto" : `${view.title} · Raízes`;
   main.innerHTML = `<div class="page ${view.reader ? "reader" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
   $("#shell").classList.toggle("has-toc", hasToc);
   const tocList = hasToc ? `<ol>${view.toc.map(t => `<li><a href="#${r.path}?s=${t.id}" data-sec="${t.id}">${t.letter ? `<span class="l" aria-hidden="true">${t.letter}</span>` : ""}${esc(t.label)}</a></li>`).join("")}</ol>` : "";
@@ -1546,7 +1546,7 @@ function selectSeg(btn, focus) {
   if (root) $$("[data-panel]", root).forEach(p => p.hidden = p.dataset.panel !== v);
   if (s.dataset.href) setUrl(s.dataset.href + v);
   else if (s.dataset.param) { const r = parseHash(); r.q.set(s.dataset.param, v); setUrl(`#${r.path}?${r.q}`); }
-  if (s.dataset.seg === "testament-page") { const cr = $(".crumbs li:last-child span"); if (cr) cr.textContent = TEST[v]; document.title = `${TEST[v]} · Bíblia`; }
+  if (s.dataset.seg === "testament-page") { const cr = $(".crumbs li:last-child span"); if (cr) cr.textContent = TEST[v]; document.title = `${TEST[v]} · Raízes`; }
   SEG_ACTIONS[s.dataset.seg]?.(v, s);
   if (s.closest(".filters")) applyFilters();
 }
@@ -1743,7 +1743,6 @@ $("#menuBtn").innerHTML = icon("menu");
 $("#sideBtn").innerHTML = icon("sidebar");
 $("#installBtn").innerHTML = icon("download");
 $("#settingsBtn").innerHTML = icon("sliders");
-$("#brandMark").innerHTML = icon("book");
 $$("[data-icon]").forEach(el => el.outerHTML = icon(el.dataset.icon));
 $$("dialog [data-close], [data-sel=clear]").forEach(b => b.innerHTML = icon("x"));
 $("[data-rm-copy]").innerHTML = icon("list") + "Copiar";

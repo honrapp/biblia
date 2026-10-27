@@ -3,18 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bíblia — mergulhe na Palavra</title>
-<meta name="description" content="Leia a Bíblia (NVI) e aprofunde-se na Palavra: introdução a cada livro, temas, glossário, linha do tempo e atlas dos acontecimentos.">
+<title>Raízes — Conheça Jesus mais de perto</title>
+<meta name="description" content="Raízes — Conheça Jesus mais de perto. Leia a Bíblia (NVI) e aprofunde-se na Palavra: a história de Jesus, Jesus nas Escrituras, introdução a cada livro, orações, temas, linha do tempo e atlas.">
 <meta name="theme-color" content="#0F1411">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bíblia">
-<meta name="application-name" content="Bíblia">
+<meta name="apple-mobile-web-app-title" content="Raízes">
+<meta name="application-name" content="Raízes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
@@ -1117,6 +1116,18 @@ button.cert:hover{background:var(--primary-soft)}
 .st-gos{flex-direction:column;align-items:flex-start;gap:2px}
 .st-gos .ref{white-space:normal}
 @media (max-width:1400px){ .st-cols.c4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* ============================ MARCA RAÍZES ============================ */
+.brand{gap:10px;line-height:1.05}
+.brand-logo{width:34px;height:34px;border-radius:9px;flex:none;display:block;box-shadow:0 0 0 1px var(--line)}
+.brand-text{display:flex;flex-direction:column}
+.brand-name{font-family:var(--serif);font-size:1.4rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.brand-tag{font:500 .66rem var(--sans);letter-spacing:.02em;color:var(--gold);margin-top:2px;white-space:nowrap}
+@media (max-width:1100px){ .top .brand-tag{display:none} }
+.side-brand{gap:10px;line-height:1.05}
+.side-brand > span{display:flex;flex-direction:column}
+.side-brand .brand-name{font-size:1.3rem}
+.side-brand .brand-tag{font-size:.68rem}
 </style>
 </head>
 <body>
@@ -1124,7 +1135,7 @@ button.cert:hover{background:var(--primary-soft)}
 
 <header class="top">
   <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Abrir menu de navegação" aria-controls="side" aria-expanded="false"></button>
-  <a class="brand" href="#/" aria-label="Bíblia — página inicial"><span class="brand-mark" id="brandMark"></span><span class="brand-text">Bíblia</span></a>
+  <a class="brand" href="#/" aria-label="Raízes — página inicial"><img class="brand-logo" src="icons/logo-96.png" alt="" width="34" height="34"><span class="brand-text"><span class="brand-name">Raízes</span><span class="brand-tag">Conheça Jesus mais de perto.</span></span></a>
   <form class="top-search" role="search" data-search action="#">
     <label class="sr-only" for="topQ">Buscar no guia</label>
     <div class="field">
@@ -10919,7 +10930,7 @@ function sideBooks(cur) {
 }
 function renderSide(section, cur) {
   if (cur && cur.book) sideTestament = cur.book.testament;
-  $("#side").innerHTML = `<div class="side-top"><a class="side-brand" href="#/"><span class="brand-mark">${icon("book")}</span><span>Bíblia</span></a><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
+  $("#side").innerHTML = `<div class="side-top"><a class="side-brand" href="#/"><img class="brand-logo" src="icons/logo-96.png" alt="" width="34" height="34"><span><span class="brand-name">Raízes</span><span class="brand-tag">Conheça Jesus mais de perto.</span></span></a><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
     <ul class="nav-main">${NAV.map(([h, ic, l, k]) => `<li><a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}${l}</a></li>`).join("")}</ul>
     <div class="side-books"><p class="side-label" id="sideBooksLbl">Livros</p>${seg("testament-side", [["at", "Antigo"], ["nt", "Novo"]], sideTestament, "Testamento na lista de livros")}
     <div id="sideList">${sideBooks(cur)}</div></div>`;
@@ -11011,7 +11022,7 @@ function route() {
 let observer;
 function render(view, r, section, cur) {
   const main = $("#conteudo"), hasToc = !!(view.toc && view.toc.length);
-  document.title = view.title === "Início" ? "Bíblia — mergulhe na Palavra" : `${view.title} · Bíblia`;
+  document.title = view.title === "Início" ? "Raízes — Conheça Jesus mais de perto" : `${view.title} · Raízes`;
   main.innerHTML = `<div class="page ${view.reader ? "reader" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
   $("#shell").classList.toggle("has-toc", hasToc);
   const tocList = hasToc ? `<ol>${view.toc.map(t => `<li><a href="#${r.path}?s=${t.id}" data-sec="${t.id}">${t.letter ? `<span class="l" aria-hidden="true">${t.letter}</span>` : ""}${esc(t.label)}</a></li>`).join("")}</ol>` : "";
@@ -11122,7 +11133,7 @@ function selectSeg(btn, focus) {
   if (root) $$("[data-panel]", root).forEach(p => p.hidden = p.dataset.panel !== v);
   if (s.dataset.href) setUrl(s.dataset.href + v);
   else if (s.dataset.param) { const r = parseHash(); r.q.set(s.dataset.param, v); setUrl(`#${r.path}?${r.q}`); }
-  if (s.dataset.seg === "testament-page") { const cr = $(".crumbs li:last-child span"); if (cr) cr.textContent = TEST[v]; document.title = `${TEST[v]} · Bíblia`; }
+  if (s.dataset.seg === "testament-page") { const cr = $(".crumbs li:last-child span"); if (cr) cr.textContent = TEST[v]; document.title = `${TEST[v]} · Raízes`; }
   SEG_ACTIONS[s.dataset.seg]?.(v, s);
   if (s.closest(".filters")) applyFilters();
 }
@@ -11319,7 +11330,6 @@ $("#menuBtn").innerHTML = icon("menu");
 $("#sideBtn").innerHTML = icon("sidebar");
 $("#installBtn").innerHTML = icon("download");
 $("#settingsBtn").innerHTML = icon("sliders");
-$("#brandMark").innerHTML = icon("book");
 $$("[data-icon]").forEach(el => el.outerHTML = icon(el.dataset.icon));
 $$("dialog [data-close], [data-sel=clear]").forEach(b => b.innerHTML = icon("x"));
 $("[data-rm-copy]").innerHTML = icon("list") + "Copiar";

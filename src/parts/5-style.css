@@ -1092,3 +1092,15 @@ button.cert:hover{background:var(--primary-soft)}
 .st-gos{flex-direction:column;align-items:flex-start;gap:2px}
 .st-gos .ref{white-space:normal}
 @media (max-width:1400px){ .st-cols.c4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* ============================ MARCA RAÍZES ============================ */
+.brand{gap:10px;line-height:1.05}
+.brand-logo{width:34px;height:34px;border-radius:9px;flex:none;display:block;box-shadow:0 0 0 1px var(--line)}
+.brand-text{display:flex;flex-direction:column}
+.brand-name{font-family:var(--serif);font-size:1.4rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.brand-tag{font:500 .66rem var(--sans);letter-spacing:.02em;color:var(--gold);margin-top:2px;white-space:nowrap}
+@media (max-width:1100px){ .top .brand-tag{display:none} }
+.side-brand{gap:10px;line-height:1.05}
+.side-brand > span{display:flex;flex-direction:column}
+.side-brand .brand-name{font-size:1.3rem}
+.side-brand .brand-tag{font-size:.68rem}

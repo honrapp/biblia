@@ -1,4 +1,6 @@
-# Bíblia
+# Raízes
+
+**Conheça Jesus mais de perto.**
 
 Biblioteca bíblica digital em português do Brasil para ler a Bíblia (NVI) e aprofundar-se na Palavra: introdução a cada um dos 66 livros, temas bíblicos, glossário, linha do tempo e atlas dos principais acontecimentos.
 
