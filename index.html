@@ -1128,6 +1128,13 @@ button.cert:hover{background:var(--primary-soft)}
 .side-brand > span{display:flex;flex-direction:column}
 .side-brand .brand-name{font-size:1.3rem}
 .side-brand .brand-tag{font-size:.68rem}
+
+/* História de Jesus mais leve (iPhone): corpo sob demanda, sem rolagens internas nem desfoque */
+.st-body[aria-busy="true"]{min-height:70vh}
+.st-col{max-height:none;overflow:visible}
+.st-gos{position:static}
+.st-ch .glass,.st-cover .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-strong)}
+.st-ch{contain:layout style}
 </style>
 </head>
 <body>
@@ -10689,8 +10696,7 @@ function tlLink(id) {
   const p = T.periods.find(x => x.id === id) || T.periods.find(x => x.id === (T.events.find(e => e.id === id) || {}).period);
   return p ? `<a class="btn sm" href="#/linha-do-tempo?s=p-${p.id}">${icon("clock")}${esc(p.name)} na Linha do Tempo</a>` : "";
 }
-function storyChapter(c, i, all) {
-  const prev = all[i - 1], next = all[i + 1];
+function storyBody(c) {
   const texts = (c.texts || []).length ? `<div class="st-texts">${c.texts.map(t => { const p = passageText(t.ref, { limit: 14 }); return `<article class="st-text glass"><p class="eyebrow">${esc(t.label)}</p><p class="st-ref">${refHTML(t.ref)}</p><p class="ptext">${p.html}</p>${p.cut ? `<p class="small muted">Trecho inicial · toque na referência para ler tudo.</p>` : ""}</article>`; }).join("")}</div>` : "";
   const eps = (c.episodes || []).map(e => {
     const cols = GOSP.filter(([k]) => e.refs && e.refs[k]);
@@ -10702,13 +10708,17 @@ function storyChapter(c, i, all) {
   const evs = (c.atlas || []).filter(id => ATL.ev[id]).map(id => ATL.ev[id]);
   const extraPlaces = (c.places || []).filter(pid => !evs.some(e => e.place.id === pid) && ATL.place[pid]);
   const atlas = evs.length || extraPlaces.length ? `<div class="st-atlas"><p class="eyebrow">${icon("map")}Lugares no Atlas</p><p class="chips">${evs.map(e => `<a class="chip" href="#/atlas?e=${e.id}">${esc(e.place.name)} · ${esc(e.title)}</a>`).join("")}${extraPlaces.map(pid => { const e = ATL.events.find(x => x.place.id === pid); return `<a class="chip" href="#/atlas${e ? "?e=" + e.id : ""}">${esc(ATL.place[pid].name)}</a>`; }).join("")}</p></div>` : "";
+  return `<div class="board">${c.panels.map((p, j) => `<section class="qcard glass"><h2><span class="qi" aria-hidden="true">${j + 1}</span>${esc(p.title)}</h2>${chunk(p.text)}</section>`).join("")}</div>
+    ${texts}${eps ? `<div class="st-eps"><p class="eyebrow">Nos Evangelhos</p>${eps}</div>` : ""}${seals}
+    <div class="st-links">${atlas}${c.timeline ? `<div class="st-tl">${tlLink(c.timeline)}</div>` : ""}</div>
+    <blockquote class="st-med"><p class="eyebrow">Para meditar</p><p>${esc(c.meditation)}</p></blockquote>`;
+}
+function storyChapter(c, i, all) {
+  const prev = all[i - 1], next = all[i + 1];
   return `<section class="st-ch" id="cap-${c.id}" aria-labelledby="h-cap-${c.id}">
     <header class="st-head"><p class="st-n">Capítulo ${c.n}</p><h2 id="h-cap-${c.id}">${esc(c.title)}</h2><p class="st-sub">${esc(c.subtitle)}</p><p class="st-when">${icon("clock")}${esc(c.when)}</p></header>
     <p class="st-lead">${inl(c.lead)}</p>
-    <div class="board">${c.panels.map((p, j) => `<section class="qcard glass"><h2><span class="qi" aria-hidden="true">${j + 1}</span>${esc(p.title)}</h2>${chunk(p.text)}</section>`).join("")}</div>
-    ${texts}${eps ? `<div class="st-eps"><p class="eyebrow">Nos Evangelhos</p>${eps}</div>` : ""}${seals}
-    <div class="st-links">${atlas}${c.timeline ? `<div class="st-tl">${tlLink(c.timeline)}</div>` : ""}</div>
-    <blockquote class="st-med"><p class="eyebrow">Para meditar</p><p>${esc(c.meditation)}</p></blockquote>
+    <div class="st-body" data-i="${i}" aria-busy="true"></div>
     <nav class="st-nav" aria-label="Capítulos">${prev ? `<a href="#/historia-de-jesus?s=cap-${prev.id}" data-sec="cap-${prev.id}" class="prev"><small>Capítulo anterior</small><span>${esc(prev.title)}</span></a>` : `<a href="#/historia-de-jesus?s=inicio" data-sec="inicio" class="prev"><small>Voltar</small><span>Início da história</span></a>`}
       ${next ? `<a href="#/historia-de-jesus?s=cap-${next.id}" data-sec="cap-${next.id}" class="next"><small>Próximo capítulo</small><span>${esc(next.title)}</span></a>` : `<a href="#/historia-de-jesus?s=inicio" data-sec="inicio" class="next"><small>Fim</small><span>Voltar ao início</span></a>`}</nav>
   </section>`;
@@ -10727,6 +10737,29 @@ V.story = () => {
       </section>${all.map((c, i) => storyChapter(c, i, all)).join("")}`
   };
 };
+let STORY_OBS = null;
+function storyFill(el) {
+  if (el.dataset.done) return;
+  const c = storyList()[+el.dataset.i]; if (!c) return;
+  const above = el.getBoundingClientRect().top < 0, before = el.offsetHeight;
+  el.innerHTML = storyBody(c); el.dataset.done = "1"; el.style.minHeight = ""; el.removeAttribute("aria-busy");
+  /* sem "scroll anchoring" no Safari: compensa o crescimento de conteúdo acima da tela */
+  if (above) window.scrollBy(0, el.offsetHeight - before);
+}
+function storyEmpty(el) {
+  if (!el.dataset.done) return;
+  const above = el.getBoundingClientRect().top < 0, h = el.offsetHeight;
+  el.style.minHeight = h + "px"; el.innerHTML = ""; delete el.dataset.done; el.setAttribute("aria-busy", "true");
+  if (above) window.scrollBy(0, el.offsetHeight - h);
+}
+function storyLazy() {
+  if (STORY_OBS) { STORY_OBS.forEach(o => o.disconnect()); STORY_OBS = null; }
+  const bodies = $$(".st-body"); if (!bodies.length) return;
+  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) storyFill(e.target); }), { rootMargin: "900px 0px 900px 0px" });
+  const far = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) storyEmpty(e.target); }), { rootMargin: "4000px 0px 4000px 0px" });
+  bodies.forEach(b => { near.observe(b); far.observe(b); });
+  STORY_OBS = [near, far];
+}
 /* barra de progresso da leitura (apenas visual, não é salva) */
 function storyProgress() {
   const bar = $("#stBar"); if (!bar) return;
@@ -11035,6 +11068,7 @@ function render(view, r, section, cur) {
   $$("form[data-search]", main).forEach(bindSearch);
   clearSelection();
   enhanceSelects(main);
+  storyLazy();
   storyProgress();
   if ($(".filters", main) && !("atlas" in view)) applyFilters();
   if (view.focus) setTimeout(() => { const el = document.getElementById("jb-" + view.focus); if (el) { el.scrollIntoView({ block: "start" }); el.classList.add("flash"); } }, 0);
@@ -11061,6 +11095,13 @@ function render(view, r, section, cur) {
 }
 function scrollToSec(id, smooth = true) {
   const el = document.getElementById(id); if (!el) return;
+  const sb = $(".st-body", el); if (sb) storyFill(sb);
+  if (sb) { /* História de Jesus: salto direto e realinhamento depois que os capítulos vizinhos se montam */
+    el.scrollIntoView({ block: "start" });
+    setTimeout(() => { const t = el.getBoundingClientRect().top - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 84); if (Math.abs(t) > 24) window.scrollBy(0, t); }, 350);
+    const h2 = $("h2", el); if (h2) { h2.setAttribute("tabindex", "-1"); h2.focus({ preventScroll: true }); }
+    return;
+  }
   const still = document.documentElement.dataset.still || matchMedia("(prefers-reduced-motion: reduce)").matches;
   el.scrollIntoView({ behavior: smooth && !still ? "smooth" : "auto", block: "start" });
   const h = $("h2", el); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }

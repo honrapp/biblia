@@ -1104,3 +1104,10 @@ button.cert:hover{background:var(--primary-soft)}
 .side-brand > span{display:flex;flex-direction:column}
 .side-brand .brand-name{font-size:1.3rem}
 .side-brand .brand-tag{font-size:.68rem}
+
+/* História de Jesus mais leve (iPhone): corpo sob demanda, sem rolagens internas nem desfoque */
+.st-body[aria-busy="true"]{min-height:70vh}
+.st-col{max-height:none;overflow:visible}
+.st-gos{position:static}
+.st-ch .glass,.st-cover .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-strong)}
+.st-ch{contain:layout style}
