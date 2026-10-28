@@ -1174,6 +1174,229 @@ function storyProgress() {
 }
 window.addEventListener("scroll", storyProgress, { passive: true });
 
+
+/* =====================================================================
+   ATLAS — JORNADAS COM MAPA REAL (Leaflet, carregado só nesta tela)
+   ===================================================================== */
+const JRN = Object.fromEntries((DATA.journeys || []).map(j => [j.id, j]));
+const JZOOM = { abraao: 6, exodo: 7, davi: 10, exilio: 6, jesus: 10, paulo1: 7, paulo2: 6, paulo3: 6, roma: 6, igrejas: 8 };
+let LEAF = null, LMAP = null;
+const JV = { j: null, k: 0, layers: null };
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  if (LEAF) return LEAF;
+  LEAF = new Promise((ok, fail) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
+    const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    s.onload = () => ok(window.L); s.onerror = () => { LEAF = null; fail(new Error("leaflet")); };
+    document.head.appendChild(s);
+  });
+  return LEAF;
+}
+/* mapa de relevo sem nomes modernos (claro) ou base escura sem rótulos */
+function mapTiles(L) {
+  const esri = s => `https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`;
+  if (document.documentElement.dataset.theme !== "dark")
+    return L.tileLayer(esri("World_Terrain_Base"), { maxZoom: 12, maxNativeZoom: 13, attribution: "Relevo © Esri — USGS, Esri, TANA, DeLorme, NPS" });
+  return L.layerGroup([
+    L.tileLayer(esri("Canvas/World_Dark_Gray_Base"), { maxZoom: 12, attribution: "© Esri, HERE, Garmin, OpenStreetMap" }),
+    L.tileLayer(esri("Elevation/World_Hillshade_Dark"), { maxZoom: 12, opacity: .55 })
+  ]);
+}
+function destroyMap() { if (LMAP) { LMAP.remove(); LMAP = null; } JV.layers = null; }
+function makeMap(el, L) {
+  destroyMap();
+  LMAP = L.map(el, { zoomControl: false, minZoom: 3, maxZoom: 12, worldCopyJump: false });
+  L.control.zoom({ position: "topright", zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" }).addTo(LMAP);
+  LMAP.attributionControl.setPrefix(false);
+  LMAP._tiles = mapTiles(L).addTo(LMAP);
+  return LMAP;
+}
+function mapThemeRefresh() { if (LMAP && window.L) { LMAP.removeLayer(LMAP._tiles); LMAP._tiles = mapTiles(window.L).addTo(LMAP); jvStyle(); } }
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const llOf = p => [p.lat, p.lon];
+const still = () => document.documentElement.dataset.still || matchMedia("(prefers-reduced-motion: reduce)").matches;
+function mapFail(el) { el.innerHTML = `<div class="map-fail">${icon("map")}<p><strong>Não foi possível carregar o mapa.</strong> Verifique a conexão com a internet. As etapas continuam disponíveis no painel.</p></div>`; }
+
+/* miniatura do trajeto para os cartões */
+function jMini(j) {
+  const pts = j.steps.map(s => ATL.place[s[0]]).filter(Boolean);
+  const lons = pts.map(p => p.lon), lats = pts.map(p => p.lat);
+  const x0 = Math.min(...lons), x1 = Math.max(...lons), y0 = Math.min(...lats), y1 = Math.max(...lats);
+  const w = Math.max(x1 - x0, .01), h = Math.max(y1 - y0, .01), s = Math.min(104 / w, 56 / h);
+  const P = p => [8 + (p.lon - x0) * s + (104 - w * s) / 2, 8 + (y1 - p.lat) * s + (56 - h * s) / 2].map(n => n.toFixed(1));
+  const xy = pts.map(P);
+  return `<svg class="jmini" viewBox="0 0 120 72" aria-hidden="true"><polyline points="${xy.map(a => a.join(",")).join(" ")}"/>${xy.map((a, i) => `<circle cx="${a[0]}" cy="${a[1]}" r="${i === 0 || i === xy.length - 1 ? 3.2 : 2}" class="${i === 0 ? "s" : i === xy.length - 1 ? "e" : ""}"/>`).join("")}</svg>`;
+}
+
+V.atlas = sel => {
+  if (sel) return V.atlasExplore(sel);
+  const card = j => `<a class="jcard glass" href="#/atlas/${j.id}">${jMini(j)}<div class="jc-body"><p class="eyebrow">${esc(j.period)}</p><h3>${esc(j.title)}</h3><p>${esc(j.subtitle)}</p><span class="jc-steps">${j.steps.length} etapas ${icon("right")}</span></div></a>`;
+  const group = t => `<section class="jgroup"><h2 class="cat-title">${TEST[t]} <span>${DATA.journeys.filter(j => j.testament === t).length} jornadas</span></h2><div class="jgrid">${DATA.journeys.filter(j => j.testament === t).map(card).join("")}</div></section>`;
+  return {
+    title: "Atlas Bíblico", crumbs: [["Início", "#/"], ["Atlas Bíblico"]],
+    html: `<header class="page-head"><p class="eyebrow">Atlas Bíblico</p><h1 tabindex="-1">Jornadas pela Bíblia</h1>
+      <p class="lede">Escolha uma jornada e percorra, etapa por etapa, os lugares onde a história aconteceu. O mapa acompanha cada passo e cada etapa leva ao texto bíblico.</p></header>
+      ${group("nt")}${group("at")}
+      <a class="jexplore glass" href="#/atlas/explorar">${icon("map")}<div><strong>Explorar o mapa livre</strong><span>Todos os ${ATL.events.length} acontecimentos, lugar por lugar.</span></div>${icon("right")}</a>`
+  };
+};
+
+V.journey = (j, k) => {
+  k = Math.max(0, Math.min(k || 0, j.steps.length));
+  return {
+    title: j.title, crumbs: null, full: true,
+    html: `<div class="jv"><div class="jv-map" id="jvMap" role="region" aria-label="Mapa da jornada ${esc(j.title)}"><div class="map-loading">Carregando mapa…</div></div>
+      <section class="jv-panel glass" id="jvPanel" aria-live="polite"></section></div>`,
+    after: () => journeyInit(j, k)
+  };
+};
+
+function journeyInit(j, k) {
+  JV.j = j; JV.k = k;
+  jvPanel();
+  loadLeaflet().then(L => {
+    const el = $("#jvMap"); if (!el || JV.j !== j) return;
+    el.innerHTML = "";
+    const map = makeMap(el, L);
+    const pts = j.steps.map(s => ATL.place[s[0]]);
+    map.fitBounds(L.latLngBounds(pts.map(llOf)).pad(.25)); /* o mapa precisa de posição antes dos marcadores */
+    /* um marcador por lugar, com os números das etapas que passam por ele */
+    const byPlace = new Map();
+    pts.forEach((p, i) => { if (!byPlace.has(p.id)) byPlace.set(p.id, { p, nums: [] }); byPlace.get(p.id).nums.push(i + 1); });
+    const markers = [...byPlace.values()].map(({ p, nums }) => {
+      const m = L.marker(llOf(p), { icon: L.divIcon({ className: "jm", html: `<span>${nums[0]}${nums.length > 1 ? "<i>+</i>" : ""}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }), title: `${p.name} — etapa${nums.length > 1 ? "s" : ""} ${nums.join(", ")}`, keyboard: true, riseOnHover: true }).addTo(map);
+      m.on("click", () => { const next = nums.find(n => n > JV.k) || nums[0]; jvGo(next); });
+      return { m, nums };
+    });
+    const path = pts.map(llOf).filter((c, i, a) => !i || c[0] !== a[i - 1][0] || c[1] !== a[i - 1][1]);
+    const full = L.polyline(pts.map(llOf), { weight: 2, dashArray: "5 8", opacity: .3, interactive: false }).addTo(map);
+    const done = L.polyline([], { weight: 4, opacity: .95, interactive: false }).addTo(map);
+    JV.layers = { markers, full, done, bounds: L.latLngBounds(path).pad(.25) };
+    jvStyle();
+    jvGo(JV.k, false, true);
+  }).catch(() => { const el = $("#jvMap"); if (el) mapFail(el); });
+}
+function jvStyle() {
+  if (!JV.layers) return;
+  JV.layers.full.setStyle({ color: cssVar("--gold") || "#A8843C" });
+  JV.layers.done.setStyle({ color: cssVar("--primary") || "#1E4A3A" });
+}
+/* painel da etapa: k = 0 é a apresentação da jornada */
+function jvPanel() {
+  const j = JV.j, k = JV.k, n = j.steps.length, panel = $("#jvPanel"); if (!panel) return;
+  const head = `<div class="jp-top"><a class="jp-back" href="#/atlas">${icon("left")}Jornadas</a><span class="jp-tag">${j.testament === "at" ? "Antigo Testamento" : "Novo Testamento"}</span></div>`;
+  const list = `<details class="jp-list" ${k === 0 ? "open" : ""}><summary>Todas as etapas (${n})</summary><ol>${j.steps.map((s, i) => `<li><button type="button" data-jstep="${i + 1}" ${i + 1 === k ? 'aria-current="true"' : ""}><span class="n">${i + 1}</span><span><strong>${esc(s[1])}</strong><small>${esc(ATL.place[s[0]].name)} · ${esc(s[2])}</small></span></button></li>`).join("")}</ol></details>`;
+  if (!k) {
+    panel.innerHTML = head + `<p class="eyebrow">${esc(j.period)}</p><h1 tabindex="-1">${esc(j.title)}</h1><p class="jp-sub">${esc(j.subtitle)}</p><p>${inl(j.intro)}</p>
+      <button type="button" class="btn primary jp-start" data-jstep="1">${icon("right")}Começar a jornada</button>${list}
+      ${j.books?.length ? `<p class="jp-books small muted">Livros: ${j.books.map(b => `<a href="#/livro/${b}">${esc(BOOK[b].name)}</a>`).join(", ")}</p>` : ""}`;
+    return;
+  }
+  const s = j.steps[k - 1], p = ATL.place[s[0]], r = parseRef(s[2]);
+  panel.innerHTML = head + `<div class="jp-progress" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${k}" aria-label="Etapa ${k} de ${n}"><i style="width:${(k / n * 100).toFixed(1)}%"></i></div>
+    <p class="eyebrow">${esc(j.title)} · Etapa ${k} de ${n}</p><h1 tabindex="-1">${esc(s[1])}</h1>
+    <p class="jp-place">${icon("map")}${esc(p.name)}${p.note ? ` <span class="small muted">— ${esc(p.note)}</span>` : ""}</p>
+    <p>${inl(s[3])}</p>${passagePreview(s[2], 3)}
+    <a class="btn jp-read" href="${refUrl(r)}">${icon("book")}Ler ${esc(refLabel(r))}</a>
+    <div class="jp-nav"><button type="button" class="btn" data-jstep="${k - 1}">${icon("left")}${k === 1 ? "Início" : "Anterior"}</button>
+    ${k < n ? `<button type="button" class="btn primary" data-jstep="${k + 1}">Próxima${icon("right")}</button>` : `<a class="btn primary" href="#/atlas">Outras jornadas${icon("right")}</a>`}</div>${list}`;
+}
+function jvGo(k, focus = true, first = false) {
+  const j = JV.j; if (!j) return;
+  k = Math.max(0, Math.min(k, j.steps.length));
+  JV.k = k;
+  jvPanel();
+  setUrl(`#/atlas/${j.id}${k ? `?etapa=${k}` : ""}`);
+  if (focus) { const h = $("#jvPanel h1"); h && h.focus({ preventScroll: true }); $("#jvPanel").scrollTop = 0; }
+  if (!JV.layers || !LMAP) return;
+  const { markers, done, bounds } = JV.layers;
+  markers.forEach(({ m, nums }) => {
+    const el = m.getElement(); if (!el) return;
+    el.classList.toggle("cur", nums.includes(k));
+    el.classList.toggle("done", !nums.includes(k) && nums.some(x => x < k));
+    if (nums.includes(k)) { m.setZIndexOffset(1000); el.querySelector("span").firstChild.textContent = k; } else { m.setZIndexOffset(0); el.querySelector("span").firstChild.textContent = nums.find(x => x > k) || nums[0]; }
+  });
+  done.setLatLngs(j.steps.slice(0, k).map(s => llOf(ATL.place[s[0]])));
+  const anim = !still() && !first;
+  /* em telas largas o painel cobre a esquerda; no celular, a parte de baixo */
+  const wide = matchMedia("(min-width:768px)").matches;
+  const pad = wide ? { paddingTopLeft: [420, 20], paddingBottomRight: [20, 20] } : { paddingTopLeft: [20, 20], paddingBottomRight: [20, Math.round(innerHeight * .45)] };
+  if (!k) { LMAP.fitBounds(bounds, { ...pad, animate: anim }); return; }
+  const p = ATL.place[j.steps[k - 1][0]], z = Math.max(JZOOM[j.id] || 7, first ? 0 : 0);
+  const pt = LMAP.project(llOf(p), z), off = wide ? [-200, 0] : [0, Math.round(innerHeight * .22)];
+  const target = LMAP.unproject(pt.add(off), z);
+  if (anim) LMAP.flyTo(target, z, { duration: .9 }); else LMAP.setView(target, z);
+}
+
+/* mapa livre: todos os acontecimentos por lugar */
+V.atlasExplore = sel => ({
+  title: "Explorar o mapa", crumbs: null, full: true,
+  html: `<div class="jv"><div class="jv-map" id="jvMap" role="region" aria-label="Mapa dos acontecimentos bíblicos"><div class="map-loading">Carregando mapa…</div></div>
+    <section class="jv-panel glass" id="jvPanel" aria-live="polite"></section></div>`,
+  after: () => exploreInit(sel)
+});
+const EX = { t: "all", place: null, sel: null, markers: null };
+function exploreList() {
+  const panel = $("#jvPanel"); if (!panel) return;
+  const head = `<div class="jp-top"><a class="jp-back" href="#/atlas">${icon("left")}Jornadas</a><span class="jp-tag">Mapa livre</span></div>`;
+  const evs = ATL.events.filter(e => EX.t === "all" || e.period.testament === EX.t);
+  if (!EX.place) {
+    panel.innerHTML = head + `<h1 tabindex="-1">Explorar o mapa</h1><p class="jp-sub">${evs.length} acontecimentos. Toque em um ponto do mapa ou escolha abaixo.</p>
+      ${seg("ex-t", [["all", "Todos"], ["at", "Antigo"], ["nt", "Novo"]], EX.t, "Testamento")}
+      <ol class="ex-list">${evs.map(e => `<li><button type="button" data-exev="${e.id}"><strong>${esc(e.title)}</strong><small>${esc(e.place.name)} · ${esc(e.ref)}</small></button></li>`).join("")}</ol>`;
+    placeAll(panel);
+    return;
+  }
+  const p = ATL.place[EX.place], here = evs.filter(e => e.place === p);
+  const routes = DATA.journeys.filter(j => j.steps.some(s => s[0] === p.id));
+  panel.innerHTML = head + `<button type="button" class="jp-back plain" data-exback>${icon("left")}Todos os acontecimentos</button>
+    <p class="eyebrow">${here.length} ${here.length === 1 ? "acontecimento" : "acontecimentos"}</p><h1 tabindex="-1">${esc(p.name)}</h1>${p.note ? `<p class="small muted">${esc(p.note)}</p>` : ""}
+    ${here.map(e => { const r = parseRef(e.ref); return `<article class="ex-ev${e.id === EX.sel ? " on" : ""}" id="ex-${e.id}"><p class="eyebrow">${esc(e.period.name)} · ${esc(e.date)}</p><h2>${esc(e.title)}</h2><p>${inl(e.text)}</p>${e.id === EX.sel ? passagePreview(e.ref, 3) : ""}<a class="btn sm" href="${refUrl(r)}">${icon("book")}Ler ${esc(refLabel(r))}</a></article>`; }).join("")}
+    ${routes.length ? `<h3 class="ex-h">Jornadas que passam por aqui</h3><p class="chips">${routes.map(j => `<a class="chip" href="#/atlas/${j.id}?etapa=${j.steps.findIndex(s => s[0] === p.id) + 1}">${esc(j.title)}</a>`).join("")}</p>` : ""}`;
+  const on = $("#ex-" + EX.sel); if (on) on.scrollIntoView({ block: "nearest" }); else panel.scrollTop = 0;
+}
+function exploreInit(sel) {
+  EX.place = null; EX.sel = null; EX.t = "all";
+  if (sel && ATL.ev[sel]) { EX.sel = sel; EX.place = ATL.ev[sel].place.id; }
+  exploreList();
+  loadLeaflet().then(L => {
+    const el = $("#jvMap"); if (!el) return;
+    el.innerHTML = "";
+    const map = makeMap(el, L);
+    EX.markers = [];
+    const groups = new Map();
+    ATL.events.forEach(e => { if (!groups.has(e.place.id)) groups.set(e.place.id, []); groups.get(e.place.id).push(e); });
+    groups.forEach((evs, pid) => {
+      const p = ATL.place[pid];
+      const m = L.marker(llOf(p), { icon: L.divIcon({ className: "jm ex", html: `<span>${evs.length}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: `${p.name}: ${evs.length}`, riseOnHover: true }).addTo(map);
+      m.bindTooltip(p.name, { direction: "top", offset: [0, -12] });
+      m.on("click", () => exploreSelect(pid));
+      EX.markers.push({ m, pid, evs });
+    });
+    map.fitBounds(L.latLngBounds([...groups.keys()].map(id => llOf(ATL.place[id]))).pad(.1));
+    exploreFilter();
+    if (EX.place) exploreSelect(EX.place, EX.sel, true);
+  }).catch(() => { const el = $("#jvMap"); if (el) mapFail(el); });
+}
+function exploreFilter() {
+  (EX.markers || []).forEach(({ m, evs }) => {
+    const n = evs.filter(e => EX.t === "all" || e.period.testament === EX.t).length, el = m.getElement();
+    if (el) { el.style.display = n ? "" : "none"; el.querySelector("span").textContent = n; }
+  });
+}
+function exploreSelect(pid, evId, first) {
+  EX.place = pid; EX.sel = evId || ATL.events.find(e => e.place.id === pid && (EX.t === "all" || e.period.testament === EX.t))?.id || null;
+  (EX.markers || []).forEach(({ m, pid: id }) => m.getElement()?.classList.toggle("cur", id === pid));
+  exploreList();
+  if (EX.sel) setUrl(`#/atlas/explorar?e=${EX.sel}`);
+  if (LMAP) {
+    const p = ATL.place[pid], z = Math.max(LMAP.getZoom(), p.tier === 2 ? 8 : 6), wide = matchMedia("(min-width:768px)").matches;
+    const target = LMAP.unproject(LMAP.project(llOf(p), z).add(wide ? [-200, 0] : [0, Math.round(innerHeight * .22)]), z);
+    if (still() || first) LMAP.setView(target, z); else LMAP.flyTo(target, z, { duration: .8 });
+  }
+}
+
 /* =====================================================================
    BUSCA
    ===================================================================== */
@@ -1195,7 +1418,8 @@ const INDEX = [];
   DATA.story.forEach(c => add("História de Jesus", `${c.n}. ${c.title}`, `#/historia-de-jesus?s=cap-${c.id}`, `${c.subtitle}. ${c.lead} ${c.panels.map(p => p.title + ". " + p.text).join(" ")}`, "História de Jesus"));
   DATA.prayers.forEach(p => add("Orações", p.title, `#/oracoes/${p.id}`, `${p.summary} ${p.occasion} ${p.pray}`, `Orações · ${p.who} · ${p.ref}`));
   Object.entries(DATA.collections).forEach(([k, arr]) => arr.forEach(x => add(COLL[k][0] === "Eu sou" ? "Eu sou" : COLL[k][0], x.title, `#/eu-sou/${k}/${x.id}`, `${x.context} ${x.meaning || ""} ${x.reveals}`, `${COLL[k][0]} · ${x.ref}`)));
-  DATA.atlas.events.forEach(([id, , pl, title, ref, date, text]) => add("Atlas", title, `#/atlas?e=${id}`, `${text} (${ref})`, `Atlas · ${ATL.place[pl].name} · ${date}`));
+  (DATA.journeys || []).forEach(j => add("Atlas", `Jornada: ${j.title}`, `#/atlas/${j.id}`, `${j.subtitle}. ${j.intro} ${j.steps.map(s => s[1]).join(" · ")}`, `Atlas · ${j.steps.length} etapas`));
+  DATA.atlas.events.forEach(([id, , pl, title, ref, date, text]) => add("Atlas", title, `#/atlas/explorar?e=${id}`, `${text} (${ref})`, `Atlas · ${ATL.place[pl].name} · ${date}`));
   DATA.glossary.forEach(g => add("Glossário", g.term, `#/glossario/${g.id}`, g.def, `Glossário · ${g.cat}`, plain(g.original || "")));
   DATA.overview.sections.forEach(s => add("Visão geral", s.title, `#/visao-geral?s=${s.id}`, s.blocks.map(b => b.text).join(" "), "Visão geral da Bíblia"));
   DATA.timeline.periods.forEach(p => p.desc && add("Linha do tempo", `${p.name} (${p.range || ""})`, `#/linha-do-tempo?s=p-${p.id}`, p.desc, "Linha do tempo · período"));
@@ -1420,7 +1644,7 @@ const pageKey = r => [r.path, r.q.get("v") || "", r.q.get("q") || ""].join("|");
 
 function route() {
   const r = parseHash(), key = pageKey(r);
-  if (key === STATE.key) { const s = r.q.get("s"); if (s) scrollToSec(s); if (r.parts[0] === "atlas" && r.q.get("e") && r.q.get("e") !== ATL.sel) atlasSelect(r.q.get("e"), { silent: true }); return; }
+  if (key === STATE.key) { const s = r.q.get("s"); if (s) scrollToSec(s); if (r.parts[0] === "atlas" && JRN[r.parts[1]] && JV.j && (+r.q.get("etapa") || 0) !== JV.k) jvGo(+r.q.get("etapa") || 0); if (r.parts[1] === "explorar" && r.q.get("e") && r.q.get("e") !== EX.sel && ATL.ev[r.q.get("e")]) exploreSelect(ATL.ev[r.q.get("e")].place.id, r.q.get("e")); return; }
   STATE.key = key;
   const [a, b, c] = r.parts;
   let view, section = a || "home", cur = null;
@@ -1447,7 +1671,7 @@ function route() {
   else if (a === "temas") view = b ? (THEME[b] ? V.theme(THEME[b]) : V.notFound()) : V.themes();
   else if (a === "glossario") view = b ? (GLOSS[b] ? V.term(GLOSS[b]) : V.notFound()) : V.glossary(r.q.get("view"));
   else if (a === "linha-do-tempo") view = V.timeline(r.q.get("view"));
-  else if (a === "atlas") view = V.atlas(r.q.get("e"));
+  else if (a === "atlas") { section = "atlas"; view = b === "explorar" ? V.atlasExplore(r.q.get("e")) : JRN[b] ? V.journey(JRN[b], +r.q.get("etapa") || 0) : V.atlas(r.q.get("e")); }
   else if (a === "jesus") view = V.jesus(r.q.get("b"));
   else if (a === "historia-de-jesus") view = V.story();
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
@@ -1462,7 +1686,9 @@ let observer;
 function render(view, r, section, cur) {
   const main = $("#conteudo"), hasToc = !!(view.toc && view.toc.length);
   document.title = view.title === "Início" ? "Raízes — Conheça Jesus mais de perto" : `${view.title} · Raízes`;
-  main.innerHTML = `<div class="page ${view.reader ? "reader" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
+  destroyMap(); JV.j = null;
+  document.documentElement.classList.toggle("map-full", !!view.full);
+  main.innerHTML = `<div class="page ${view.reader ? "reader" : ""}${view.full ? " full" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
   $("#shell").classList.toggle("has-toc", hasToc);
   const tocList = hasToc ? `<ol>${view.toc.map(t => `<li><a href="#${r.path}?s=${t.id}" data-sec="${t.id}">${t.letter ? `<span class="l" aria-hidden="true">${t.letter}</span>` : ""}${esc(t.label)}</a></li>`).join("")}</ol>` : "";
   $("#toc").innerHTML = hasToc ? `<p class="toc-title" id="tocTitle">Nesta página</p><nav aria-labelledby="tocTitle">${tocList}</nav>` : "";
@@ -1479,6 +1705,7 @@ function render(view, r, section, cur) {
   if ($(".filters", main) && !("atlas" in view)) applyFilters();
   if (view.focus) setTimeout(() => { const el = document.getElementById("jb-" + view.focus); if (el) { el.scrollIntoView({ block: "start" }); el.classList.add("flash"); } }, 0);
   if ("atlas" in view) { ATL.vb = null; ATL.sel = null; ATL.view = "mundo"; setTimeout(() => { atlasView("mundo", false); atlasBind(); applyFilters(); if (view.atlas) atlasSelect(view.atlas, { silent: true }); }, 0); }
+  if (view.after) setTimeout(view.after, 0);
   placeAll(main);
   $("#live").textContent = view.title;
   /* foco e rolagem */
@@ -1533,6 +1760,7 @@ function applyPrefs() {
   const dark = r.dataset.theme === "dark";
   $("#themeBtn").innerHTML = icon(dark ? "sun" : "moon");
   $("#themeBtn").setAttribute("aria-label", dark ? "Ativar modo claro" : "Ativar modo escuro");
+  if (typeof mapThemeRefresh === "function") mapThemeRefresh();
   $$('meta[name="theme-color"]').forEach(m => m.setAttribute("content", dark ? "#0F1411" : "#F5F0E3"));
   requestAnimationFrame(() => placeAll(document));
 }
@@ -1563,6 +1791,7 @@ const SEG_ACTIONS = {
   width: v => { prefs.width = v; savePrefs(); openSide(false); },
   "read-mode": v => { prefs.read = v; savePrefs(); const t = $(".rtext"); if (t) { t.classList.toggle("lines", v === "lines"); t.classList.toggle("flow", v !== "lines"); } },
   "home-test": () => {},
+  "ex-t": v => { EX.t = v; EX.place = null; EX.sel = null; exploreFilter(); exploreList(); },
   "coll-tab": () => applyFilters(),
   "books-view": () => applyFilters(),
   "gloss-view": () => applyFilters(),
@@ -1586,6 +1815,9 @@ function selectSeg(btn, focus) {
 }
 
 document.addEventListener("click", e => {
+  const js = e.target.closest("[data-jstep]"); if (js) { jvGo(+js.dataset.jstep); return; }
+  const xe = e.target.closest("[data-exev]"); if (xe) { const ev = ATL.ev[xe.dataset.exev]; exploreSelect(ev.place.id, ev.id); return; }
+  if (e.target.closest("[data-exback]")) { EX.place = null; EX.sel = null; (EX.markers || []).forEach(({ m }) => m.getElement()?.classList.remove("cur")); setUrl("#/atlas/explorar"); exploreList(); return; }
   const ra = e.target.closest("a.ref");
   if (ra && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { const r = parseRef(ra.textContent); if (r && r.ch && !r.invalid) { e.preventDefault(); openRefModal(r); return; } }
   if (e.target.closest("#rmGo")) { $("#refModal").close(); return; }
@@ -1624,6 +1856,7 @@ document.addEventListener("click", e => {
   if (e.target.tagName === "DIALOG") e.target.close(); /* clique fora do painel */
 });
 document.addEventListener("keydown", e => {
+  if (JV.j && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.closest?.("input,select,textarea,dialog,.seg,.leaflet-container")) { e.preventDefault(); jvGo(JV.k + (e.key === "ArrowRight" ? 1 : -1)); return; }
   const sb = e.target.closest?.(".seg button");
   if (sb && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
     e.preventDefault();

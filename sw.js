@@ -1,6 +1,6 @@
 /* Service worker: guarda o aplicativo para uso offline.
-   O build substitui 20261028110847 para que cada publicação renove o cache. */
-const CACHE = "biblia-20261028110847";
+   O build substitui 20261028201151 para que cada publicação renove o cache. */
+const CACHE = "biblia-20261028201151";
 const SHELL = ["./", "index.html", "biblia-nvi.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/icon-maskable-512.png", "icons/logo-96.png"];
 
 self.addEventListener("install", e => {
@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === location.origin;
-  const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname) || (url.hostname === "cdnjs.cloudflare.com" && url.pathname.includes("/leaflet/"));
   if (!sameOrigin && !isFont) return;
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); return res; })
