@@ -1,6 +1,6 @@
 /* Service worker: guarda o aplicativo para uso offline.
-   O build substitui 20261028201151 para que cada publicação renove o cache. */
-const CACHE = "biblia-20261028201151";
+   O build substitui 20261028202813 para que cada publicação renove o cache. */
+const CACHE = "biblia-20261028202813";
 const SHELL = ["./", "index.html", "biblia-nvi.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/icon-maskable-512.png", "icons/logo-96.png"];
 
 self.addEventListener("install", e => {

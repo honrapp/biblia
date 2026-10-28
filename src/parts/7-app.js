@@ -54,6 +54,11 @@ const ICONS = {
   sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
   broom: '<path d="M19.5 3.5 13 10"/><path d="M13.5 9.5 16 12c.6.6.6 1.5 0 2l-1 1-6-6 1-1c.5-.6 1.4-.6 2 0z"/><path d="M9 9c-2 1-4.5 1.5-6 1.5 0 4 2.5 9 8.5 10 .5-2 1-4 2.5-5.5"/><path d="M6.5 14.5 9 13"/>',
   sidebar: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/><path d="m15 10-2 2 2 2"/>',
+  play: '<path d="M8 5.5v13l11-6.5z"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/>',
   heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>'
 };
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -225,6 +230,12 @@ V.home = () => {
         <div class="suggest" id="homeSuggest" role="listbox" aria-label="Sugestões" hidden></div>
       </form>
     </section>
+
+    ${(() => { const L0 = loadLast(); const ts = Object.values(TRAIL).slice(0, 3);
+      return `<section class="home-sec home-read" aria-labelledby="h-read"><h2 id="h-read" class="sr-only">Leitura</h2>
+      <div class="hr-grid">${L0 ? `<a class="hr-continue glass" href="#/biblia/${L0.b.id}/${L0.c}"><p class="eyebrow">Continuar leitura</p><strong>${esc(L0.b.name)} ${L0.c}</strong><span>${esc(chapterTitle(L0.b, L0.c) || "Voltar de onde você parou")}</span>${icon("right")}</a>` : `<a class="hr-continue glass" href="#/biblia/joao/1"><p class="eyebrow">Comece a ler</p><strong>Evangelho de João</strong><span>A vida de Jesus contada por um de seus discípulos</span>${icon("right")}</a>`}
+      ${ts.map(t => `<a class="hr-trail glass" href="${trailUrl(t, 0)}"><p class="eyebrow">Trilha · ${t.chs.length} capítulos</p><strong>${esc(t.title)}</strong><span>${esc(t.desc)}</span></a>`).join("")}</div>
+      <p class="hr-more"><a href="#/trilhas">Ver todas as trilhas de leitura →</a></p></section>`; })()}
 
     <section class="home-sec" aria-labelledby="h-lib">
       <div class="lib-head"><div><h2 id="h-lib">Escolha um livro</h2><p class="muted small">66 livros organizados por categoria literária. Cada livro abre sua introdução, com acesso a todos os capítulos.</p></div>
@@ -474,7 +485,9 @@ function versePreview(ref) {
   const h = verseRange(r); return h ? `<blockquote class="vq">${h}</blockquote>` : "";
 }
 
-V.reader = (b, n, vparam) => {
+V.reader = (b, n, vparam, trailId) => {
+  const trail = TRAIL[trailId] && trailPos(TRAIL[trailId], b, n) >= 0 ? TRAIL[trailId] : null;
+  saveLast(b, n);
   const vs = chText(b, n);
   const prev = neighbor(b, n, -1), next = neighbor(b, n, 1);
   let sel = [];
@@ -485,6 +498,9 @@ V.reader = (b, n, vparam) => {
       <button class="rpick" type="button" id="readerPick" aria-haspopup="dialog">${esc(b.name)} ${n}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <a class="icon-btn" ${next ? `href="#/biblia/${next[0].id}/${next[1]}" aria-label="Próximo capítulo: ${esc(next[0].name)} ${next[1]}"` : 'aria-disabled="true" aria-label="Não há próximo capítulo"'}>${icon("right")}</a>
       <span class="rbar-sp"></span>
+      <button class="icon-btn" type="button" id="ttsBtn" aria-pressed="false" aria-label="Ouvir o capítulo" title="Ouvir o capítulo">${icon("play")}</button>
+      <button class="icon-btn" type="button" id="focusBtn" aria-pressed="false" aria-label="Modo foco" title="Modo foco">${icon("expand")}</button>
+      <a class="icon-btn" href="#/trilhas" aria-label="Trilhas de leitura" title="Trilhas de leitura">${icon("list")}</a>
       <span class="rver" title="Nova Versão Internacional">NVI</span>
       ${seg("read-mode", [["flow", "Corrido"], ["lines", "Versículos"]], mode, "Disposição do texto")}
       <a class="btn sm" href="#/livro/${b.id}">${icon("info")}<span class="hide-xs">Sobre o livro</span></a>
@@ -494,15 +510,18 @@ V.reader = (b, n, vparam) => {
       html: head + notice(`<p><strong>Texto bíblico indisponível.</strong> O arquivo <code>biblia-nvi.js</code> não foi encontrado na mesma pasta do guia. Ele é gerado a partir de BibliaNVI.json.</p>`, "alert") };
   }
   const invalid = sel.length && sel[0] > vs.length;
-  const body = vs.map((t, i) => `<span class="v${sel.includes(i + 1) ? " hl" : ""}" id="v${i + 1}" data-v="${i + 1}"><sup class="vn">${i + 1}</sup>${verseHTML(t)}</span>`).join(mode === "lines" ? "" : " ");
+  const body = readerBody(b, n, vs, mode, sel), info = chapterInfo(b, n), tp = trail ? trailPos(trail, b, n) : -1;
   return {
     title: `${b.name} ${n} (NVI)`, crumbs: [["Início", "#/"], ["Bíblia", "#/biblia"], [b.name, `#/livro/${b.id}`], [`Capítulo ${n}`]], reader: true,
     html: head + (invalid ? notice(`<p>${esc(b.name)} ${n} tem ${vs.length} versículos; o versículo ${sel[0]} não existe nesse capítulo.</p>`, "alert") : "") +
       `<article class="rtext ${mode}" lang="pt-BR" aria-labelledby="rTitle">
         <h1 id="rTitle" tabindex="-1"><span class="rbook">${esc(b.name)}</span><span class="rnum">${n}</span></h1>
         ${n === 1 && DATA.bookIntros[b.id] ? `<aside class="rintro glass"><p class="eyebrow">Sobre ${esc(b.name)} · ${esc(DATA.bookIntros[b.id].keyword)}</p><p>${inl(DATA.bookIntros[b.id].message)}</p><a href="#/livro/${b.id}">Ler a introdução do livro →</a></aside>` : ""}
+        ${trail ? `<p class="rtrail"><a href="#/trilhas">${icon("list")}Trilha: ${esc(trail.title)}</a><span>${tp + 1} de ${trail.chs.length}</span></p>` : ""}
+        ${info.places.length ? `<button type="button" class="rplaces" data-places>${icon("map")}${info.places.length} ${info.places.length > 1 ? "lugares" : "lugar"} neste capítulo</button>` : ""}
         <div class="rbody" data-book="${b.id}" data-ch="${n}">${body}</div>
-        <p class="rcopy">Nova Versão Internacional (NVI) · Biblica, Inc.</p>
+        ${readerEnd(b, n, trail)}
+        <p class="rcopy">Nova Versão Internacional (NVI) · Biblica, Inc.${prefs.red !== false && ["mateus", "marcos", "lucas", "joao"].includes(b.id) ? " · Palavras de Jesus destacadas de forma aproximada." : ""}</p>
       </article>
       <nav class="rnav" aria-label="Capítulos">
         ${prev ? `<a class="rnav-btn" rel="prev" href="#/biblia/${prev[0].id}/${prev[1]}" aria-label="Capítulo anterior: ${esc(prev[0].name)} ${prev[1]}">${icon("left")}</a>` : "<span></span>"}
@@ -1397,6 +1416,256 @@ function exploreSelect(pid, evId, first) {
   }
 }
 
+
+/* =====================================================================
+   LEITOR AMPLIADO — seções, notas na margem, lugares, foco, áudio,
+   fim de capítulo, palavras de Jesus, imagem, paralelos, trilhas
+   ===================================================================== */
+/* índice por capítulo, montado uma única vez a partir do conteúdo do guia */
+let VIDX = null;
+function readerIndex() {
+  if (VIDX) return VIDX;
+  VIDX = new Map();
+  const slot = (b, c) => { const k = b.id + ":" + c; if (!VIDX.has(k)) VIDX.set(k, { parts: {}, heads: {}, notes: {}, places: [] }); return VIDX.get(k); };
+  const at = (ref, fn) => { const r = parseRef(ref); if (r && r.ch && !r.invalid) fn(r, slot(r.book, r.ch)); };
+  const note = (r, s, n) => { const v = r.v || 1; (s.notes[v] ||= []).some(x => x.key === n.key) || s.notes[v].push(n); };
+  /* grandes divisões do livro (introduções) */
+  Object.entries(DATA.bookIntros).forEach(([id, I]) => (I.structure || []).forEach(st => {
+    const m = String(st.range).match(/^(\d+)(?::(\d+))?/); if (!m) return;
+    const s = slot(BOOK[id], +m[1]); const v = m[2] ? +m[2] : 1; s.parts[v] ||= st.title;
+  }));
+  /* episódios: História de Jesus, obras de Jesus, jornadas */
+  const head = (ref, title) => at(ref, (r, s) => { s.heads[r.v || 1] ||= title; });
+  (DATA.story || []).forEach(c => (c.episodes || []).forEach(e => Object.values(e.refs || {}).forEach(ref => head(ref, e.title))));
+  Object.entries(DATA.collections || {}).forEach(([k, list]) => list.forEach(x => {
+    head(x.ref, x.title);
+    const all = [x.ref, ...(x.parallels || [])];
+    if (all.length > 1) all.forEach(ref => at(ref, (r, s) => note(r, s, { key: "par:" + x.id, kind: "par", title: x.title, refs: all, href: `#/eu-sou/${k}/${x.id}` })));
+    at(x.ref, (r, s) => note(r, s, { key: "col:" + x.id, kind: "col", title: `${COLL[k][0]}: ${x.title}`, href: `#/eu-sou/${k}/${x.id}` }));
+  }));
+  (DATA.story || []).forEach(c => (c.episodes || []).forEach(e => { const refs = Object.values(e.refs || {}); if (refs.length > 1) refs.forEach(ref => at(ref, (r, s) => note(r, s, { key: "par:" + e.title, kind: "par", title: e.title, refs }))); }));
+  /* lugares: atlas e jornadas */
+  ATL.events.forEach(e => at(e.ref, (r, s) => { note(r, s, { key: "ev:" + e.id, kind: "place", title: `${e.place.name}: ${e.title}`, href: `#/atlas/explorar?e=${e.id}` }); s.places.some(p => p.name === e.place.name) || s.places.push({ name: e.place.name, href: `#/atlas/explorar?e=${e.id}` }); }));
+  (DATA.journeys || []).forEach(j => j.steps.forEach((st, i) => at(st[2], (r, s) => { const p = ATL.place[st[0]]; s.heads[r.v || 1] ||= st[1]; note(r, s, { key: "j:" + j.id + i, kind: "journey", title: `Jornada: ${j.title} — etapa ${i + 1}`, href: `#/atlas/${j.id}?etapa=${i + 1}` }); s.places.some(x => x.name === p.name) || s.places.push({ name: p.name, href: `#/atlas/${j.id}?etapa=${i + 1}` }); })));
+  /* orações e glossário */
+  (DATA.prayers || []).forEach(p => at(p.ref, (r, s) => note(r, s, { key: "pr:" + p.id, kind: "pray", title: `Oração: ${p.title}`, href: `#/oracoes/${p.id}` })));
+  DATA.glossary.forEach(g => (g.refs || []).forEach(ref => at(ref, (r, s) => note(r, s, { key: "g:" + g.id, kind: "term", title: g.term, href: `#/glossario/${g.id}`, sub: plain(g.def).slice(0, 140) + "…" }))));
+  return VIDX;
+}
+const chapterInfo = (b, c) => readerIndex().get(b.id + ":" + c) || { parts: {}, heads: {}, notes: {}, places: [] };
+function chapterTitle(b, c) { const s = chapterInfo(b, c); const k = Object.keys(s.heads).map(Number).sort((x, y) => x - y)[0]; const p = Object.keys(s.parts).map(Number).sort((x, y) => x - y)[0]; return (k !== undefined && s.heads[k]) || (p !== undefined && s.parts[p]) || ""; }
+
+/* palavras de Jesus: destaque aproximado nos Evangelhos, por análise das falas introduzidas com o nome de Jesus */
+const SPEECH = /(dizendo|disse|diz|respondeu|responde|perguntou|declarou|ordenou|falou|exclamou|clamou|bradou|advertiu|ensinou|dizia|replicou|acrescentou|chamou|explicou|continuou|afirmou|orou|repreendeu|contou|prosseguiu|insistiu|olhou|voltou-se)/;
+/* quem falava na última fala do capítulo anterior (um discurso pode continuar no capítulo seguinte) */
+const JS_END = new Map();
+function jesusCarry(b, c) {
+  if (c <= 1) return false;
+  const k = b.id + ":" + (c - 1);
+  if (!JS_END.has(k)) { jesusSegments(b, chText(b, c - 1) || [], c - 1); }
+  return JS_END.get(k) || false;
+}
+function jesusSegments(b, vs, c) {
+  if (!["mateus", "marcos", "lucas", "joao"].includes(b.id)) return null;
+  let open = false, jesus = false, tail = "", last = c ? jesusCarry(b, c) : false;
+  const out = vs.map(t => {
+    const segs = []; let buf = "", inQ = open && jesus;
+    for (const ch of t) {
+      if (ch === "“" && !open) { segs.push([buf, false]); const narr = (tail + " " + buf).slice(-160); jesus = narr.trim() ? jesusSpeaks(narr) : last; open = true; buf = ch; inQ = jesus; continue; }
+      if (ch === "”" && open) { buf += ch; segs.push([buf, inQ]); buf = ""; open = false; last = inQ; inQ = false; tail = ""; continue; }
+      buf += ch;
+    }
+    segs.push([buf, open && inQ]);
+    tail = open ? "" : (tail + " " + segs.filter(s => !s[1]).map(s => s[0]).join(" ")).slice(-160);
+    return segs.filter(s => s[0]);
+  });
+  if (c) JS_END.set(b.id + ":" + c, open ? jesus : last);
+  return out;
+}
+/* Jesus como sujeito da fala ("Jesus respondeu", "respondeu Jesus"), e não "disse a Jesus" */
+const JS_SUBJ = new RegExp("(?<!\\b(?:a|à|ao|para|de|do|com|em|por|sobre|que|quem)\\s)\\bJesus\\b(?!\\s+amava)(?:,?\\s+[\\wÀ-ú-]+){0,6}?\\s+" + SPEECH.source, "i");
+const JS_AFTER = new RegExp(SPEECH.source + "(?:-lhes|-lhe)?\\s+Jesus\\b", "i");
+const JS_HE = new RegExp("\\b(?:[Ee]le|[Ee]ntão)\\b[^“”]{0,50}?" + SPEECH.source + "(?!ram|m\\b)", "i");
+function jesusSpeaks(narr) {
+  const parts = narr.split(/(?<=[.!?])\s+/), last = parts.pop() || "", prev = parts.slice(-1).join(" ");
+  if (JS_SUBJ.test(last) || JS_AFTER.test(last)) return true;
+  /* "Jesus subiu ao monte… e ele começou a ensiná-los, dizendo:" */
+  const both = prev + " " + last;
+  return JS_HE.test(last) && (JS_SUBJ.test(both) || /(?<!\b(?:a|à|ao|para|de|do|com|em|por|sobre|que)\s)\bJesus\b/.test(both)) && !/\b(?:eles|elas)\b/i.test(last);
+}
+const segHTML =segs => segs.map(([s, j]) => j ? `<span class="wj">${verseHTML(s)}</span>` : verseHTML(s)).join("");
+
+const MEDITATE = [
+  "O que esta passagem mostra sobre quem Deus é?",
+  "Que palavra ou frase ficou com você depois desta leitura?",
+  "Há algo aqui que você quer agradecer, confessar ou pedir em oração?",
+  "Como este capítulo se relaciona com a vida e a mensagem de Jesus?",
+  "O que as pessoas desta passagem precisavam ouvir? E você?",
+  "Que promessa ou advertência aparece aqui?",
+  "Que atitude esta leitura convida você a tomar hoje?",
+  "Se você contasse este capítulo a um amigo, o que destacaria?"
+];
+const hashStr = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+/* trilhas */
+const TRAIL = Object.fromEntries((DATA.trails || []).map(t => [t.id, { ...t, chs: t.chapters.map(c => parseRef(c)).filter(Boolean) }]));
+function trailPos(t, b, c) { return t.chs.findIndex(r => r.book === b && r.ch === c); }
+const trailUrl = (t, i) => { const r = t.chs[i]; return `#/biblia/${r.book.id}/${r.ch}?trilha=${t.id}`; };
+
+/* última leitura (guardada só neste aparelho) */
+const LAST_KEY = "biblia.last";
+function saveLast(b, c) { try { localStorage.setItem(LAST_KEY, JSON.stringify({ b: b.id, c })); } catch (e) { /* sem armazenamento */ } }
+function loadLast() { try { const x = JSON.parse(localStorage.getItem(LAST_KEY) || "null"); return x && BOOK[x.b] && x.c >= 1 && x.c <= BOOK[x.b].chapters ? { b: BOOK[x.b], c: x.c } : null; } catch (e) { return null; } }
+
+/* corpo do capítulo com divisões, títulos e marcas de nota */
+function readerBody(b, n, vs, mode, sel) {
+  const info = chapterInfo(b, n), red = prefs.red !== false ? jesusSegments(b, vs, n) : null;
+  let html = "";
+  vs.forEach((t, i) => {
+    const v = i + 1;
+    if (info.parts[v]) html += `<h2 class="rpart">${esc(info.parts[v])}</h2>`;
+    if (info.heads[v] && info.heads[v] !== info.parts[v]) html += `<h3 class="rhead">${esc(info.heads[v])}</h3>`;
+    const notes = info.notes[v];
+    html += `<span class="v${sel.includes(v) ? " hl" : ""}" id="v${v}" data-v="${v}"><sup class="vn">${v}</sup>${red ? segHTML(red[i]) : verseHTML(t)}${notes ? `<button type="button" class="vmark" data-vn="${v}" aria-label="${notes.length} ${notes.length > 1 ? "notas" : "nota"} sobre o versículo ${v}">${icon(notes.some(x => x.kind === "place" || x.kind === "journey") ? "map" : notes.some(x => x.kind === "par") ? "link" : "glossary")}</button>` : ""}</span>${mode === "lines" ? "" : " "}`;
+  });
+  return html;
+}
+/* gaveta de notas de um versículo ou dos lugares do capítulo */
+const NOTE_KIND = { par: ["link", "Passagens paralelas"], col: ["heart", "Obras de Jesus"], place: ["map", "Atlas"], journey: ["map", "Jornada"], pray: ["pray", "Oração"], term: ["glossary", "Glossário"] };
+function openNotes(b, n, v) {
+  const info = chapterInfo(b, n);
+  let title, body;
+  if (v === "places") {
+    title = `Lugares em ${b.name} ${n}`;
+    body = `<ul class="vd-list">${info.places.map(p => `<li><a href="${p.href}">${icon("map")}<span><strong>${esc(p.name)}</strong><small>Ver no Atlas</small></span></a></li>`).join("")}</ul>`;
+  } else {
+    const ns = info.notes[v] || [];
+    title = `${b.name} ${n}:${v}`;
+    body = ns.map(x => {
+      const [ic, lab] = NOTE_KIND[x.kind] || ["info", ""];
+      if (x.kind === "par") {
+        const cols = x.refs.map(ref => { const r = parseRef(ref); return `<div class="par-col"><a class="ref" href="${refUrl(r)}">${esc(ref)}</a>${passagePreview(ref, 6)}</div>`; }).join("");
+        return `<section class="vd-item"><p class="eyebrow">${icon(ic)}${lab}</p><h3>${esc(x.title)}</h3><div class="par-grid">${cols}</div>${x.href ? `<a class="small" href="${x.href}">Ver explicação →</a>` : ""}</section>`;
+      }
+      return `<a class="vd-item vd-link" href="${x.href}"><p class="eyebrow">${icon(ic)}${lab}</p><strong>${esc(x.title)}</strong>${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</a>`;
+    }).join("");
+  }
+  $("#vdTitle").textContent = title;
+  $("#vdBody").innerHTML = body || `<p class="muted">Nada relacionado.</p>`;
+  $("#vdrawer").showModal();
+}
+
+/* fim do capítulo: próximo capítulo, meditação e caminhos de continuidade */
+function readerEnd(b, n, trail) {
+  const next = neighbor(b, n, 1), info = chapterInfo(b, n);
+  const story = (DATA.story || []).find(c => (c.episodes || []).some(e => Object.values(e.refs || {}).some(ref => { const r = parseRef(ref); return r && r.book === b && r.ch === n; })));
+  const q = story?.meditation || MEDITATE[hashStr(b.id + n) % MEDITATE.length];
+  let tr = "";
+  if (trail) {
+    const i = trailPos(trail, b, n);
+    tr = i >= 0 && i < trail.chs.length - 1
+      ? `<a class="rend-next primary" href="${trailUrl(trail, i + 1)}"><small>Próximo na trilha · ${i + 2} de ${trail.chs.length}</small><span>${esc(refLabel(trail.chs[i + 1]))}${chapterTitle(trail.chs[i + 1].book, trail.chs[i + 1].ch) ? ` — ${esc(chapterTitle(trail.chs[i + 1].book, trail.chs[i + 1].ch))}` : ""}</span>${icon("right")}</a>`
+      : `<p class="rend-done">${icon("heart")}Você chegou ao fim da trilha “${esc(trail.title)}”. <a href="#/trilhas">Ver outras trilhas</a></p>`;
+  }
+  const nt = next ? chapterTitle(next[0], next[1]) : "";
+  const nextLink = next ? `<a class="rend-next${trail ? "" : " primary"}" href="#/biblia/${next[0].id}/${next[1]}"><small>Próximo capítulo</small><span>${esc(next[0].name)} ${next[1]}${nt ? ` — ${esc(nt)}` : ""}</span>${icon("right")}</a>` : "";
+  const journeys = [];
+  (DATA.journeys || []).forEach(j => j.steps.forEach((st, i) => { const r = parseRef(st[2]); if (r && r.book === b && r.ch === n && !journeys.some(x => x.j === j)) journeys.push({ j, i }); }));
+  const more = [
+    ...journeys.map(({ j, i }) => `<a class="chip" href="#/atlas/${j.id}?etapa=${i + 1}">${icon("map")}Jornada: ${esc(j.title)}</a>`),
+    story ? `<a class="chip" href="#/historia-de-jesus?s=cap-${story.id}">${icon("cross")}História de Jesus: ${esc(story.title)}</a>` : ""
+  ].filter(Boolean).join("");
+  return `<section class="rend glass" aria-label="Fim do capítulo">
+    <p class="eyebrow">Você terminou ${esc(b.name)} ${n}</p>
+    <blockquote class="rend-q"><p>${esc(q)}</p><cite>Para meditar</cite></blockquote>
+    <div class="rend-links">${tr}${nextLink}</div>
+    ${more ? `<p class="rend-more">${more}</p>` : ""}
+  </section>`;
+}
+
+/* ---------- áudio: leitura em voz alta com destaque do versículo ---------- */
+const TTS = { on: false, v: 1, voice: null };
+function ttsVoice() { const vs = speechSynthesis.getVoices(); return vs.find(v => /pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null; }
+function ttsStop() { TTS.on = false; if ("speechSynthesis" in window) speechSynthesis.cancel(); $$(".rbody .v.speaking").forEach(x => x.classList.remove("speaking")); const b = $("#ttsBtn"); if (b) { b.innerHTML = icon("play"); b.setAttribute("aria-label", "Ouvir o capítulo"); b.setAttribute("aria-pressed", "false"); } }
+function ttsSpeak(v) {
+  const body = $(".rbody"); if (!body || !TTS.on) return;
+  const el = $("#v" + v, body); if (!el) { ttsStop(); return; }
+  $$(".rbody .v.speaking").forEach(x => x.classList.remove("speaking"));
+  el.classList.add("speaking"); el.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "center" });
+  const txt = el.cloneNode(true); txt.querySelectorAll(".vn, .vmark").forEach(x => x.remove());
+  const u = new SpeechSynthesisUtterance(txt.textContent.replace(/\bSenhor\b/g, "Senhor"));
+  u.lang = "pt-BR"; u.rate = .95; const voice = ttsVoice(); if (voice) u.voice = voice;
+  u.onend = () => { if (TTS.on) ttsSpeak(v + 1); };
+  u.onerror = () => ttsStop();
+  TTS.v = v; speechSynthesis.speak(u);
+}
+function ttsToggle() {
+  if (!("speechSynthesis" in window)) { toast("Seu navegador não oferece leitura em voz alta"); return; }
+  if (TTS.on) { ttsStop(); return; }
+  TTS.on = true; const b = $("#ttsBtn"); if (b) { b.innerHTML = icon("pause"); b.setAttribute("aria-label", "Parar a leitura"); b.setAttribute("aria-pressed", "true"); }
+  const first = SELECTED.size ? Math.min(...SELECTED) : 1;
+  speechSynthesis.cancel(); ttsSpeak(first);
+}
+
+/* ---------- modo foco e barras que se escondem ao rolar ---------- */
+function setFocus(on) {
+  document.documentElement.classList.toggle("focus", on);
+  const b = $("#focusBtn"); if (b) { b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "Sair do modo foco" : "Modo foco"); b.innerHTML = icon(on ? "shrink" : "expand"); }
+  $("#focusExit").hidden = !on;
+}
+let lastY = 0;
+window.addEventListener("scroll", () => {
+  const y = scrollY, r = document.documentElement;
+  if (!$(".rbody")) { r.classList.remove("bars-hidden"); lastY = y; return; }
+  if (y > lastY + 8 && y > 160) r.classList.add("bars-hidden"); else if (y < lastY - 8 || y < 80) r.classList.remove("bars-hidden");
+  lastY = y;
+}, { passive: true });
+
+/* ---------- deslizar para trocar de capítulo (celular) ---------- */
+let touch0 = null;
+document.addEventListener("touchstart", e => { touch0 = e.target.closest?.(".rtext") && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY, Date.now()] : null; }, { passive: true });
+document.addEventListener("touchend", e => {
+  if (!touch0 || getSelection().toString()) return;
+  const t = e.changedTouches[0], dx = t.clientX - touch0[0], dy = t.clientY - touch0[1];
+  if (Math.abs(dx) > 80 && Math.abs(dy) < 60 && Date.now() - touch0[2] < 600) { const a = $(dx < 0 ? ".rnav [rel=next]" : ".rnav [rel=prev]"); if (a) location.hash = a.getAttribute("href"); }
+  touch0 = null;
+}, { passive: true });
+
+/* ---------- imagem do versículo para compartilhar ---------- */
+async function verseImage() {
+  const info = selInfo(); if (!info) return;
+  try { await document.fonts?.ready; } catch (e) { /* segue com a fonte disponível */ }
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), dark = cssVar("--primary") || "#1E4A3A", gold = cssVar("--gold") || "#A8843C";
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#14231C"); g.addColorStop(1, dark.startsWith("#") && dark.length === 7 && parseInt(dark.slice(1), 16) < 0x808080 ? dark : "#1E4A3A");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = gold; x.globalAlpha = .35; x.lineWidth = 2; x.strokeRect(48, 48, W - 96, H - 96); x.globalAlpha = 1;
+  const text = info.text.split("\n—")[0].replace(/\bSENHOR\b/g, "Senhor");
+  let size = 64; const font = s => `${s}px Newsreader, Georgia, serif`;
+  const wrap = s => { x.font = font(s); const words = text.split(/\s+/), lines = []; let line = ""; words.forEach(w => { const t = line ? line + " " + w : w; if (x.measureText(t).width > W - 220 && line) { lines.push(line); line = w; } else line = t; }); if (line) lines.push(line); return lines; };
+  let lines = wrap(size); while (lines.length * size * 1.4 > H - 520 && size > 30) { size -= 4; lines = wrap(size); }
+  const lh = size * 1.4, top = (H - lines.length * lh) / 2 - 40;
+  x.fillStyle = gold; x.font = `700 ${Math.round(size * 1.6)}px Newsreader, Georgia, serif`; x.fillText("“", 100, top + 10);
+  x.fillStyle = "#F5F0E3"; x.font = font(size); lines.forEach((l, i) => x.fillText(l, 110, top + lh * (i + 1)));
+  x.fillStyle = gold; x.font = "600 34px Inter, sans-serif"; x.fillText(info.label.toUpperCase() + " · NVI", 110, top + lh * lines.length + 90);
+  x.globalAlpha = .7; x.fillStyle = "#F5F0E3"; x.font = "500 30px Inter, sans-serif"; x.fillText("Raízes · Conheça Jesus mais de perto", 110, H - 110); x.globalAlpha = 1;
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  const name = info.label.replace(/[^\wÀ-ú]+/g, "-") + ".png", file = new File([blob], name, { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: info.label }); return; } catch (e) { return; } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Imagem salva");
+}
+
+/* ---------- tela de trilhas ---------- */
+V.trails = () => ({
+  title: "Trilhas de leitura", crumbs: [["Início", "#/"], ["Bíblia", "#/biblia"], ["Trilhas de leitura"]],
+  html: `<header class="page-head"><p class="eyebrow">Bíblia</p><h1 tabindex="-1">Trilhas de leitura</h1>
+    <p class="lede">Sequências curtas de capítulos para quem não sabe por onde começar. Siga no seu ritmo: ao fim de cada capítulo, a trilha sugere o próximo.</p></header>
+    <div class="trail-grid">${Object.values(TRAIL).map(t => `<article class="trail glass"><p class="eyebrow">${t.chs.length} capítulos</p><h2>${esc(t.title)}</h2><p>${esc(t.desc)}</p>
+      <ol>${t.chs.map((r, i) => `<li><a href="${trailUrl(t, i)}"><span>${i + 1}</span>${esc(refLabel(r))}${chapterTitle(r.book, r.ch) ? `<small>${esc(chapterTitle(r.book, r.ch))}</small>` : ""}</a></li>`).join("")}</ol>
+      <a class="btn primary" href="${trailUrl(t, 0)}">${icon("book")}Começar</a></article>`).join("")}</div>`
+});
+
 /* =====================================================================
    BUSCA
    ===================================================================== */
@@ -1415,6 +1684,7 @@ const INDEX = [];
   });
   DATA.themes.forEach(t => add("Temas", t.title, `#/temas/${t.id}`, `${t.summary} ${t.intro} ${(t.usages || []).map(u => u.label + ": " + u.text).join(" ")} ${(t.passages || []).map(p => p.context).join(" ")} ${t.application || ""}`, `Temas bíblicos · ${t.group || ""}`));
   Object.entries(DATA.jesus).forEach(([id, J]) => add("Jesus nas Escrituras", `${BOOK[id].name}: ${J.title}`, `#/livro/${id}?s=jesus`, J.summary + " " + J.items.map(i => i.title + ". " + i.text).join(" "), "Jesus nas Escrituras"));
+  (DATA.trails || []).forEach(t => add("Trilhas", t.title, `#/trilhas`, `${t.desc} ${t.chapters.join(", ")}`, `Trilha de leitura · ${t.chapters.length} capítulos`));
   DATA.story.forEach(c => add("História de Jesus", `${c.n}. ${c.title}`, `#/historia-de-jesus?s=cap-${c.id}`, `${c.subtitle}. ${c.lead} ${c.panels.map(p => p.title + ". " + p.text).join(" ")}`, "História de Jesus"));
   DATA.prayers.forEach(p => add("Orações", p.title, `#/oracoes/${p.id}`, `${p.summary} ${p.occasion} ${p.pray}`, `Orações · ${p.who} · ${p.ref}`));
   Object.entries(DATA.collections).forEach(([k, arr]) => arr.forEach(x => add(COLL[k][0] === "Eu sou" ? "Eu sou" : COLL[k][0], x.title, `#/eu-sou/${k}/${x.id}`, `${x.context} ${x.meaning || ""} ${x.reveals}`, `${COLL[k][0]} · ${x.ref}`)));
@@ -1654,11 +1924,11 @@ function route() {
     /* leitor: #/biblia/livro/capítulo?v=versículo(s) */
     if (b === "at" || b === "nt") { location.replace(`#/testamento/${b}`); return; }
     const bk = BOOK[b];
-    if (!bk) { location.replace(`#/biblia/${(STATE.lastBook || BOOK.genesis).id}/${STATE.lastCh || 1}`); return; }
+    if (!bk) { const L0 = loadLast(); location.replace(`#/biblia/${(STATE.lastBook || L0?.b || BOOK.genesis).id}/${STATE.lastCh || L0?.c || 1}`); return; }
     const ch = +c;
     if (!(ch >= 1 && ch <= bk.chapters)) { location.replace(`#/biblia/${bk.id}/1`); return; }
     STATE.lastBook = bk; STATE.lastCh = ch; /* somente na memória desta visita */
-    view = V.reader(bk, ch, r.q.get("v")); cur = { book: bk, ch };
+    view = V.reader(bk, ch, r.q.get("v"), r.q.get("trilha")); cur = { book: bk, ch };
   }
   else if (a === "testamento") { view = V.testament(b); section = "livros"; }
   else if (a === "livros") view = V.books(r.q.get("view"));
@@ -1676,6 +1946,7 @@ function route() {
   else if (a === "historia-de-jesus") view = V.story();
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
   else if (a === "eu-sou") { const k = COLL[b] ? b : "eusou", x = c && DATA.collections[k].find(y => y.id === c); view = c ? (x ? V.collItem(k, x) : V.notFound()) : V.collections(k); }
+  else if (a === "trilhas") { section = "biblia"; view = V.trails(); }
   else if (a === "sobre") view = V.about();
   else if (a === "busca") view = V.search(r.q.get("q") || "");
   else { view = V.notFound(); section = ""; }
@@ -1686,7 +1957,7 @@ let observer;
 function render(view, r, section, cur) {
   const main = $("#conteudo"), hasToc = !!(view.toc && view.toc.length);
   document.title = view.title === "Início" ? "Raízes — Conheça Jesus mais de perto" : `${view.title} · Raízes`;
-  destroyMap(); JV.j = null;
+  destroyMap(); JV.j = null; ttsStop(); if (!view.reader) setFocus(false); document.documentElement.classList.remove("bars-hidden");
   document.documentElement.classList.toggle("map-full", !!view.full);
   main.innerHTML = `<div class="page ${view.reader ? "reader" : ""}${view.full ? " full" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
   $("#shell").classList.toggle("has-toc", hasToc);
@@ -1774,6 +2045,7 @@ function buildSettings() {
   $$('[data-seg="size"] button').forEach((b, i) => b.setAttribute("aria-label", ["Pequeno", "Médio", "Grande", "Muito grande"][i]));
   $('[data-slot="width"]').innerHTML = seg("width", [["wide", "Ampla"], ["comfort", "Leitura"]], prefs.width || "wide", "Largura do conteúdo");
   $('[data-slot="accent"]').innerHTML = `<div class="swatches" role="radiogroup" aria-label="Cor de destaque">${ACCENTS.map(([v, l]) => `<button type="button" role="radio" class="sw sw-${v}" data-accent="${v}" aria-checked="${(prefs.accent || "green") === v}" aria-label="${l}" title="${l}"></button>`).join("")}</div>`;
+  const red = $("#optRed"); if (red) { red.checked = prefs.red !== false; red.onchange = () => { prefs.red = red.checked; savePrefs(); STATE.key = null; if ($(".rbody")) route(); }; }
   [["optSerif", "serif"], ["optSolid", "solid"], ["optStill", "still"]].forEach(([id, k]) => {
     const el = $("#" + id); el.checked = !!prefs[k];
     el.onchange = () => { prefs[k] = el.checked; savePrefs(); };
@@ -1815,6 +2087,11 @@ function selectSeg(btn, focus) {
 }
 
 document.addEventListener("click", e => {
+  const vm = e.target.closest(".vmark"); if (vm) { const body = $(".rbody"); openNotes(BOOK[body.dataset.book], +body.dataset.ch, +vm.dataset.vn); return; }
+  if (e.target.closest("[data-places]")) { const body = $(".rbody"); openNotes(BOOK[body.dataset.book], +body.dataset.ch, "places"); return; }
+  if (e.target.closest("#ttsBtn")) { ttsToggle(); return; }
+  if (e.target.closest("#focusBtn") || e.target.closest("#focusExit")) { setFocus(!document.documentElement.classList.contains("focus")); return; }
+  if (e.target.closest("#vdrawer a")) { $("#vdrawer").close(); }
   const js = e.target.closest("[data-jstep]"); if (js) { jvGo(+js.dataset.jstep); return; }
   const xe = e.target.closest("[data-exev]"); if (xe) { const ev = ATL.ev[xe.dataset.exev]; exploreSelect(ev.place.id, ev.id); return; }
   if (e.target.closest("[data-exback]")) { EX.place = null; EX.sel = null; (EX.markers || []).forEach(({ m }) => m.getElement()?.classList.remove("cur")); setUrl("#/atlas/explorar"); exploreList(); return; }
@@ -1962,6 +2239,7 @@ async function selAction(kind) {
   const info = selInfo(); if (!info) return;
   if (kind === "copy") toast(await copyText(info.text) ? "Versículos copiados" : "Não foi possível copiar");
   if (kind === "link") toast(await copyText(info.url) ? "Link copiado" : "Não foi possível copiar");
+  if (kind === "image") { verseImage(); return; }
   if (kind === "share") {
     if (navigator.share) { try { await navigator.share({ title: info.label, text: info.text, url: info.url }); } catch (e) { /* compartilhamento cancelado */ } }
     else toast(await copyText(info.text + "\n" + info.url) ? "Texto e link copiados" : "Não foi possível copiar");

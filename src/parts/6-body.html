@@ -47,6 +47,7 @@
       <div class="set-row"><span class="lbl">Instalar aplicativo<small>Ícone na tela inicial e leitura offline</small></span><span id="installAction"></span></div>
     </div>
     <div class="set-group">
+      <div class="set-row"><label for="optRed">Palavras de Jesus em destaque<small>Nos Evangelhos, as falas de Jesus aparecem em cor própria (aproximado)</small></label><input class="switch" type="checkbox" id="optRed" role="switch"></div>
       <div class="set-row"><label for="optSerif">Texto em fonte serifada<small>Usa a fonte dos títulos também no corpo do texto</small></label><input class="switch" type="checkbox" id="optSerif" role="switch"></div>
       <div class="set-row"><label for="optSolid">Reduzir transparência<small>Substitui o efeito de vidro por fundos sólidos</small></label><input class="switch" type="checkbox" id="optSolid" role="switch"></div>
       <div class="set-row"><label for="optStill">Reduzir movimento<small>Desativa animações e transições</small></label><input class="switch" type="checkbox" id="optStill" role="switch"></div>
@@ -97,10 +98,18 @@
   <span class="sel-label" id="selLabel"></span>
   <button class="btn sm" type="button" data-sel="copy">Copiar</button>
   <button class="btn sm" type="button" data-sel="link">Copiar link</button>
+  <button class="btn sm" type="button" data-sel="image">Imagem</button>
   <button class="btn sm" type="button" data-sel="share">Compartilhar</button>
   <button class="icon-btn" type="button" data-sel="clear" aria-label="Limpar seleção"></button>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+<button class="focus-exit" id="focusExit" type="button" hidden>Sair do modo foco</button>
+<dialog id="vdrawer" aria-labelledby="vdTitle">
+  <div class="sheet-inner vd">
+    <div class="sheet-head"><h2 id="vdTitle"></h2><button class="icon-btn" type="button" data-close aria-label="Fechar notas"></button></div>
+    <div class="vd-body" id="vdBody"></div>
+  </div>
+</dialog>
 
 <div class="sr-only" aria-live="polite" id="live"></div>
 
