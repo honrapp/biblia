@@ -210,6 +210,53 @@ function bookPicker(b, c) {
    ===================================================================== */
 const V = {};
 
+/* versículo do dia: lista curada, muda uma vez por dia */
+const DAILY = ["Jo 3:16", "Jo 1:14", "Jo 8:12", "Jo 10:11", "Jo 11:25", "Jo 14:6", "Jo 15:5", "Jo 6:35", "Jo 14:27", "Jo 16:33", "Mt 11:28", "Mt 5:16", "Mt 6:33", "Mt 28:20", "Mc 10:45", "Lc 19:10", "Lc 15:7", "Rm 5:8", "Rm 8:1", "Rm 8:38-39", "2Co 5:17", "Gl 2:20", "Ef 2:8", "Fp 2:5-7", "Fp 4:13", "Cl 1:15", "Hb 4:15", "Hb 12:2", "1Pe 2:24", "1Jo 1:9", "1Jo 4:19", "Ap 3:20", "Ap 21:5", "Is 9:6", "Is 53:5", "Sl 23:1", "Mq 5:2", "Zc 9:9", "Is 40:31", "Sl 119:105", "Lm 3:22-23", "Jo 20:29", "Jo 13:34", "Mt 16:16", "Lc 2:11", "At 4:12", "1Co 15:3-4", "Jo 1:29"];
+const dayIndex = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000); };
+const pickDay = (arr, salt = 0) => arr.length ? arr[(dayIndex() + salt) % arr.length] : null;
+
+function homeVerse() {
+  const ref = pickDay(DAILY), r = parseRef(ref); if (!r) return "";
+  const vs = chText(r.book, r.ch); if (!vs) return "";
+  const a = r.v, z = r.vEnd || r.v;
+  const txt = vs.slice(a - 1, z).map(t => verseHTML(t)).join(" ");
+  return `<section class="hv glass" aria-labelledby="h-hv"><p class="eyebrow" id="h-hv">Versículo do dia</p>
+    <blockquote><p>${txt}</p><cite>${esc(refLabel(r))} · NVI</cite></blockquote>
+    <div class="hv-act"><a class="btn sm primary" href="${refUrl(r)}">${icon("book")}Ler o capítulo</a><button type="button" class="btn sm" data-hv-share="${esc(ref)}">${icon("share")}Compartilhar</button></div></section>`;
+}
+
+/* vitrine: uma faixa por área, cada uma com um exemplo real do conteúdo */
+function homeShowcase() {
+  const d = dayIndex();
+  const rows = [];
+  /* Bíblia: um versículo com palavra de Jesus e nota na margem */
+  {
+    const b = BOOK.joao, c = 11, vs = chText(b, c);
+    const seg = vs ? (jesusSegments(b, vs, c) || [])[24] : null;
+    const ex = seg ? `<p class="sc-verse"><sup>25</sup>${segHTML(seg)}<span class="sc-mark" title="Nota na margem">${icon("heart")}</span></p><p class="sc-note">${icon("heart")}Obras de Jesus · “Eu sou a ressurreição e a vida”</p>` : "";
+    rows.push({ id: "biblia", kicker: "Bíblia", title: "Leia, ouça e entenda cada capítulo", text: "O texto completo da NVI com títulos de seção, palavras de Jesus em destaque, notas na margem que ligam ao glossário e ao mapa, leitura em voz alta e trilhas para começar.", href: "#/biblia", cta: "Abrir a Bíblia", ex: `<div class="sc-card">${ex}<p class="sc-ref">João 11 · NVI</p></div>` });
+  }
+  const st = pickDay(DATA.story || [], 1);
+  if (st) rows.push({ id: "historia", kicker: "História de Jesus", title: "Do anúncio à ressurreição", text: `A vida de Jesus contada em ${DATA.story.length} capítulos, desde as promessas do Antigo Testamento até a ascensão, com os Evangelhos lado a lado.`, href: `#/historia-de-jesus?s=cap-${st.id}`, cta: "Ler a História de Jesus", ex: `<div class="sc-card sc-story"><span class="sc-n">${st.n}</span><p class="eyebrow">${esc(st.when || "")}</p><strong>${esc(st.title)}</strong><p>${esc(st.subtitle)}</p></div>` });
+  const jk = Object.keys(DATA.jesus || {}), jb = pickDay(jk, 2), J = jb && DATA.jesus[jb];
+  if (J) rows.push({ id: "jesus", kicker: "Jesus nas Escrituras", title: "Como cada livro aponta para Cristo", text: "De Gênesis ao Apocalipse, veja as promessas, figuras e profecias que o Novo Testamento vê cumpridas em Jesus — com a indicação clara de cada tipo de ligação.", href: `#/jesus?b=${jb}`, cta: "Explorar Jesus nas Escrituras", ex: `<div class="sc-card"><p class="eyebrow">${esc(BOOK[jb].name)}</p><strong>${esc(J.title)}</strong><p>${esc(plain(J.summary || "").slice(0, 150))}…</p></div>` });
+  const jr = (DATA.journeys || []).find(j => j.id === "jesus") || DATA.journeys?.[0];
+  if (jr) rows.push({ id: "atlas", kicker: "Atlas Bíblico", title: "Caminhe pelos lugares onde tudo aconteceu", text: `${DATA.journeys.length} jornadas no mapa real — a vida de Jesus, as viagens de Paulo, o Êxodo e outras — etapa por etapa, sempre ligadas ao texto bíblico.`, href: `#/atlas/${jr.id}`, cta: "Abrir o Atlas", ex: `<div class="sc-card sc-map">${jMini(jr)}<p><strong>${esc(jr.title)}</strong> · ${jr.steps.length} etapas</p></div>` });
+  const kinds = Object.keys(DATA.collections || {}).filter(k => DATA.collections[k].length), kk = pickDay(kinds, 3), co = kk && pickDay(DATA.collections[kk], 4);
+  if (co) rows.push({ id: "obras", kicker: "Obras de Jesus", title: "Os “Eu sou”, as parábolas e os milagres", text: "Cada ensino e cada sinal com contexto, significado e o que revela sobre quem Jesus é.", href: `#/eu-sou/${kk}/${co.id}`, cta: "Ver as obras de Jesus", ex: `<div class="sc-card"><p class="eyebrow">${esc(COLL[kk][0])} · ${esc(co.ref)}</p><strong>${esc(co.title)}</strong><p>${esc(plain(co.context || "").slice(0, 150))}…</p></div>` });
+  const pr = pickDay(DATA.prayers || [], 5);
+  if (pr) rows.push({ id: "oracoes", kicker: "Orações", title: "Ore com as palavras da própria Bíblia", text: "Orações de Jesus, dos Salmos e dos apóstolos, com a ocasião em que foram feitas e como podem guiar a sua oração hoje.", href: `#/oracoes/${pr.id}`, cta: "Ver as orações", ex: `<div class="sc-card"><p class="eyebrow">${esc(pr.ref)}</p><strong>${esc(pr.title)}</strong><p>${esc(pr.who || "")}</p></div>` });
+  const bk = pickDay(BOOKS.filter(b => DATA.bookIntros[b.id]), 6), BI = bk && DATA.bookIntros[bk.id];
+  if (BI) rows.push({ id: "livros", kicker: "Livros da Bíblia", title: "Quem escreveu, quando e por quê", text: "A introdução de cada um dos 66 livros: contexto, estrutura, versículos-chave e a mensagem central, em quadros fáceis de ler.", href: `#/livro/${bk.id}`, cta: "Conhecer os livros", ex: `<div class="sc-card"><p class="eyebrow">${esc(bk.name)}</p><strong class="sc-key">${esc(BI.keyword)}</strong><p>${esc(plain(BI.message))}</p></div>` });
+  return `<section class="showcase" aria-labelledby="h-sc"><p class="eyebrow">Para se aprofundar</p><h2 id="h-sc">O que você vai encontrar aqui</h2>
+    ${rows.map((r, i) => `<article class="sc-row${i % 2 ? " rev" : ""}" aria-labelledby="sc-${r.id}"><div class="sc-text"><p class="eyebrow">${esc(r.kicker)}</p><h3 id="sc-${r.id}">${esc(r.title)}</h3><p>${esc(r.text)}</p><a class="btn" href="${r.href}">${esc(r.cta)}${icon("right")}</a></div><a class="sc-ex" href="${r.href}" tabindex="-1" aria-hidden="true">${r.ex}</a></article>`).join("")}
+    <div class="sc-mini"><p class="eyebrow">Para entender o conjunto</p><div>
+      <a class="glass" href="#/temas">${icon("tag")}<strong>Temas Bíblicos</strong><span>${DATA.themes.length} assuntos que atravessam a Bíblia</span></a>
+      <a class="glass" href="#/glossario">${icon("glossary")}<strong>Glossário</strong><span>${DATA.glossary.length} termos, costumes e lugares</span></a>
+      <a class="glass" href="#/linha-do-tempo">${icon("clock")}<strong>Linha do Tempo</strong><span>${DATA.timeline.events.length} acontecimentos em ordem</span></a>
+    </div></div></section>`;
+}
+
 V.home = () => {
   const panel = t => `<div data-panel="${t}" ${t !== "at" ? "hidden" : ""}><div class="libcats">` + DATA.categories.filter(c => c.testament === t).map(c => {
     const bs = BOOKS.filter(b => b.cat === c.id);
@@ -223,7 +270,6 @@ V.home = () => {
       <p class="eyebrow">Bíblia Sagrada · NVI</p>
       <h1 tabindex="-1">Mergulhe na Palavra.<br><em>Conheça Jesus</em> mais de perto.</h1>
       <p class="lede">Toda a Escritura conta uma única história que encontra seu centro em Jesus. Leia a Bíblia, descubra o contexto de cada livro, percorra os lugares no mapa e deixe que cada passagem fale com você hoje.</p>
-      <blockquote class="home-verse">${passagePreview("Jo 5:39", 1).replace('<blockquote class="vq">', "").replace("</blockquote>", "")}<cite>João 5:39</cite></blockquote>
       <form role="search" data-search action="#" style="position:relative">
         <label class="sr-only" for="homeQ">Buscar no guia</label>
         <div class="field big">${icon("search")}<input id="homeQ" type="search" placeholder="Busque um livro, capítulo, tema ou palavra" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeSuggest"></div>
@@ -231,11 +277,15 @@ V.home = () => {
       </form>
     </section>
 
+    ${homeVerse()}
+
     ${(() => { const L0 = loadLast(); const ts = Object.values(TRAIL).slice(0, 3);
       return `<section class="home-sec home-read" aria-labelledby="h-read"><h2 id="h-read" class="sr-only">Leitura</h2>
       <div class="hr-grid">${L0 ? `<a class="hr-continue glass" href="#/biblia/${L0.b.id}/${L0.c}"><p class="eyebrow">Continuar leitura</p><strong>${esc(L0.b.name)} ${L0.c}</strong><span>${esc(chapterTitle(L0.b, L0.c) || "Voltar de onde você parou")}</span>${icon("right")}</a>` : `<a class="hr-continue glass" href="#/biblia/joao/1"><p class="eyebrow">Comece a ler</p><strong>Evangelho de João</strong><span>A vida de Jesus contada por um de seus discípulos</span>${icon("right")}</a>`}
       ${ts.map(t => `<a class="hr-trail glass" href="${trailUrl(t, 0)}"><p class="eyebrow">Trilha · ${t.chs.length} capítulos</p><strong>${esc(t.title)}</strong><span>${esc(t.desc)}</span></a>`).join("")}</div>
       <p class="hr-more"><a href="#/trilhas">Ver todas as trilhas de leitura →</a></p></section>`; })()}
+
+    ${homeShowcase()}
 
     <section class="home-sec" aria-labelledby="h-lib">
       <div class="lib-head"><div><h2 id="h-lib">Escolha um livro</h2><p class="muted small">66 livros organizados por categoria literária. Cada livro abre sua introdução, com acesso a todos os capítulos.</p></div>
@@ -2087,6 +2137,9 @@ function selectSeg(btn, focus) {
 }
 
 document.addEventListener("click", e => {
+  const hs = e.target.closest("[data-hv-share]");
+  if (hs) { const r = parseRef(hs.dataset.hvShare), vs = chText(r.book, r.ch), t = vs.slice(r.v - 1, r.vEnd || r.v).join(" ") + `\n— ${refLabel(r)} (NVI)`, url = location.href.split("#")[0] + refUrl(r);
+    if (navigator.share) navigator.share({ title: refLabel(r), text: t, url }).catch(() => {}); else copyText(t + "\n" + url).then(ok => toast(ok ? "Versículo copiado" : "Não foi possível copiar")); return; }
   const vm = e.target.closest(".vmark"); if (vm) { const body = $(".rbody"); openNotes(BOOK[body.dataset.book], +body.dataset.ch, +vm.dataset.vn); return; }
   if (e.target.closest("[data-places]")) { const body = $(".rbody"); openNotes(BOOK[body.dataset.book], +body.dataset.ch, "places"); return; }
   if (e.target.closest("#ttsBtn")) { ttsToggle(); return; }
