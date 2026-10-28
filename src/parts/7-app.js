@@ -1635,7 +1635,45 @@ function readerEnd(b, n, trail) {
 
 /* ---------- áudio: leitura em voz alta com destaque do versículo ---------- */
 const TTS = { on: false, v: 1, voice: null };
-function ttsVoice() { const vs = speechSynthesis.getVoices(); return vs.find(v => /pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null; }
+/* vozes em português, das mais naturais para as mais robóticas */
+function voiceScore(v) {
+  let s = 0; const n = v.name;
+  if (/natural|neural/i.test(n)) s += 120;
+  if (/online/i.test(n)) s += 60;
+  if (/premium|enhanced|aprimorad|superior/i.test(n)) s += 90;
+  if (/google/i.test(n)) s += 40;
+  if (/francisca|antonio|thalita|luciana|felipe|fernanda/i.test(n)) s += 15;
+  if (/pt[-_]BR/i.test(v.lang)) s += 25;
+  if (/compact|espeak|desktop/i.test(n)) s -= 40;
+  return s;
+}
+function ptVoices() { return ("speechSynthesis" in window ? speechSynthesis.getVoices() : []).filter(v => /^pt/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a)); }
+function ttsVoice() { const vs = ptVoices(); return (prefs.voice && vs.find(v => v.voiceURI === prefs.voice)) || vs[0] || null; }
+const ttsRate = () => +(prefs.rate || 1);
+function ttsTip() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod|Macintosh/.test(ua) && "ontouchend" in document) return "No iPhone e iPad, baixe uma voz mais natural em Ajustes → Acessibilidade → Conteúdo Falado → Vozes → Português (Brasil), escolhendo uma versão “Aprimorada” ou “Premium”. Depois reabra o app.";
+  if (/Android/.test(ua)) return "No Android, instale vozes de alta qualidade em Configurações → Acessibilidade → Saída de texto para voz → Mecanismo do Google → Instalar dados de voz → Português (Brasil).";
+  if (/Edg\//.test(ua)) return "No Microsoft Edge, as vozes marcadas como “Natural” (Francisca, Antonio, Thalita) são as mais naturais.";
+  return "Para vozes mais naturais no computador, abra o app no Microsoft Edge: ele traz vozes neurais em português, como Francisca e Antonio.";
+}
+function buildVoiceSettings() {
+  const sel = $("#optVoice"); if (!sel) return;
+  const vs = ptVoices(), cur = ttsVoice();
+  sel.innerHTML = vs.length ? vs.map((v, i) => `<option value="${esc(v.voiceURI)}" ${cur && v.voiceURI === cur.voiceURI ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*?\)\s*$/, "").replace(/^Microsoft\s+/, ""))}${/natural|neural|premium|enhanced|aprimorad/i.test(v.name) ? " · natural" : ""}${i === 0 ? " (recomendada)" : ""}</option>`).join("") : `<option value="">Nenhuma voz em português encontrada</option>`;
+  sel.disabled = !vs.length;
+  sel.onchange = () => { prefs.voice = sel.value; savePrefs(); };
+  $('[data-slot="rate"]').innerHTML = seg("rate", [["0.85", "Devagar"], ["1", "Normal"], ["1.15", "Rápido"]], String(prefs.rate || 1), "Velocidade da leitura");
+  $("#voiceTip").textContent = ttsTip();
+  $("#voiceHint").textContent = cur ? (/natural|neural|premium|enhanced|aprimorad/i.test(cur.name) ? "Usando uma voz natural" : "A qualidade depende das vozes do aparelho") : "";
+  $("#voiceTest").onclick = () => {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance("Eu sou a ressurreição e a vida. Aquele que crê em mim, ainda que morra, viverá.");
+    u.lang = "pt-BR"; u.rate = ttsRate(); const v = ttsVoice(); if (v) u.voice = v; speechSynthesis.speak(u);
+  };
+}
+if ("speechSynthesis" in window) speechSynthesis.addEventListener?.("voiceschanged", () => { if ($("#settings")?.open) buildVoiceSettings(); });
 function ttsStop() { TTS.on = false; if ("speechSynthesis" in window) speechSynthesis.cancel(); $$(".rbody .v.speaking").forEach(x => x.classList.remove("speaking")); const b = $("#ttsBtn"); if (b) { b.innerHTML = icon("play"); b.setAttribute("aria-label", "Ouvir o capítulo"); b.setAttribute("aria-pressed", "false"); } }
 function ttsSpeak(v) {
   const body = $(".rbody"); if (!body || !TTS.on) return;
@@ -1644,7 +1682,7 @@ function ttsSpeak(v) {
   el.classList.add("speaking"); el.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "center" });
   const txt = el.cloneNode(true); txt.querySelectorAll(".vn, .vmark").forEach(x => x.remove());
   const u = new SpeechSynthesisUtterance(txt.textContent.replace(/\bSenhor\b/g, "Senhor"));
-  u.lang = "pt-BR"; u.rate = .95; const voice = ttsVoice(); if (voice) u.voice = voice;
+  u.lang = "pt-BR"; u.rate = ttsRate(); const voice = ttsVoice(); if (voice) { u.voice = voice; u.lang = voice.lang; }
   u.onend = () => { if (TTS.on) ttsSpeak(v + 1); };
   u.onerror = () => ttsStop();
   TTS.v = v; speechSynthesis.speak(u);
@@ -2100,6 +2138,7 @@ function buildSettings() {
     const el = $("#" + id); el.checked = !!prefs[k];
     el.onchange = () => { prefs[k] = el.checked; savePrefs(); };
   });
+  buildVoiceSettings();
 }
 
 /* =====================================================================
@@ -2113,6 +2152,7 @@ const SEG_ACTIONS = {
   width: v => { prefs.width = v; savePrefs(); openSide(false); },
   "read-mode": v => { prefs.read = v; savePrefs(); const t = $(".rtext"); if (t) { t.classList.toggle("lines", v === "lines"); t.classList.toggle("flow", v !== "lines"); } },
   "home-test": () => {},
+  rate: v => { prefs.rate = +v; savePrefs(); },
   "ex-t": v => { EX.t = v; EX.place = null; EX.sel = null; exploreFilter(); exploreList(); },
   "coll-tab": () => applyFilters(),
   "books-view": () => applyFilters(),

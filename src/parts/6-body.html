@@ -52,6 +52,12 @@
       <div class="set-row"><label for="optSolid">Reduzir transparência<small>Substitui o efeito de vidro por fundos sólidos</small></label><input class="switch" type="checkbox" id="optSolid" role="switch"></div>
       <div class="set-row"><label for="optStill">Reduzir movimento<small>Desativa animações e transições</small></label><input class="switch" type="checkbox" id="optStill" role="switch"></div>
     </div>
+    <div class="set-group" id="ttsSet">
+      <div class="set-row"><label for="optVoice">Voz da leitura<small id="voiceHint"></small></label><select class="select set-voice" id="optVoice"></select></div>
+      <div class="set-row"><span class="lbl">Velocidade</span><span data-slot="rate"></span></div>
+      <div class="set-row"><span class="lbl">Ouvir um exemplo<small>João 11:25</small></span><button class="btn sm" id="voiceTest" type="button">Ouvir</button></div>
+      <p class="set-tip" id="voiceTip"></p>
+    </div>
   </div>
 </dialog>
 
