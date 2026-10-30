@@ -100,13 +100,13 @@
   </div>
 </dialog>
 
-<div class="selbar" id="selbar" role="region" aria-label="Versículos selecionados" hidden>
+<div class="selbar" id="selbar" role="toolbar" aria-orientation="vertical" aria-label="Ações dos versículos selecionados" hidden>
   <span class="sel-label" id="selLabel"></span>
-  <button class="btn sm" type="button" data-sel="copy">Copiar</button>
-  <button class="btn sm" type="button" data-sel="link">Copiar link</button>
-  <button class="btn sm" type="button" data-sel="image">Imagem</button>
-  <button class="btn sm" type="button" data-sel="share">Compartilhar</button>
-  <button class="icon-btn" type="button" data-sel="clear" aria-label="Limpar seleção"></button>
+  <button class="sel-btn" type="button" data-sel="copy" aria-label="Copiar texto" title="Copiar texto"></button>
+  <button class="sel-btn" type="button" data-sel="link" aria-label="Copiar link" title="Copiar link"></button>
+  <button class="sel-btn" type="button" data-sel="image" aria-label="Criar imagem" title="Criar imagem"></button>
+  <button class="sel-btn" type="button" data-sel="share" aria-label="Compartilhar" title="Compartilhar"></button>
+  <button class="sel-btn sel-x" type="button" data-sel="clear" aria-label="Limpar seleção" title="Limpar seleção"></button>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <button class="focus-exit" id="focusExit" type="button" hidden>Sair do modo foco</button>

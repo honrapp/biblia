@@ -34,6 +34,7 @@ const ICONS = {
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   left: '<path d="m15 6-6 6 6 6"/>',
   right: '<path d="m9 6 6 6-6 6"/>',
@@ -261,40 +262,30 @@ function homeShowcase() {
 }
 
 V.home = () => {
-  const panel = t => `<div data-panel="${t}" ${t !== "at" ? "hidden" : ""}><div class="libcats">` + DATA.categories.filter(c => c.testament === t).map(c => {
-    const bs = BOOKS.filter(b => b.cat === c.id);
-    return `<article class="libcat glass"><header><h3>${esc(c.name)}</h3><span>${bs.length} ${bs.length > 1 ? "livros" : "livro"}</span></header><p>${esc(c.desc)}</p>
-      <div class="libbooks">${bs.map(b => `<a class="libbook" href="#/livro/${b.id}" title="${esc(DATA.bookIntros[b.id]?.keyword || b.name)}"><span class="lb-abbr">${esc(b.abbr)}</span><span class="lb-name">${esc(b.name)}</span><span class="lb-ch">${b.chapters} cap.</span></a>`).join("")}</div></article>`;
-  }).join("") + `</div></div>`;
+  const L0 = loadLast();
+  const paths = [
+    ["#/contando-a-historia", "scroll", "Comece pela história", "A vida de Jesus contada como um livro, do princípio à ressurreição, com os versículos no caminho."],
+    [L0 ? `#/biblia/${L0.b.id}/${L0.c}` : "#/trilhas", "book", L0 ? `Continue em ${L0.b.name} ${L0.c}` : "Leia a Bíblia", L0 ? "Volte exatamente de onde você parou." : "Escolha uma trilha curta e leia um capítulo por vez, no seu ritmo."],
+    ["#/personagens", "users", "Explore o mundo bíblico", "Pessoas, lugares e o tempo em que tudo aconteceu: personagens, atlas e linha do tempo."]
+  ];
   return {
     title: "Início", crumbs: null,
     html: `
     <section class="home-hero">
       <p class="eyebrow">Bíblia Sagrada · NVI</p>
-      <h1 tabindex="-1">Mergulhe na Palavra.<br><em>Conheça Jesus</em> mais de perto.</h1>
-      <p class="lede">Toda a Escritura conta uma única história que encontra seu centro em Jesus. Leia a Bíblia, descubra o contexto de cada livro, percorra os lugares no mapa e deixe que cada passagem fale com você hoje.</p>
+      <h1 tabindex="-1">Uma história antiga<br>que ainda <em>procura você</em>.</h1>
+      <p class="lede">Reis e pescadores, desertos e cidades, promessas feitas séculos antes de se cumprirem — tudo converge para um homem de Nazaré que mudou a história. Aqui você lê essa história por inteiro, entende o mundo em que ela aconteceu e descobre por que ela ainda fala com quem a lê hoje. Por onde você quer começar?</p>
       <form role="search" data-search action="#" style="position:relative">
         <label class="sr-only" for="homeQ">Buscar no guia</label>
-        <div class="field big">${icon("search")}<input id="homeQ" type="search" placeholder="Busque um livro, capítulo, tema ou palavra" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeSuggest"></div>
+        <div class="field big">${icon("search")}<input id="homeQ" type="search" placeholder="Busque um livro, capítulo, pessoa ou palavra" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeSuggest"></div>
         <div class="suggest" id="homeSuggest" role="listbox" aria-label="Sugestões" hidden></div>
       </form>
     </section>
-
+    <section class="home-sec" aria-labelledby="h-start"><h2 id="h-start" class="sr-only">Por onde começar</h2>
+      <div class="home-paths">${paths.map(([h, ic, t, d], i) => `<a class="home-path glass${i === 0 ? " primary" : ""}" href="${h}"><span class="hp-ic">${icon(ic)}</span><strong>${esc(t)}</strong><span>${esc(d)}</span>${icon("right")}</a>`).join("")}</div>
+    </section>
     ${homeVerse()}
-
-    ${(() => { const L0 = loadLast(); const ts = Object.values(TRAIL).slice(0, 3);
-      return `<section class="home-sec home-read" aria-labelledby="h-read"><h2 id="h-read" class="sr-only">Leitura</h2>
-      <div class="hr-grid">${L0 ? `<a class="hr-continue glass" href="#/biblia/${L0.b.id}/${L0.c}"><p class="eyebrow">Continuar leitura</p><strong>${esc(L0.b.name)} ${L0.c}</strong><span>${esc(chapterTitle(L0.b, L0.c) || "Voltar de onde você parou")}</span>${icon("right")}</a>` : `<a class="hr-continue glass" href="#/biblia/joao/1"><p class="eyebrow">Comece a ler</p><strong>Evangelho de João</strong><span>A vida de Jesus contada por um de seus discípulos</span>${icon("right")}</a>`}
-      ${ts.map(t => `<a class="hr-trail glass" href="${trailUrl(t, 0)}"><p class="eyebrow">Trilha · ${t.chs.length} capítulos</p><strong>${esc(t.title)}</strong><span>${esc(t.desc)}</span></a>`).join("")}</div>
-      <p class="hr-more"><a href="#/trilhas">Ver todas as trilhas de leitura →</a></p></section>`; })()}
-
-    ${homeShowcase()}
-
-    <section class="home-sec" aria-labelledby="h-lib">
-      <div class="lib-head"><div><h2 id="h-lib">Escolha um livro</h2><p class="muted small">66 livros organizados por categoria literária. Cada livro abre sua introdução, com acesso a todos os capítulos.</p></div>
-      ${seg("home-test", [["at", `Antigo Testamento <small>39</small>`], ["nt", `Novo Testamento <small>27</small>`]], "at", "Testamento")}</div>
-      <div data-panels>${panel("at")}${panel("nt")}</div>
-    </section>`
+    ${homeShowcase()}`
   };
 };
 
@@ -496,7 +487,7 @@ V.book = b => {
     ["temas", "Temas principais", "tag", themes],
     ["contribuicao", "Contribuição para a Bíblia", "layers", chunk(I.contribution)]
   ];
-  const toc = [["resumo", "Resumo"], ...(DATA.jesus[b.id] ? [["jesus", "Jesus neste livro"]] : []), ...S.map(([id, l]) => [id, l]), ["estrutura", "Estrutura"], ["versiculos", "Versículos-chave"], ["conexoes", "Conexões"], ["licoes", "Lições"], ["capitulos", "Capítulos"], ["fontes", "Fontes"]];
+  const toc = [["resumo", "Resumo"], ...(DATA.jesus[b.id] ? [["jesus", "Jesus neste livro"]] : []), ...S.map(([id, l]) => [id, l]), ["estrutura", "Estrutura"], ["versiculos", "Versículos-chave"], ["conexoes", "Conexões"], ["licoes", "Lições"], ["capitulos", "Capítulos"]];
   return {
     title: `${b.name} — introdução`, crumbs: base,
     toc: toc.map(([id, label]) => ({ id, label })),
@@ -512,8 +503,7 @@ V.book = b => {
       qcard("versiculos", "Versículos-chave", "book", keyv, "wide") +
       qcard("conexoes", "Conexões com outros livros", "link", conn, "wide") +
       qcard("licoes", "Lições para o leitor atual", "heart", chunk(I.lessons), "wide accent") +
-      qcard("capitulos", "Capítulos", "list", chGrid(b), "wide") +
-      qcard("fontes", "Fontes utilizadas", "info", sourcesList(I.sources), "wide") + pager
+      qcard("capitulos", "Capítulos", "list", chGrid(b), "wide") + pager
   };
 };
 
@@ -907,7 +897,7 @@ function sourcesCatalog() {
   return kinds.map(k => `<section class="src-group"><h3>${esc(k)}</h3>${DATA.sources.filter(s => s.kind === k).map(s => { const u = uses(s.id); return `<article class="src glass" id="fonte-${s.id}"><p class="src-ref">${esc(s.ref)}</p><p class="small muted">${esc(s.note)}</p>
       ${u.books.length || u.ppl.length || s.id === "nvi" ? `<details class="src-use"><summary>Onde é usada · ${u.books.length} ${u.books.length === 1 ? "introdução" : "introduções"}${u.ppl.length ? ` · ${u.ppl.length} ${u.ppl.length === 1 ? "personagem" : "personagens"}` : ""}</summary>
         ${s.id === "nvi" ? "<p>Texto bíblico em todo o guia: leitor, buscas, versículos-chave e citações.</p>" : ""}
-        ${u.books.length ? `<p class="chips">${u.books.map(b => `<a class="chip" href="#/livro/${b.id}?s=fontes">${esc(b.name)}</a>`).join("")}</p>` : ""}
+        ${u.books.length ? `<p class="chips">${u.books.map(b => `<a class="chip" href="#/livro/${b.id}">${esc(b.name)}</a>`).join("")}</p>` : ""}
         ${u.ppl.length ? `<p class="chips">${u.ppl.map(p => `<a class="chip" href="#/personagens/${p.id}?s=fontes">${esc(p.name)}</a>`).join("")}</p>` : ""}</details>` : `<p class="small muted">Obra de referência geral do guia.</p>`}</article>`; }).join("")}</section>`).join("") +
     `<p class="small muted">As obras foram usadas como referência de conhecimento geral; o guia não as cita literalmente.</p>`;
 }
@@ -1227,6 +1217,26 @@ function storyChapter(c, i, all) {
       ${next ? `<a href="#/historia-de-jesus?s=cap-${next.id}" data-sec="cap-${next.id}" class="next"><small>Próximo capítulo</small><span>${esc(next.title)}</span></a>` : `<a href="#/historia-de-jesus?s=inicio" data-sec="inicio" class="next"><small>Fim</small><span>Voltar ao início</span></a>`}</nav>
   </section>`;
 }
+/* Contando a História: a vida de Jesus como um livro; {{q:Ref}} vira citação exata da NVI */
+function taleQuote(ref) {
+  const r = parseRef(ref); if (!r || !r.ch) return "";
+  const vs = chText(r.book, r.ch) || [], a = r.v || 1, z = Math.min(r.vEnd || r.v || a, vs.length);
+  const body = vs.slice(a - 1, z).map((t, i) => (z > a ? `<sup>${a + i}</sup>` : "") + verseHTML(t)).join(" ");
+  return `<blockquote class="tale-q">${body}<cite><a href="${refUrl(r)}">${esc(refLabel(r))}</a></cite></blockquote>`;
+}
+function taleParagraph(p) {
+  return p.split(/({{q:[^}]+}})/).map(s => { const q = s.match(/^{{q:([^}]+)}}$/); return q ? taleQuote(q[1]) : s.trim() ? `<p>${inl(s.trim())}</p>` : ""; }).join("");
+}
+V.tale = () => {
+  const N = DATA.narrative || [], ST = Object.fromEntries(DATA.story.map(s => [s.id, s]));
+  return {
+    title: "Contando a História", crumbs: [["#/", "Início"], [null, "Contando a História"]],
+    toc: N.map((n, i) => ({ id: "cap-" + n.id, label: `${i + 1}. ${n.title}` })),
+    html: `<header class="tale-head"><p class="eyebrow">A vida de Jesus · ${N.length} capítulos</p><h1 tabindex="-1">Contando a História</h1>
+      <p class="lede">A história de Jesus contada do começo ao fim, como um livro. As citações em destaque trazem o texto exato da NVI, e cada capítulo indica onde ler os episódios na Bíblia.</p></header>
+      <div class="tale">${N.map((n, i) => `<section class="sec tale-ch" id="cap-${n.id}" aria-labelledby="h-cap-${n.id}"><p class="tale-n">Capítulo ${i + 1}</p><h2 id="h-cap-${n.id}">${esc(n.title)}</h2>${ST[n.id]?.subtitle ? `<p class="tale-sub">${esc(ST[n.id].subtitle)}</p>` : ""}${n.paragraphs.map(taleParagraph).join("")}<p class="tale-more"><a href="#/historia-de-jesus?s=cap-${n.id}">Ver este capítulo em telas →</a></p></section>`).join("")}</div>`
+  };
+};
 V.story = () => {
   const all = storyList();
   return {
@@ -1344,7 +1354,7 @@ V.journey = (j, k) => {
   k = Math.max(0, Math.min(k || 0, j.steps.length));
   return {
     title: j.title, crumbs: null, full: true,
-    html: `<div class="jv"><div class="jv-map" id="jvMap" role="region" aria-label="Mapa da jornada ${esc(j.title)}"><div class="map-loading">Carregando mapa…</div></div>
+    html: `<div class="jv${jvNoMap() ? " nomap" : ""}"><div class="jv-map" id="jvMap" role="region" aria-label="Mapa da jornada ${esc(j.title)}"><div class="map-loading">Carregando mapa…</div></div>
       <section class="jv-panel glass" id="jvPanel" aria-live="polite"></section></div>`,
     after: () => journeyInit(j, k)
   };
@@ -1380,10 +1390,18 @@ function jvStyle() {
   JV.layers.full.setStyle({ color: cssVar("--gold") || "#A8843C" });
   JV.layers.done.setStyle({ color: cssVar("--primary") || "#1E4A3A" });
 }
+function jvNoMap() { try { return localStorage.getItem("jvMode") === "text"; } catch { return false; } }
+function jvSetMode(m) {
+  try { localStorage.setItem("jvMode", m); } catch {}
+  $(".jv")?.classList.toggle("nomap", m === "text");
+  jvPanel();
+  if (m !== "text" && LMAP) setTimeout(() => { LMAP.invalidateSize(); jvGo(JV.k, false); }, 30);
+}
 /* painel da etapa: k = 0 é a apresentação da jornada */
 function jvPanel() {
   const j = JV.j, k = JV.k, n = j.steps.length, panel = $("#jvPanel"); if (!panel) return;
-  const head = `<div class="jp-top"><a class="jp-back" href="#/atlas">${icon("left")}Jornadas</a><span class="jp-tag">${j.testament === "at" ? "Antigo Testamento" : "Novo Testamento"}</span></div>`;
+  const nm = jvNoMap();
+  const head = `<div class="jp-top"><a class="jp-back" href="#/atlas">${icon("left")}Jornadas</a><span class="jp-tag">${j.testament === "at" ? "Antigo Testamento" : "Novo Testamento"}</span></div><div class="jp-mode" role="group" aria-label="Modo de visualização"><button type="button" data-jmode="map" aria-pressed="${!nm}">${icon("map")}Com mapa</button><button type="button" data-jmode="text" aria-pressed="${nm}">${icon("list")}Sem mapa</button></div>`;
   const list = `<details class="jp-list" ${k === 0 ? "open" : ""}><summary>Todas as etapas (${n})</summary><ol>${j.steps.map((s, i) => `<li><button type="button" data-jstep="${i + 1}" ${i + 1 === k ? 'aria-current="true"' : ""}><span class="n">${i + 1}</span><span><strong>${esc(s[1])}</strong><small>${esc(ATL.place[s[0]].name)} · ${esc(s[2])}</small></span></button></li>`).join("")}</ol></details>`;
   if (!k) {
     panel.innerHTML = head + `<p class="eyebrow">${esc(j.period)}</p><h1 tabindex="-1">${esc(j.title)}</h1><p class="jp-sub">${esc(j.subtitle)}</p><p>${inl(j.intro)}</p>
@@ -1395,7 +1413,7 @@ function jvPanel() {
   panel.innerHTML = head + `<div class="jp-progress" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${k}" aria-label="Etapa ${k} de ${n}"><i style="width:${(k / n * 100).toFixed(1)}%"></i></div>
     <p class="eyebrow">${esc(j.title)} · Etapa ${k} de ${n}</p><h1 tabindex="-1">${esc(s[1])}</h1>
     <p class="jp-place">${icon("map")}${esc(p.name)}${p.note ? ` <span class="small muted">— ${esc(p.note)}</span>` : ""}</p>
-    <p>${inl(s[3])}</p>${passagePreview(s[2], 3)}
+    <p>${inl(s[3])}</p>${passagePreview(s[2], nm ? 10 : 3)}
     <a class="btn jp-read" href="${refUrl(r)}">${icon("book")}Ler ${esc(refLabel(r))}</a>
     <div class="jp-nav"><button type="button" class="btn" data-jstep="${k - 1}">${icon("left")}${k === 1 ? "Início" : "Anterior"}</button>
     ${k < n ? `<button type="button" class="btn primary" data-jstep="${k + 1}">Próxima${icon("right")}</button>` : `<a class="btn primary" href="#/atlas">Outras jornadas${icon("right")}</a>`}</div>${list}`;
@@ -1836,15 +1854,14 @@ V.person = p => {
     ["ler", "Para ler na Bíblia", "book", `<div class="kv-grid">${p.keyRefs.map(r => `<article class="kv">${refHTML(r)}${passagePreview(r, 3)}</article>`).join("")}</div>`, "wide"],
     ["conexoes", "Ligações", "link", `${(p.related || []).filter(x => P[x]).length ? `<h3>Personagens relacionados</h3><p class="chips">${p.related.filter(x => P[x]).map(x => `<a class="chip" href="#/personagens/${x}">${esc(P[x].name)}</a>`).join("")}</p>` : ""}
       ${(p.books || []).length ? `<h3>Livros onde aparece</h3><p class="chips">${p.books.filter(b => BOOK[b]).map(b => `<a class="chip" href="#/livro/${b}">${esc(BOOK[b].name)}</a>`).join("")}</p>` : ""}
-      ${places.length ? `<h3>Lugares no Atlas</h3><p class="chips">${places.map(x => `<a class="chip" href="#/atlas/explorar?p=${x}">${icon("map")}${esc(ATL.place[x].name)}</a>`).join("")}</p>` : ""}`, "wide"],
-    ["fontes", "Fontes", "info", sourcesList(p.sources), "wide"]
+      ${places.length ? `<h3>Lugares no Atlas</h3><p class="chips">${places.map(x => `<a class="chip" href="#/atlas/explorar?p=${x}">${icon("map")}${esc(ATL.place[x].name)}</a>`).join("")}</p>` : ""}`, "wide"]
   ];
   return {
     title: p.name, crumbs: [["Início", "#/"], ["Personagens", "#/personagens"], [p.name]],
     toc: S.map(([sid, l]) => ({ id: sid, label: l })),
     html: `<header class="page-head person-head">${pAvatar(p, true)}<div><p class="eyebrow">${esc(p.group)} · ${TEST[p.testament]}${p.central ? ` · Central nº ${p.central.rank}` : ""}</p><h1 tabindex="-1">${esc(p.name)}</h1><p class="pmeaning">${inl(p.meaning)}</p></div></header>
-      <section class="intro-hero glass person-hero"><div class="ih-sum"><p class="eyebrow">Em poucas palavras</p>${chunk(p.summary, 260)}</div>
-        <dl class="pid">${[["Família", id.family], ["Origem", id.origin], ["Época", id.era], ["Ocupação", id.occupation]].map(([k, v]) => `<div><dt>${k}</dt><dd>${inl(v || "")}</dd></div>`).join("")}</dl></section>
+      <section class="person-hero glass"><p class="eyebrow">Em poucas palavras</p><div class="ph-sum">${chunk(p.summary, 400)}</div>
+        <dl class="pid">${[["users", "Família", id.family], ["map", "Origem", id.origin], ["clock", "Época", id.era], ["target", "Ocupação", id.occupation]].filter(x => x[2]).map(([ic, k, v]) => `<div>${icon(ic)}<dt>${k}</dt><dd>${inl(v)}</dd></div>`).join("")}</dl></section>
       <div class="board">${S.map(([sid, l, ic, h, cls]) => qcard(sid, l, ic, h, cls)).join("")}</div>
       <nav class="pager" aria-label="Outros personagens">${prev ? `<a class="prev" href="#/personagens/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.name)}</span></a>` : "<span></span>"}<a class="mid" href="#/personagens"><small>Índice</small><span>Personagens</span></a>${next ? `<a class="next" href="#/personagens/${next.id}" rel="next"><small>Próximo</small><span>${esc(next.name)}</span></a>` : "<span></span>"}</nav>`
   };
@@ -2030,7 +2047,7 @@ function bindSearch(form) {
 const NAVG = [
   [null, [["#/", "home", "Início", "home"]]],
   ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/oracoes", "pray", "Orações", "oracoes"]]],
-  ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ["#/eu-sou/eusou", "sparkle", "Os “Eu sou”", "obras-eusou"], ["#/eu-sou/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/eu-sou/milagres", "fish", "Milagres", "obras-milagres"]]],
+  ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/contando-a-historia", "scroll", "Contando a História", "contando-a-historia"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ["#/eu-sou/eusou", "sparkle", "Os “Eu sou”", "obras-eusou"], ["#/eu-sou/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/eu-sou/milagres", "fish", "Milagres", "obras-milagres"]]],
   ["Pessoas, lugares e tempo", [["#/personagens", "users", "Personagens", "personagens"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"]]],
   ["Estudar", [["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ["#/glossario", "glossary", "Glossário", "glossario"]]],
   ["Sobre", [["#/sobre", "info", "Guia e Fontes", "sobre"]]]
@@ -2070,13 +2087,15 @@ function updateDrawer() {
   updateBottomNav();
 }
 /* navegação inferior (celular) */
-const BOTTOM = [["#/", "home", "Início", "home"], ["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros", "livros"], ["#/oracoes", "pray", "Orações", "oracoes"]];
+const BOTTOM = [["#/", "home", "Início", "home"], ["#/biblia", "book", "Bíblia", "biblia"], ["#/historia-de-jesus", "cross", "Jesus", "historia-de-jesus"], ["#/personagens", "users", "Explorar", "personagens"]];
 function updateBottomNav(section) {
   const nav = $("#bottomNav"); if (!nav) return;
   if (section !== undefined) nav.dataset.section = section;
   const cur = nav.dataset.section || "";
-  const inMain = BOTTOM.some(x => x[3] === cur);
-  nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${h}" ${k === cur ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
+  const grp = k => NAVG.find(g => g[1].some(x => x[3] === k));
+  const on = k => k === cur || (k !== "home" && grp(k) && grp(k) === grp(cur));
+  const inMain = BOTTOM.some(x => on(x[3]));
+  nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${h}" ${on(k) ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
     `<button type="button" id="moreBtn" aria-haspopup="true" aria-controls="side" aria-expanded="${$("#side")?.classList.contains("open") ? "true" : "false"}" ${!inMain && cur ? 'class="on"' : ""}>${icon("menu")}<span>Mais</span></button>`;
 }
 function openSide(open) {
@@ -2132,6 +2151,7 @@ function route() {
   else if (a === "atlas") { section = "atlas"; view = b === "explorar" ? V.atlasExplore(r.q.get("e")) : JRN[b] ? V.journey(JRN[b], +r.q.get("etapa") || 0) : V.atlas(r.q.get("e")); }
   else if (a === "jesus") view = V.jesus(r.q.get("b"));
   else if (a === "historia-de-jesus") view = V.story();
+  else if (a === "contando-a-historia") view = V.tale();
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
   else if (a === "personagens") { const pp = b && PERSON()[b]; view = b ? (pp ? V.person(pp) : V.notFound()) : V.people(); }
   else if (a === "eu-sou") { section = "obras-" + (COLL[b] ? b : "eusou"); const k = COLL[b] ? b : "eusou", x = c && DATA.collections[k].find(y => y.id === c); view = c ? (x ? V.collItem(k, x) : V.notFound()) : V.collections(k); }
@@ -2143,12 +2163,17 @@ function route() {
 }
 
 let observer;
+function modNav(section) {
+  const g = NAVG.find(g => g[0] && g[1].some(x => x[3] === section));
+  if (!g || g[1].length < 2) return "";
+  return `<nav class="modnav" aria-label="${esc(g[0])}"><span class="modnav-t">${esc(g[0])}</span>${g[1].map(([h, ic, l, k]) => `<a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("")}</nav>`;
+}
 function render(view, r, section, cur) {
   const main = $("#conteudo"), hasToc = !!(view.toc && view.toc.length);
   document.title = view.title === "Início" ? "Raízes — Conheça Jesus mais de perto" : `${view.title} · Raízes`;
   destroyMap(); JV.j = null; ttsStop(); if (!view.reader) setFocus(false); document.documentElement.classList.remove("bars-hidden");
   document.documentElement.classList.toggle("map-full", !!view.full);
-  main.innerHTML = `<div class="page ${view.reader ? "reader" : ""}${view.full ? " full" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
+  main.innerHTML = `<div class="page ${view.reader ? "reader" : ""}${view.full ? " full" : ""} fade">${view.full ? "" : modNav(section)}${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
   $("#shell").classList.toggle("has-toc", hasToc);
   const tocList = hasToc ? `<ol>${view.toc.map(t => `<li><a href="#${r.path}?s=${t.id}" data-sec="${t.id}">${t.letter ? `<span class="l" aria-hidden="true">${t.letter}</span>` : ""}${esc(t.label)}</a></li>`).join("")}</ol>` : "";
   $("#toc").innerHTML = hasToc ? `<p class="toc-title" id="tocTitle">Nesta página</p><nav aria-labelledby="tocTitle">${tocList}</nav>` : "";
@@ -2287,6 +2312,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#focusBtn") || e.target.closest("#focusExit")) { setFocus(!document.documentElement.classList.contains("focus")); return; }
   if (e.target.closest("#vdrawer a")) { $("#vdrawer").close(); }
   const js = e.target.closest("[data-jstep]"); if (js) { jvGo(+js.dataset.jstep); return; }
+  const jm = e.target.closest("[data-jmode]"); if (jm) { jvSetMode(jm.dataset.jmode); return; }
   const xe = e.target.closest("[data-exev]"); if (xe) { const ev = ATL.ev[xe.dataset.exev]; exploreSelect(ev.place.id, ev.id); return; }
   if (e.target.closest("[data-exback]")) { EX.place = null; EX.sel = null; (EX.markers || []).forEach(({ m }) => m.getElement()?.classList.remove("cur")); setUrl("#/atlas/explorar"); exploreList(); return; }
   const ra = e.target.closest("a.ref");
@@ -2417,8 +2443,9 @@ function selInfo() {
 }
 function updateSelbar() {
   const bar = $("#selbar"), info = selInfo();
+  if (!bar.dataset.ready) { bar.querySelectorAll("[data-sel]").forEach(el => el.innerHTML = icon({ copy: "copy", link: "link", image: "image", share: "share", clear: "x" }[el.dataset.sel])); bar.dataset.ready = 1; }
   bar.hidden = !info;
-  if (info) $("#selLabel").textContent = info.label;
+  if (info) { $("#selLabel").textContent = info.label; bar.setAttribute("aria-label", "Ações para " + info.label); }
 }
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; }

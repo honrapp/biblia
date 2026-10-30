@@ -12,8 +12,8 @@ OUT="$ROOT/index.html"
   printf '\nDATA.glossary = [];\n'
   for f in "$P"/content/glossary-*.js; do cat "$f"; printf '\n'; done
   cat "$P/content/timeline.js" "$P/content/atlas.js" "$P/content/journeys.js" "$P/content/trails.js"
-  printf '\n/* ---------- Jesus em cada livro, orações e coleções ---------- */\nDATA.jesus = {};\nDATA.prayers = [];\nDATA.collections = { eusou: [], parabolas: [], milagres: [] };\nDATA.story = [];\nDATA.people = [];\n'
-  for f in "$P"/content/jesus-*.js "$P"/content/prayers.js "$P"/content/collections-*.js "$P"/content/story-*.js "$P"/content/people-*.js; do [ -f "$f" ] && { cat "$f"; printf '\n'; }; done
+  printf '\n/* ---------- Jesus em cada livro, orações e coleções ---------- */\nDATA.jesus = {};\nDATA.prayers = [];\nDATA.collections = { eusou: [], parabolas: [], milagres: [] };\nDATA.story = [];\nDATA.people = [];\nDATA.narrative = [];\n'
+  for f in "$P"/content/jesus-*.js "$P"/content/prayers.js "$P"/content/collections-*.js "$P"/content/story-*.js "$P"/content/people-*.js "$P"/content/narrative-*.js; do [ -f "$f" ] && { cat "$f"; printf '\n'; }; done
   printf '\n/* ---------- Introduções dos livros ---------- */\nDATA.bookIntros = {};\n'
   for f in "$P"/intros/g*.js; do cat "$f"; printf '\n'; done
   printf '</script>\n<script>\n'

@@ -502,8 +502,6 @@ dialog::backdrop{background:rgba(10,14,12,.32);-webkit-backdrop-filter:blur(4px)
   table.books .hide-sm{display:none}
   .hide-xs{display:none}
   .rbar .seg button{padding:6px 10px}
-  .selbar{left:8px;right:8px;transform:none;flex-wrap:wrap;justify-content:center}
-  .sel-label{flex-basis:100%;text-align:center}
 }
 
 /* movimento reduzido */
@@ -556,10 +554,14 @@ blockquote.vq sup,.vtext sup{font:600 .62em var(--sans);color:var(--gold);margin
 .rnav-btn:hover{color:var(--primary);border-color:var(--primary)}
 :root:not(.drawer) .rnav{left:288px}
 
-.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;
-  background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow-lg)}
+.selbar{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;
+  background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line-2);border-radius:22px;box-shadow:var(--shadow-lg)}
 .selbar[hidden]{display:none}
-.sel-label{font-family:var(--serif);font-weight:600;margin-right:6px;white-space:nowrap}
+.sel-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sel-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.sel-btn:hover,.sel-btn:focus-visible{background:var(--accent-soft,rgba(127,127,127,.15));color:var(--accent)}
+.sel-btn svg{width:20px;height:20px}
+.sel-x{border-top:1px solid var(--line-2);border-radius:0 0 50% 50%;margin-top:2px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--header-h) + 14px);z-index:60;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:.9rem;box-shadow:var(--shadow-lg)}
 .toast[hidden]{display:none}
 
@@ -751,7 +753,7 @@ button.chip:hover{border-color:var(--primary);color:var(--primary)}
   main{padding-bottom:110px!important}
   .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
   .rnav{bottom:calc(78px + env(safe-area-inset-bottom))}
-  .selbar{bottom:calc(136px + env(safe-area-inset-bottom))}
+  .selbar{right:10px}
   :root.drawer .side{bottom:calc(64px + env(safe-area-inset-bottom));height:auto;border-radius:0 0 14px 0}
 }
 
@@ -1402,10 +1404,13 @@ a.vd-link:hover{border-color:var(--primary)}
 .person-head{display:flex;gap:18px;align-items:center}
 .person-head h1{margin:2px 0 4px}
 .pmeaning{margin:0;color:var(--ink-2);font-family:var(--serif);font-size:1.05rem}
-.person-hero{grid-template-columns:1.3fr 1fr!important}
-.pid{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.person-hero{padding:24px 26px;border-radius:20px;margin-bottom:18px}
+.ph-sum p{font-family:var(--serif);font-size:1.12rem;line-height:1.65;margin:6px 0 0}
+.pid{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line-2);display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 18px}
+.pid>div{display:grid;grid-template-columns:28px 1fr;column-gap:8px;align-items:start}
+.pid svg{grid-row:span 2;width:20px;height:20px;color:var(--accent);margin-top:2px}
 .pid dt{font:600 .66rem var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
-.pid dd{margin:2px 0 0;font-size:.9rem;line-height:1.45}
+.pid dd{margin:2px 0 0;font-size:.92rem;line-height:1.45}
 .pbio{list-style:none;margin:10px 0 0;padding:0 0 0 18px;border-left:2px solid var(--line-2)}
 .pbio li{position:relative;padding:0 0 16px 10px}
 .pbio li::before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
@@ -1414,8 +1419,46 @@ a.vd-link:hover{border-color:var(--primary)}
 .pb-refs{display:flex;flex-wrap:wrap;gap:6px}
 .pm-t{display:block;font-family:var(--serif);font-weight:500;font-size:1.05rem;margin-bottom:4px}
 .qcard .kind{margin-bottom:10px}
-@media (max-width:900px){ .person-hero{grid-template-columns:1fr!important} }
+
 @media (max-width:640px){ .person-head{flex-direction:column;align-items:flex-start} }
+
+.modnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding:2px 0 6px;align-items:center}
+.modnav::-webkit-scrollbar{display:none}
+.modnav-t{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;margin-right:4px}
+.modnav a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink);text-decoration:none;font-size:.86rem;background:var(--glass)}
+.modnav a svg{width:15px;height:15px}
+.modnav a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.home-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.home-path{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 44px 20px 20px;border-radius:18px;text-decoration:none;color:var(--ink)}
+.home-path strong{font-family:var(--serif);font-size:1.2rem}
+.home-path>span:not(.hp-ic){color:var(--muted);font-size:.92rem;line-height:1.45}
+.home-path .hp-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft,rgba(127,127,127,.15));color:var(--accent);margin-bottom:6px}
+.home-path>svg:last-child{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;opacity:.5}
+.home-path.primary{border-color:var(--accent)}
+.home-path:hover>svg:last-child{opacity:1}
+
+.jp-mode{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--line-2);margin:0 0 14px}
+.jp-mode button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;padding:7px 8px;border-radius:9px;font:500 .84rem var(--sans);color:var(--ink-2);cursor:pointer}
+.jp-mode button svg{width:15px;height:15px}
+.jp-mode button[aria-pressed="true"]{background:var(--glass-strong);color:var(--ink);box-shadow:var(--shadow)}
+.jv.nomap{height:auto;min-height:0}
+.jv.nomap .jv-map{display:none}
+.jv.nomap .jv-panel{position:static;width:auto;max-width:760px;margin:16px auto 32px;overflow:visible;padding:24px 28px}
+.jv.nomap .jv-panel h1{font-size:2rem}
+
+.tale-head{max-width:720px;margin:0 auto 10px}
+.tale{max-width:720px;margin:0 auto}
+.tale-ch{padding:28px 0;border-top:1px solid var(--line-2)}
+.tale-n{font:600 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0}
+.tale-ch h2{font-family:var(--serif);font-size:2rem;margin:4px 0 4px}
+.tale-sub{color:var(--ink-2);font-style:italic;margin:0 0 18px}
+.tale p{font-family:var(--serif);font-size:1.12rem;line-height:1.8;margin:0 0 1em}
+.tale-ch>p:nth-of-type(3)::first-letter{float:left;font-size:3.2em;line-height:.9;padding:4px 8px 0 0;color:var(--primary)}
+.tale-q{margin:1.2em 0 1.4em;padding:14px 20px;border-left:3px solid var(--gold);background:var(--glass);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:1.08rem;line-height:1.7;font-style:italic}
+.tale-q sup{font-style:normal;font-size:.62em;color:var(--ink-3);margin-right:2px}
+.tale-q cite{display:block;margin-top:6px;font:600 .8rem var(--sans);font-style:normal}
+.tale p.tale-more{font:500 .88rem var(--sans)}
 </style>
 </head>
 <body>
@@ -1518,13 +1561,13 @@ a.vd-link:hover{border-color:var(--primary)}
   </div>
 </dialog>
 
-<div class="selbar" id="selbar" role="region" aria-label="Versículos selecionados" hidden>
+<div class="selbar" id="selbar" role="toolbar" aria-orientation="vertical" aria-label="Ações dos versículos selecionados" hidden>
   <span class="sel-label" id="selLabel"></span>
-  <button class="btn sm" type="button" data-sel="copy">Copiar</button>
-  <button class="btn sm" type="button" data-sel="link">Copiar link</button>
-  <button class="btn sm" type="button" data-sel="image">Imagem</button>
-  <button class="btn sm" type="button" data-sel="share">Compartilhar</button>
-  <button class="icon-btn" type="button" data-sel="clear" aria-label="Limpar seleção"></button>
+  <button class="sel-btn" type="button" data-sel="copy" aria-label="Copiar texto" title="Copiar texto"></button>
+  <button class="sel-btn" type="button" data-sel="link" aria-label="Copiar link" title="Copiar link"></button>
+  <button class="sel-btn" type="button" data-sel="image" aria-label="Criar imagem" title="Criar imagem"></button>
+  <button class="sel-btn" type="button" data-sel="share" aria-label="Compartilhar" title="Compartilhar"></button>
+  <button class="sel-btn sel-x" type="button" data-sel="clear" aria-label="Limpar seleção" title="Limpar seleção"></button>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <button class="focus-exit" id="focusExit" type="button" hidden>Sair do modo foco</button>
@@ -4182,6 +4225,7 @@ DATA.prayers = [];
 DATA.collections = { eusou: [], parabolas: [], milagres: [] };
 DATA.story = [];
 DATA.people = [];
+DATA.narrative = [];
 /* Jesus em cada livro — Pentateuco e livros históricos (Gênesis a Ester)
    kind "citacao": o NT cita, alude claramente ou aplica o texto a Jesus.
    kind "leitura": leitura cristã/tipológica tradicional, sem aplicação explícita no NT. */
@@ -9092,6 +9136,243 @@ DATA.people.push(
 }
 );
 
+/* Contando a História — capítulos 1 a 4 (Antes de tudo → Nascimento e infância) */
+DATA.narrative.push(
+  {
+    id: "antes",
+    title: "Antes de tudo",
+    paragraphs: [
+      "Toda história precisa de um começo, e quase sempre imaginamos que a de Jesus começa numa noite em Belém, com um bebê deitado numa manjedoura. Mas os autores do Novo Testamento, quando quiseram contar quem ele era, fizeram a história recuar muito mais. Recuaram até antes do primeiro dia, antes da luz, antes da terra e do mar, quando nada existia além de Deus. É por aí que esta narrativa também começa.",
+      "O Evangelho de João abre com duas palavras que qualquer leitor judeu reconheceria de imediato: no princípio. Eram as mesmas palavras com que começa a Bíblia, na primeira página de Gênesis {{Gn 1:1}}. Só que João não começa descrevendo a criação. Ele começa apresentando alguém que já estava lá quando tudo foi criado.",
+      "{{q:Jo 1:1-3}}",
+      "A palavra que João usa, no original grego, é logos. Para os leitores de origem judaica, ela lembrava a palavra criadora de Deus, que em Gênesis diz haja luz, e a luz passa a existir. Para os leitores formados na cultura grega, evocava a razão que dá ordem ao universo. João aproveita os dois ecos, mas não se prende a nenhum deles: a Palavra de que ele fala não é uma ideia nem uma força, é alguém que estava com Deus e que era Deus.",
+      "O prólogo segue adiante como um poema. Nessa Palavra estava a vida, e a vida era a luz dos homens; a luz brilha nas trevas, e as trevas não a derrotaram {{Jo 1:4-5}}. João fala ainda de um homem enviado por Deus para dar testemunho da luz, e por enquanto o leitor só fica sabendo o nome dele, João, o mesmo que reaparecerá muitos capítulos adiante, à beira do rio Jordão {{Jo 1:6-8}}.",
+      "Então vem a frase que muda tudo. Aquele que estava no princípio, por meio de quem o mundo foi feito, não ficou distante da sua obra.",
+      "{{q:Jo 1:14}}",
+      "A expressão que a NVI traduz por viveu entre nós pode ser entendida, no grego, como armou a sua tenda entre nós. Para quem conhecia as Escrituras de Israel, a imagem lembrava o tabernáculo, a tenda em que a glória de Deus habitava no meio do povo durante a caminhada pelo deserto. A tradição cristã deu a esse acontecimento um nome: encarnação. A história que vamos contar é, desde o começo, a história de alguém que entra no mundo que ele mesmo fez.",
+      "João não foi o único a pensar assim. Alguns anos antes, escrevendo aos cristãos da cidade de Colossos, o apóstolo Paulo usou uma linguagem que muitos estudiosos consideram parte de um antigo hino da igreja. Nela, Cristo aparece não apenas como alguém que participou da criação, mas como a razão de ela existir.",
+      "{{q:Cl 1:15-17}}",
+      "Dizer que tudo subsiste nele é dizer que a criação não se sustenta sozinha. As estrelas, os campos da Galileia, o mar onde mais tarde pescadores lançariam suas redes, tudo continua existindo, segundo Paulo, por causa daquele que um dia andaria por ali a pé. Essa é uma afirmação de fé, e Paulo a faz sem rodeios.",
+      "A Carta aos Hebreus, por sua vez, olha para a longa história de Israel e a divide em duas etapas. Durante séculos, Deus falou de muitas maneiras, por meio de profetas, sonhos, visões e acontecimentos. Mas agora, diz o autor, Deus falou de um modo novo.",
+      "{{q:Hb 1:1-3}}",
+      "É importante dizer com clareza o que são esses textos. Ninguém estava presente antes da criação para relatar o que viu. João, Paulo e o autor de Hebreus não descrevem uma cena testemunhada; confessam aquilo em que a igreja primitiva passou a crer sobre Jesus depois de conviver com ele, vê-lo morrer e anunciar que ele ressuscitou. Séculos mais tarde, a reflexão cristã sobre passagens como estas daria origem às doutrinas da encarnação e da Trindade.",
+      "Com esse ponto de partida, a história de Jesus ganha outra profundidade. O menino de Belém, o carpinteiro de Nazaré, o mestre que andava pelas estradas da Galileia é, para os evangelistas, a mesma Palavra que estava no princípio. Mas entre aquele princípio e a noite em Belém há uma longa estrada, feita de quedas, de alianças e de promessas. É por essa estrada que seguimos agora."
+    ]
+  },
+
+  {
+    id: "promessa",
+    title: "A promessa",
+    paragraphs: [
+      "O mundo que a Palavra criou era bom, diz Gênesis, mas não permaneceu como havia sido feito. Logo nas primeiras páginas da Bíblia, o homem e a mulher desconfiam de Deus, comem do fruto proibido e se escondem entre as árvores do jardim {{Gn 3:1-10}}. A partir dali, a história humana passa a ser marcada pela culpa, pelo medo e pela morte. E, no entanto, é justamente nesse momento sombrio que a Bíblia faz soar a primeira nota de esperança.",
+      "Ao pronunciar juízo sobre a serpente, Deus anuncia uma inimizade que atravessaria as gerações.",
+      "{{q:Gn 3:15}}",
+      "Lido em seu contexto, o versículo fala de um conflito duradouro entre a humanidade e o mal que a enganou. Os cristãos, desde os primeiros séculos, viram nele algo mais: a primeira sombra de uma vitória futura, quando um descendente da mulher derrotaria o inimigo. Por isso a tradição o chamou de protoevangelho, o primeiro anúncio das boas-novas. É uma leitura cristã, feita olhando para trás, mas que dá o tom de tudo o que vem depois.",
+      "Muitas gerações se passam até que a promessa ganhe um rosto humano. Em Harã, Deus chama um homem chamado Abrão, que mais tarde receberia o nome de Abraão, e lhe pede que deixe sua terra e sua parentela rumo a um lugar que ainda não conhecia. Junto com a ordem vem uma promessa que vai muito além de uma família ou de um povo.",
+      "{{q:Gn 12:2-3}}",
+      "A bênção começaria por um homem idoso e sem filhos, mas tinha em vista todos os povos da terra. Séculos depois, Paulo diria que essa promessa foi um anúncio antecipado do evangelho, porque nela Deus já pensava em abençoar as nações {{Gl 3:8}}. A história de Israel, que começa ali, nunca foi pensada para ficar fechada em si mesma.",
+      "Mais tarde, quando Israel já vivia em sua terra e tinha um rei, a promessa ganhou um novo contorno. Davi, o pastor de Belém que se tornara rei em Jerusalém, desejava construir uma casa para Deus. Por meio do profeta Natã, Deus responde que é ele quem construirá uma casa para Davi: uma descendência cujo reino permaneceria.",
+      "{{q:2Sm 7:12-13}}",
+      "A partir dessa promessa, Israel passou a esperar um rei da linhagem de Davi, um ungido, que em hebraico se diz messias e em grego, cristo. Não por acaso, o Evangelho de Mateus apresentaria Jesus, logo na primeira linha, como filho de Davi e filho de Abraão {{Mt 1:1}}. As duas promessas, a bênção para as nações e o rei para o povo, correm lado a lado como dois fios da mesma trama.",
+      "Os profetas acrescentaram a esse retrato traços inesperados. Miqueias, falando a uma Judá ameaçada, anunciou que de Belém, uma cidade pequena entre os clãs de Judá, sairia aquele que governaria Israel {{Mq 5:2}}. Daniel, numa visão noturna, viu alguém semelhante a um filho de homem vindo com as nuvens do céu e recebendo um reino que jamais seria destruído {{Dn 7:13-14}}. E Isaías falou de um servo que ninguém esperaria ver associado a um rei.",
+      "{{q:Is 53:3-5}}",
+      "Um rei glorioso e um servo ferido; um governante vindo de uma cidade pequena e um filho de homem diante do trono de Deus. No Antigo Testamento, essas promessas não aparecem reunidas num retrato único, e nem sempre foram lidas, em seu tempo, como referentes a uma só pessoa. Muitos judeus entendiam o servo de Isaías como o próprio povo de Israel, por exemplo. As peças ficavam espalhadas pelas páginas, à espera de algo que as juntasse.",
+      "Segundo o Novo Testamento, quem as juntou foi o próprio Jesus. Lucas conta que, depois da ressurreição, caminhando com dois discípulos desanimados pela estrada de Emaús, ele percorreu as Escrituras desde Moisés e todos os profetas, explicando o que nelas constava a respeito dele {{Lc 24:27}}. A leitura cristã das promessas nasce dali: é uma leitura feita de trás para frente, à luz da cruz e do túmulo vazio.",
+      "Mas, para quem vivia nos séculos anteriores, as promessas ainda não tinham sido cumpridas. Israel conheceu reis bons e maus, viu Jerusalém ser destruída, foi levado ao exílio na Babilônia e voltou para reconstruir uma terra pobre e dominada por estrangeiros. A promessa continuava de pé, mas o rei não vinha. Começava o tempo da espera."
+    ]
+  },
+
+  {
+    id: "espera",
+    title: "A espera",
+    paragraphs: [
+      "Quando os exilados voltaram da Babilônia, Jerusalém era uma sombra do que havia sido. O templo foi reconstruído, os muros foram erguidos de novo, e profetas como Ageu, Zacarias e Malaquias continuaram a falar ao povo. Mas o trono de Davi seguia vazio, e a terra continuava sob o domínio de impérios estrangeiros. A promessa permanecia, e com ela uma pergunta: quando?",
+      "O último livro profético do Antigo Testamento, na ordem das Bíblias cristãs, termina olhando para o futuro. Malaquias, geralmente datado no século V antes de Cristo, anuncia que Deus enviaria alguém à frente para abrir caminho.",
+      "{{q:Ml 3:1}}",
+      "E, nas últimas linhas do livro, a promessa ganha um nome conhecido: o profeta Elias, que voltaria antes do grande dia do Senhor para converter o coração dos pais aos filhos e o dos filhos aos pais {{Ml 4:5-6}}. Com essa palavra de esperança, o Antigo Testamento cristão se encerra. Depois dela, segundo a tradição judaica, nenhum novo livro profético entrou nas Escrituras hebraicas.",
+      "Os cerca de quatrocentos anos que se seguiram costumam ser chamados de período intertestamentário, e às vezes de séculos de silêncio. O nome se refere à ausência de novos profetas reconhecidos, mas a história em si foi tudo menos silenciosa. Impérios passaram pela terra de Israel, e cada um deixou nela a sua marca.",
+      "No século IV antes de Cristo, Alexandre, o Grande, conquistou o Oriente, e a Judeia passou a fazer parte do mundo grego. Sob os Ptolomeus, que governavam a partir do Egito, as Escrituras hebraicas foram traduzidas para o grego em Alexandria, na versão chamada Septuaginta. Essa tradução seria, mais tarde, a Bíblia de muitos dos primeiros cristãos, e muitas das citações do Antigo Testamento no Novo seguem o texto dela.",
+      "Mais tarde, o rei selêucida Antíoco IV tentou impor à força os costumes gregos e profanou o templo de Jerusalém. A reação veio com a revolta dos Macabeus, entre 167 e 164 antes de Cristo, que reconquistou o templo e o purificou, acontecimento lembrado até hoje pela festa judaica de Hanucá. Seguiu-se um período de independência sob reis judeus. Ele durou pouco: em 63 antes de Cristo, o general romano Pompeu entrou em Jerusalém, e a terra passou a viver sob Roma.",
+      "Foi com o apoio de Roma que Herodes, chamado o Grande, governou a Judeia aproximadamente de 37 a 4 antes de Cristo. Construtor incansável, ampliou e embelezou o templo de Jerusalém, ergueu fortalezas e cidades inteiras. Mas também ficou lembrado pela desconfiança e pela violência contra quem pudesse ameaçar o seu trono, inclusive pessoas da própria família. É nos dias dele que os evangelhos situam o começo da história de Jesus {{Mt 2:1}}.",
+      "Enquanto isso, a esperança de Israel tomava muitas formas. Fariseus, saduceus, essênios e outros grupos liam as Escrituras de maneiras diferentes. Havia quem esperasse um rei da linhagem de Davi que expulsasse os romanos; havia quem esperasse um sacerdote ungido, ou o retorno de Elias, ou ainda o profeta semelhante a Moisés de que fala Deuteronômio.",
+      "{{q:Dt 18:15}}",
+      "Os próprios evangelhos guardam a memória dessa variedade. Quando João Batista começou a pregar, sacerdotes e levitas foram de Jerusalém perguntar-lhe se ele era o Cristo, Elias ou o Profeta {{Jo 1:19-21}}. E, anos depois, a multidão que ouvia Jesus em Jerusalém discutia se o Cristo poderia vir da Galileia, já que as Escrituras falavam de Belém e da descendência de Davi {{Jo 7:40-42}}. A espera era real e intensa, mas ninguém sabia ao certo que forma teria o seu cumprimento.",
+      "Daniel, séculos antes, havia falado de um reino que o próprio Deus levantaria, diferente de todos os impérios que se sucediam sobre a terra.",
+      "{{q:Dn 2:44}}",
+      "Para quem vivia sob o domínio de Roma, palavras como essas soavam ao mesmo tempo como consolo e como desafio. Gerações nasceram e morreram rezando nas sinagogas e subindo ao templo nas festas, sem ver a promessa cumprida. Paulo, olhando para trás, diria que Deus não estava atrasado: tudo aconteceu no momento certo.",
+      "{{q:Gl 4:4-5}}",
+      "Essa plenitude do tempo chegou sem alarde. Não começou no palácio de Herodes nem nos corredores do poder em Roma, mas no templo de Jerusalém, com um sacerdote idoso chamado Zacarias, e numa pequena aldeia da Galileia chamada Nazaré, onde vivia uma jovem prometida em casamento a um carpinteiro. É ali que a espera termina e a história de Jesus começa a ser contada pelos evangelhos."
+    ]
+  },
+
+  {
+    id: "nascimento",
+    title: "Nascimento e infância",
+    paragraphs: [
+      "Mateus e Lucas são os dois evangelistas que contam como Jesus nasceu, e cada um olha a cena de um ângulo diferente. Mateus acompanha José, os sonhos que recebe, os magos e a ameaça de Herodes. Lucas acompanha Maria, os pastores e o templo de Jerusalém. Nesta narrativa seguimos os dois, um de cada vez, deixando claro de qual deles vem cada episódio.",
+      "Lucas começa pelo templo. Ali, enquanto oferecia incenso, o sacerdote Zacarias recebeu do anjo Gabriel o anúncio de que sua esposa Isabel, idosa e sem filhos, daria à luz um menino chamado João {{Lc 1:5-25}}. Seis meses depois, o mesmo anjo foi enviado a Nazaré, uma aldeia da Galileia, a uma virgem chamada Maria, prometida em casamento a José, descendente de Davi {{Lc 1:26-27}}.",
+      "{{q:Lc 1:31-33}}",
+      "Maria perguntou como aquilo aconteceria, se ela era virgem. O anjo respondeu que o Espírito Santo viria sobre ela e o poder do Altíssimo a cobriria com a sua sombra, e que por isso o menino seria chamado Filho de Deus {{Lc 1:34-35}}. Contou-lhe também que Isabel, sua parenta, já estava grávida, porque para Deus nada é impossível.",
+      "{{q:Lc 1:38}}",
+      "Mateus narra o mesmo acontecimento do ponto de vista de José. Ao descobrir que Maria estava grávida, ele, que era justo, decidiu deixá-la em segredo, para não expô-la à desonra. Mas um anjo lhe apareceu em sonho e o orientou a recebê-la como esposa, porque o que nela fora gerado vinha do Espírito Santo {{Mt 1:18-20}}. O nome do menino já vinha escolhido: Jesus, porque ele salvaria o seu povo dos seus pecados {{Mt 1:21}}. Mateus vê nisso o cumprimento da palavra de Isaías sobre a virgem que daria à luz um filho chamado Emanuel, Deus conosco {{Mt 1:22-23}}. José acordou e fez o que o anjo lhe havia ordenado {{Mt 1:24-25}}.",
+      "Segundo Lucas, foi um decreto de César Augusto, determinando um recenseamento, que levou José e Maria de Nazaré a Belém, a cidade de Davi, porque José pertencia à casa e à linhagem de Davi {{Lc 2:1-5}}. A viagem, de mais de cem quilômetros, era feita a pé ou com animais de carga, por estradas que atravessavam colinas. Lucas não descreve o caminho; conta apenas o que aconteceu quando chegaram.",
+      "{{q:Lc 2:6-7}}",
+      "A palavra traduzida por hospedaria pode indicar uma estalagem, mas também o cômodo de hóspedes de uma casa. Naquele tempo, muitas casas simples da região abrigavam os animais num espaço junto à moradia, e é possível que a manjedoura estivesse ali. Lucas não dá esses detalhes. O que ele destaca é o contraste: o herdeiro do trono de Davi colocado num cocho de animais, porque não havia lugar para eles.",
+      "Os primeiros a receber a notícia não foram sacerdotes nem governantes, mas pastores que passavam a noite no campo, vigiando seus rebanhos. Um anjo do Senhor apareceu a eles, a glória do Senhor os envolveu com a sua luz, e eles ficaram aterrorizados.",
+      "{{q:Lc 2:10-12}}",
+      "De repente, uma multidão do exército celestial se juntou ao anjo, louvando a Deus e anunciando glória nas alturas e paz na terra {{Lc 2:13-14}}. Os pastores foram depressa a Belém e encontraram Maria, José e o bebê deitado na manjedoura, exatamente como lhes fora dito. Contaram a todos o que tinham ouvido, e quem os ouvia se admirava. Maria, porém, guardava todas essas coisas e refletia sobre elas em seu coração {{Lc 2:15-20}}. Lucas conta ainda que, no templo, o idoso Simeão e a profetisa Ana reconheceram no menino a esperança que tanto haviam aguardado {{Lc 2:22-38}}.",
+      "Mateus conta outra visita, vinda de muito mais longe. Magos do oriente chegaram a Jerusalém perguntando onde estava o recém-nascido rei dos judeus, porque tinham visto a sua estrela {{Mt 2:1-2}}. Herodes se perturbou, e com ele toda a cidade. Os chefes dos sacerdotes e os mestres da lei, consultados, apontaram Belém, citando a profecia de Miqueias {{Mt 2:3-6}}. Herodes mandou os magos à frente, pedindo que voltassem para lhe dizer onde estava o menino, a pretexto de também ir adorá-lo.",
+      "A estrela os conduziu até a casa onde estava o menino. Os magos se encheram de alegria, prostraram-se e o adoraram, oferecendo-lhe ouro, incenso e mirra {{Mt 2:9-11}}. O texto não diz quantos eram nem lhes dá nomes; a tradição de três reis surgiu mais tarde, a partir dos três presentes. Avisados em sonho para não voltar a Herodes, retornaram à sua terra por outro caminho {{Mt 2:12}}.",
+      "Também José foi avisado em sonho: devia fugir com o menino e sua mãe para o Egito, porque Herodes procuraria o menino para matá-lo. Ele partiu ainda de noite {{Mt 2:13-15}}. Ao perceber que fora enganado, Herodes mandou matar todos os meninos de Belém e arredores com menos de dois anos, e Mateus ouve nesse luto o eco do choro de Raquel em Jeremias {{Mt 2:16-18}}. Depois da morte de Herodes, um anjo avisou José de que podia voltar. Por precaução, a família não se fixou na Judeia, mas na Galileia, numa cidade chamada Nazaré {{Mt 2:19-23}}.",
+      "Dos anos seguintes, os evangelhos registram um único episódio, e só Lucas o conta. Todos os anos, os pais de Jesus subiam a Jerusalém para a festa da Páscoa. Quando ele tinha doze anos, ficou na cidade sem que eles percebessem, e só depois de três dias o encontraram no templo, sentado entre os mestres, ouvindo-os e fazendo-lhes perguntas; todos se admiravam do seu entendimento {{Lc 2:41-47}}. À mãe, que lhe disse que o haviam procurado aflitos, ele respondeu com uma pergunta.",
+      "{{q:Lc 2:49-52}}",
+      "Depois disso, por cerca de duas décadas, os evangelhos se calam. Jesus cresce em Nazaré, uma aldeia pequena e sem importância aos olhos do mundo, e Marcos o chamará, mais tarde, de carpinteiro {{Mc 6:3}}. A Palavra que estava no princípio passa anos na rotina de uma família da Galileia. Até que, no deserto da Judeia, a voz de um profeta volta a se fazer ouvir: era João, o filho de Zacarias, chamando o povo a preparar o caminho do Senhor."
+    ]
+  }
+);
+
+DATA.narrative.push(
+{
+  id: "ministerio",
+  title: "Início do ministério",
+  paragraphs: [
+    "O menino que crescia em sabedoria em Nazaré desaparece das páginas dos Evangelhos por muitos anos. Nada se conta sobre a juventude de Jesus além do que Lucas deixou: que ele voltou com os pais e lhes era obediente. Quando a história retoma o fio, ele já é um homem, e o cenário muda das casas simples da Galileia para a paisagem árida perto do rio Jordão. Ali, antes que Jesus apareça, uma outra voz começa a ser ouvida.",
+    "Lucas data o momento com o cuidado de um historiador: era o décimo quinto ano do imperador Tibério, Pôncio Pilatos governava a Judeia, e Anás e Caifás ocupavam o sumo sacerdócio {{Lc 3:1-2}}. Foi então que a palavra de Deus veio a João, filho de Zacarias, no deserto. O menino cujo nascimento fora anunciado no templo era agora um profeta. Os Evangelhos o descrevem vestido de pelos de camelo, com um cinto de couro, alimentando-se de gafanhotos e mel silvestre {{Mc 1:6}}.",
+    "A mensagem de João era direta: arrependam-se, porque o Reino dos céus está próximo. Gente de Jerusalém, de toda a Judeia e da região do Jordão descia até o rio, confessava os seus pecados e era batizada por ele {{Mt 3:5-6}}. Os evangelistas reconhecem em João a voz de que falara Isaías, aquela que clama no deserto para preparar o caminho do Senhor {{Is 40:3}}. Aos que vinham confiando apenas em ser filhos de Abraão, ele pedia frutos de uma vida mudada {{Lc 3:7-14}}.",
+    "Muitos se perguntavam se aquele homem não seria o Cristo. João negava com firmeza: não era o Messias, nem Elias, nem o Profeta esperado {{Jo 1:19-21}}. Seu papel era outro, apontar para alguém que viria depois dele. Marcos guarda as palavras com que ele descrevia essa diferença: {{q:Mc 1:7-8}}",
+    "E foi então que Jesus chegou de Nazaré. Mateus conta que João tentou impedi-lo, dizendo que ele é que precisava ser batizado por Jesus; mas Jesus respondeu que convinha cumprir toda a justiça, e João consentiu {{Mt 3:13-15}}. O que aconteceu em seguida é narrado pelos três primeiros Evangelhos com poucas palavras e grande solenidade. Marcos descreve assim: {{q:Mc 1:10-11}}",
+    "Lucas acrescenta que Jesus estava orando quando o céu se abriu, e observa que ele tinha cerca de trinta anos ao começar o seu ministério {{Lc 3:21-23}}. O Evangelho de João, que não narra o batismo em si, guarda o testemunho do Batista: ele viu o Espírito descer e permanecer sobre Jesus. No dia seguinte, vendo-o aproximar-se, João o apresentou com um título que atravessaria os séculos: {{q:Jo 1:29}}",
+    "Mas a voz do céu não conduziu Jesus imediatamente às multidões. Os Evangelhos contam que o mesmo Espírito o levou ao deserto, onde jejuou quarenta dias e quarenta noites {{Mt 4:1-2}}. Ali foi tentado pelo Diabo: transformar pedras em pão, lançar-se do alto do templo, receber os reinos do mundo em troca de adoração. Mateus e Lucas registram as três tentações, em ordens um pouco diferentes; seguindo Mateus, a primeira resposta de Jesus foi tirada do Deuteronômio: {{q:Mt 4:4}}",
+    "Às três propostas Jesus respondeu com as Escrituras, e o tentador se afastou. Para quem conhece a história de Israel, que vagou quarenta anos pelo deserto e muitas vezes tropeçou na prova, a cena tem um eco evidente: aqui está um Filho que permanece fiel. Marcos, mais breve, apenas lembra que ele estava entre os animais selvagens e que anjos o serviam {{Mc 1:13}}.",
+    "É o Evangelho de João que conta como os primeiros discípulos se aproximaram. Dois seguidores do Batista ouviram-no chamar Jesus de Cordeiro de Deus e foram atrás dele; um deles era André {{Jo 1:35-40}}. André encontrou seu irmão Simão e o levou a Jesus, que lhe deu um novo nome, Cefas, isto é, Pedro. Depois vieram Filipe, de Betsaida, e Natanael, que a princípio duvidou que algo bom pudesse sair de Nazaré, mas terminou reconhecendo em Jesus o Filho de Deus e o Rei de Israel {{Jo 1:43-49}}.",
+    "Poucos dias depois, houve um casamento em Caná da Galileia, e Maria, a mãe de Jesus, estava lá; Jesus e seus discípulos também tinham sido convidados. Naquele tempo, uma festa de casamento podia durar dias, e faltar vinho seria um constrangimento para a família. Quando o vinho acabou, Maria disse aos serviçais que fizessem tudo o que Jesus mandasse {{Jo 2:1-5}}. Ele mandou encher de água seis talhas de pedra, e o que o encarregado da festa provou era vinho, melhor do que o servido antes.",
+    "João encerra a cena com uma observação que dá o tom de todo o seu Evangelho: {{q:Jo 2:11}}",
+    "O homem de Nazaré já não era um desconhecido. Tinha sido apontado por um profeta, provado no deserto e seguido pelos primeiros amigos. A partir dali, sua voz começaria a ecoar nas sinagogas e nas praias da Galileia, e a pergunta sobre quem ele era passaria a acompanhá-lo por toda parte."
+  ]
+},
+{
+  id: "galileia",
+  title: "Galileia",
+  paragraphs: [
+    "Enquanto os primeiros discípulos começavam a seguir Jesus, a sorte de João Batista mudou. Ele foi preso por Herodes Antipas, e a voz do deserto se calou atrás das grades {{Mc 6:17-18}}. Mateus conta que, ao saber disso, Jesus voltou para a Galileia, deixou Nazaré e foi morar em Cafarnaum, junto ao mar {{Mt 4:12-13}}. O evangelista viu nisso o cumprimento de Isaías: o povo que vivia nas trevas, na Galileia dos gentios, veria uma grande luz {{Is 9:1-2}}.",
+    "Cafarnaum era uma cidade à beira do lago que os Evangelhos chamam de mar da Galileia, um lugar de pescadores, de comércio e de passagem. Dali Jesus percorria as aldeias, ensinando nas sinagogas. Marcos resume em poucas palavras o centro de tudo o que ele anunciava: {{q:Mc 1:15}}",
+    "Caminhando à beira do mar, Jesus viu Simão e André lançando as redes e os chamou para segui-lo, prometendo fazê-los pescadores de homens. Eles deixaram as redes imediatamente. Um pouco adiante, chamou também Tiago e João, filhos de Zebedeu, que deixaram o pai no barco com os empregados {{Mc 1:16-20}}. Lucas narra o chamado de Pedro junto a uma pesca tão abundante que as redes começaram a se romper, e Pedro caiu aos pés de Jesus reconhecendo-se pecador {{Lc 5:1-11}}.",
+    "Logo a fama de Jesus se espalhou por toda a região. Na sinagoga de Cafarnaum, as pessoas se admiravam porque ele ensinava como quem tem autoridade, e não como os mestres da lei {{Mc 1:21-22}}. Ao entardecer, traziam-lhe doentes e endemoninhados, e a cidade inteira se reunia à porta da casa onde ele estava {{Mc 1:32-34}}. Ainda de madrugada, porém, Jesus saía para um lugar deserto a fim de orar, e depois seguia para outras aldeias, porque para isso tinha vindo {{Mc 1:35-38}}.",
+    "Mateus reuniu boa parte desse ensino num grande discurso proferido num monte, que a tradição chama de Sermão do Monte. Vendo as multidões, Jesus subiu, sentou-se, e seus discípulos se aproximaram. As primeiras palavras invertem as expectativas de quem as ouvia: {{q:Mt 5:3-6}}",
+    "No mesmo discurso, Jesus fala de ser sal da terra e luz do mundo, de amar os inimigos, de orar ao Pai em secreto e de não viver ansioso pelo amanhã {{Mt 5:13-16}} {{Mt 6:25-34}}. Ali também está a oração que ele ensinou aos discípulos, o Pai Nosso {{Mt 6:9-13}}. Lucas registra um discurso semelhante, pronunciado num lugar plano {{Lc 6:17-49}}. Mateus conclui contando que as multidões ficaram maravilhadas com o seu ensino {{Mt 7:28-29}}.",
+    "Muitas vezes Jesus ensinava por meio de parábolas, pequenas histórias tiradas do campo, da casa e do trabalho. Um semeador espalha a semente, e ela cai à beira do caminho, entre pedras, entre espinhos e em boa terra {{Mc 4:3-8}}. Uma semente de mostarda, minúscula, torna-se uma grande hortaliça {{Mc 4:30-32}}. As parábolas abriam o Reino a quem tinha ouvidos para ouvir e o deixavam velado para quem não queria entender {{Mc 4:9-12}}.",
+    "Às palavras se juntavam os sinais. Um leproso é tocado e purificado; um paralítico, baixado pelo teto de uma casa, ouve que seus pecados estão perdoados e se levanta carregando a maca {{Mc 2:1-12}}. Jesus come com publicanos e pecadores, e chama um deles, Levi, para ser seu discípulo {{Mc 2:13-17}}. Numa noite, atravessando o lago, os discípulos foram surpreendidos por uma forte ventania, enquanto Jesus dormia na popa do barco. Acordado por eles, aconteceu o seguinte: {{q:Mc 4:39-41}}",
+    "Nem todos recebiam Jesus com alegria. Os fariseus se incomodavam com as curas em dia de sábado e com o perdão que ele anunciava, e alguns começaram a tramar contra ele {{Mc 3:1-6}}. Em Nazaré, sua própria cidade, as pessoas se escandalizaram, e Marcos registra que ele se admirou da incredulidade delas {{Mc 6:1-6}}. Ainda assim, as multidões cresciam. Certa vez, num lugar afastado, Jesus alimentou cerca de cinco mil homens com cinco pães e dois peixes, e sobraram doze cestos cheios {{Mc 6:35-44}}.",
+    "Dentre os muitos que o seguiam, Jesus escolheu doze para estarem com ele e para enviá-los a pregar {{Mc 3:13-19}}. Eram pescadores, um cobrador de impostos, um zelote e outros de origem modesta; entre eles estava Judas Iscariotes, que, como os evangelistas registram desde a lista, mais tarde o trairia. Aos cansados que o cercavam, Jesus fez um convite que Mateus guardou: {{q:Mt 11:28-30}}",
+    "Depois de meses de ensino e de sinais, Jesus levou os discípulos para o norte, à região de Cesareia de Filipe. No caminho perguntou o que o povo dizia sobre ele, e as respostas variavam: João Batista, Elias, algum dos profetas. Então a pergunta se tornou pessoal: {{q:Mc 8:29}}",
+    "Mateus acrescenta que Pedro o chamou de Filho do Deus vivo {{Mt 16:16}}. Era a confissão que todo o caminho na Galileia vinha preparando. Mas, logo em seguida, Jesus começou a dizer algo que nenhum deles esperava ouvir: que o Filho do homem precisaria sofrer muitas coisas, ser rejeitado, morrer e ressuscitar depois de três dias {{Mc 8:31}}. A partir dali, a história começa a se voltar para Jerusalém."
+  ]
+},
+{
+  id: "caminho",
+  title: "A caminho de Jerusalém",
+  paragraphs: [
+    "As palavras sobre sofrimento e morte caíram como uma pedra entre os discípulos. Pedro chamou Jesus à parte e começou a repreendê-lo, mas Jesus, voltando-se e olhando para os outros, repreendeu Pedro e o chamou de Satanás, porque ele pensava nas coisas dos homens, e não nas de Deus {{Mc 8:32-33}}. Em seguida, falou à multidão sobre negar a si mesmo, tomar a cruz e segui-lo {{Mc 8:34-35}}. O Messias que eles tinham acabado de confessar seguia por um caminho diferente do que imaginavam.",
+    "Cerca de uma semana depois, Jesus levou Pedro, Tiago e João a um alto monte, onde ficaram a sós. Ali ele foi transfigurado diante deles: suas roupas se tornaram de um branco resplandecente, e Moisés e Elias apareceram conversando com ele {{Mc 9:2-4}}. Lucas conta que falavam sobre a partida de Jesus, que estava para se cumprir em Jerusalém {{Lc 9:30-31}}. Pedro, sem saber o que dizer, propôs levantar três tendas. Então veio a nuvem e a voz: {{q:Mc 9:7}}",
+    "Quando olharam em volta, já não viram ninguém, senão Jesus. Descendo do monte, ele lhes ordenou que não contassem a ninguém o que tinham visto até que o Filho do homem ressuscitasse dos mortos, e eles discutiam entre si o que significaria ressuscitar {{Mc 9:9-10}}. Ao pé do monte, uma multidão os esperava, e um pai aflito pedia ajuda para o filho atormentado. Diante dele, o homem fez um pedido que muitos leitores reconhecem como seu: eu creio, ajude-me a vencer a minha incredulidade {{Mc 9:24}}.",
+    "Pelo caminho, Jesus voltou a anunciar que seria entregue, morto e ressuscitaria; os três primeiros Evangelhos registram esse anúncio repetidas vezes {{Mc 9:31}} {{Mc 10:33-34}}. Os discípulos não entendiam e tinham medo de perguntar. Pouco depois, discutiam quem deles era o maior. Quando Tiago e João pediram os lugares de honra no seu reino, Jesus reuniu os Doze e lhes falou de outro tipo de grandeza: {{q:Mc 10:43-45}}",
+    "Lucas marca esse período com uma frase de decisão: quando se aproximava o tempo de ser elevado ao céu, Jesus partiu resolutamente em direção a Jerusalém {{Lc 9:51}}. A maior parte do seu Evangelho daí em diante se passa nessa viagem. Um povoado de samaritanos não quis recebê-lo, e quando Tiago e João propuseram fazer descer fogo do céu, Jesus os repreendeu {{Lc 9:52-56}}. Pelo caminho surgiram algumas das parábolas mais conhecidas, que só Lucas registra: o bom samaritano, o filho perdido, o fariseu e o publicano {{Lc 10:25-37}} {{Lc 15:11-32}} {{Lc 18:9-14}}.",
+    "Nessa estrada, crianças eram trazidas a Jesus, e ele se indignou quando os discípulos tentaram impedi-las, dizendo que o Reino pertence aos que são como elas {{Mc 10:13-16}}. Um homem rico perguntou o que fazer para herdar a vida eterna; Marcos conta que Jesus olhou para ele e o amou, mas o homem foi embora triste, porque tinha muitas riquezas {{Mc 10:17-22}}. O caminho ia revelando quem estava disposto a seguir até o fim.",
+    "A estrada para Jerusalém passava por Jericó. Ali, um mendigo cego chamado Bartimeu, sentado à beira do caminho, clamava ao Filho de Davi, e quanto mais o mandavam calar, mais alto gritava {{Mc 10:46-52}}. Mateus fala de dois cegos e Marcos e Lucas de um só; seguindo Marcos, Bartimeu recuperou a vista e seguiu Jesus pelo caminho. Na mesma cidade, segundo Lucas, um chefe dos publicanos chamado Zaqueu, homem rico e de pequena estatura, subiu numa figueira brava para ver Jesus passar {{Lc 19:1-4}}.",
+    "Jesus parou, chamou-o pelo nome e disse que precisava ficar em sua casa naquele dia. O povo murmurou porque ele se hospedava com um pecador, mas Zaqueu prometeu dar metade dos seus bens aos pobres e devolver quatro vezes mais a quem tivesse defraudado. Jesus respondeu: {{q:Lc 19:9-10}}",
+    "O Evangelho de João acrescenta a esse trecho final um acontecimento decisivo, em Betânia, aldeia a cerca de três quilômetros de Jerusalém. Ali viviam Marta, Maria e seu irmão Lázaro, amigos de Jesus. Lázaro adoeceu e morreu, e quando Jesus chegou ele já estava no sepulcro havia quatro dias {{Jo 11:17}}. Marta saiu ao seu encontro e disse que, se ele estivesse ali, o irmão não teria morrido. Jesus lhe respondeu: {{q:Jo 11:25-26}}",
+    "Diante do túmulo, vendo Maria e os que estavam com ela chorando, Jesus chorou {{Jo 11:35}}. Mandou tirar a pedra, orou ao Pai e chamou em alta voz: Lázaro, venha para fora! E o morto saiu, com as mãos e os pés envolvidos em faixas {{Jo 11:43-44}}. Muitos creram nele por causa disso. Outros foram contar aos fariseus o que tinha acontecido.",
+    "Em João, esse sinal precipita o desfecho. Os chefes dos sacerdotes e os fariseus reuniram o Sinédrio, temendo que todos cressem em Jesus e que os romanos destruíssem o templo e a nação. Caifás, o sumo sacerdote naquele ano, declarou ser melhor que morresse um homem pelo povo, e o evangelista observa que, sem saber, ele profetizava que Jesus morreria pela nação e pelos filhos de Deus dispersos {{Jo 11:49-52}}. Daquele dia em diante, resolveram tirar-lhe a vida.",
+    "A Páscoa se aproximava, e muitos subiam do interior para Jerusalém a fim de se purificar antes da festa. Procuravam Jesus no templo e perguntavam uns aos outros se ele viria {{Jo 11:55-56}}. A estrada que começara em Cesareia de Filipe estava chegando ao fim, e a cidade se preparava para receber o seu rei de um modo que ninguém havia previsto."
+  ]
+},
+{
+  id: "semana",
+  title: "A última semana",
+  paragraphs: [
+    "Seis dias antes da Páscoa, conta João, Jesus chegou a Betânia, onde Lázaro vivia, e ali lhe ofereceram um jantar {{Jo 12:1-2}}. A notícia de que estava perto se espalhou entre os peregrinos que lotavam Jerusalém para a festa. Naquele tempo, a cidade recebia multidões vindas de toda parte, e a expectativa em torno de Jesus era grande. No dia seguinte, ele subiu para a cidade, e os Evangelhos dedicam a esses poucos dias uma parte enorme de suas páginas.",
+    "Ao se aproximar pelo monte das Oliveiras, Jesus mandou dois discípulos buscarem um jumentinho e entrou em Jerusalém montado nele {{Mc 11:1-7}}. Mateus vê no gesto o cumprimento da profecia de Zacarias sobre o rei que vem humilde, montado num jumento {{Zc 9:9}}. Muitos estenderam seus mantos pelo caminho, outros espalharam ramos, e a multidão gritava: {{q:Mt 21:9}}",
+    "João registra que eram ramos de palmeira, e por isso a tradição chama esse dia de Domingo de Ramos {{Jo 12:13}}. Mas Lucas guarda um contraste comovente: ao avistar a cidade, Jesus chorou sobre ela, porque não tinha reconhecido o tempo em que Deus a visitava {{Lc 19:41-44}}. Mateus conta que toda a cidade se agitou e perguntava quem era ele {{Mt 21:10-11}}. Ao fim do dia, segundo Marcos, Jesus olhou tudo ao redor no templo e voltou para Betânia com os Doze.",
+    "No dia seguinte, Jesus entrou no templo e começou a expulsar os que ali vendiam e compravam, derrubando as mesas dos cambistas e as cadeiras dos vendedores de pombas. Marcos situa esse gesto na segunda-feira; Mateus e Lucas o narram logo após a entrada, e João conta uma purificação no início do ministério {{Jo 2:13-17}}. Seguindo Marcos, Jesus ensinava ao povo: {{q:Mc 11:17}}",
+    "Os chefes dos sacerdotes e os mestres da lei ouviram isso e começaram a procurar um meio de matá-lo, mas o temiam, porque toda a multidão estava maravilhada com o seu ensino {{Mc 11:18}}. Nos dias que se seguiram, Jesus ensinou diariamente no templo, e seus adversários vieram com perguntas difíceis: com que autoridade fazia aquilo, se era certo pagar impostos a César, como seria a ressurreição {{Mc 11:27-33}} {{Mc 12:13-27}}. Quando um mestre da lei perguntou qual era o mandamento mais importante, Jesus respondeu com o amor a Deus de todo o coração e o amor ao próximo como a si mesmo {{Mc 12:28-31}}.",
+    "Sentado diante do lugar das ofertas, Jesus viu uma viúva pobre lançar duas pequenas moedas e disse que ela tinha dado mais do que todos, porque deu tudo o que possuía para viver {{Mc 12:41-44}}. Saindo do templo, um discípulo admirou as pedras e as construções, e Jesus anunciou que não ficaria ali pedra sobre pedra {{Mc 13:1-2}}. No monte das Oliveiras, falou aos discípulos sobre os tempos difíceis que viriam e sobre a necessidade de vigiar. A ordem exata desses fatos entre a terça e a quarta-feira é discutida, e os Evangelhos não a fixam com precisão.",
+    "Faltavam dois dias para a Páscoa, segundo Marcos, quando, em Betânia, uma mulher derramou sobre a cabeça de Jesus um perfume de nardo puro, muito caro. Alguns se indignaram com o desperdício, mas Jesus a defendeu, dizendo que ela havia preparado de antemão o seu corpo para o sepultamento {{Mc 14:3-9}}. João situa a unção no jantar de seis dias antes e identifica a mulher como Maria, irmã de Lázaro {{Jo 12:3}}. Então Judas Iscariotes, um dos Doze, foi aos chefes dos sacerdotes para entregar Jesus, e eles prometeram dar-lhe dinheiro {{Mc 14:10-11}}.",
+    "Na quinta-feira à noite, Jesus reuniu os Doze numa sala no andar de cima para a refeição. João conta que, sabendo que havia chegado a sua hora, ele se levantou da mesa, tomou uma toalha e lavou os pés dos discípulos, como um servo, deixando-lhes um exemplo {{Jo 13:1-15}}. À mesa, anunciou que um deles o trairia, e eles, entristecidos, perguntavam um a um se seria ele {{Mc 14:18-19}}. Então tomou o pão e o cálice, e Lucas registra assim as suas palavras: {{q:Lc 22:19-20}}",
+    "Depois de cantarem um hino, saíram para o monte das Oliveiras. No caminho, Jesus avisou que todos o abandonariam, e Pedro garantiu que jamais faria isso; Jesus respondeu que, antes que o galo cantasse duas vezes, ele o negaria três vezes {{Mc 14:26-31}}. Chegaram a um lugar chamado Getsêmani, e Jesus levou consigo Pedro, Tiago e João. Os Evangelhos dizem que ele começou a ficar aflito e angustiado, e que, afastando-se um pouco, prostrou-se e orou: {{q:Mc 14:36}}",
+    "Três vezes voltou e encontrou os discípulos dormindo. Na terceira, disse que a hora havia chegado, e Judas apareceu com uma multidão armada de espadas e varas, enviada pelos chefes dos sacerdotes. O sinal combinado era um beijo {{Mc 14:43-46}}. Houve um breve tumulto, um dos que estavam com Jesus feriu com a espada um servo do sumo sacerdote, e Lucas conta que Jesus o curou {{Lc 22:50-51}}. Então todos os discípulos o abandonaram e fugiram {{Mc 14:50}}.",
+    "Jesus foi levado à casa do sumo sacerdote, onde se reuniram os chefes dos sacerdotes, os líderes e os mestres da lei. Procuravam um testemunho contra ele, mas os depoimentos não concordavam entre si, e Jesus permanecia em silêncio. Até que o sumo sacerdote lhe fez a pergunta decisiva, e dessa vez ele respondeu: {{q:Mc 14:61-62}}",
+    "O sumo sacerdote rasgou as próprias vestes, e o conselho o declarou digno de morte {{Mc 14:63-64}}. Enquanto isso, no pátio, Pedro, que o seguira de longe, negou três vezes conhecê-lo; o galo cantou, ele se lembrou das palavras de Jesus e caiu em pranto {{Mc 14:66-72}}. Mateus conta que Judas, vendo Jesus condenado, devolveu as trinta moedas de prata {{Mt 27:3-5}}.",
+    "De manhã cedo, as autoridades amarraram Jesus e o entregaram a Pilatos, o governador romano, a quem cabia decidir uma execução {{Mc 15:1}}. Pilatos perguntou se ele era o rei dos judeus, e Lucas conta que o enviou também a Herodes, que o devolveu depois de zombar dele {{Lc 23:6-12}}. Era costume soltar um preso na festa, e a multidão, instigada pelos chefes dos sacerdotes, pediu a libertação de Barrabás e gritou que Jesus fosse crucificado {{Mc 15:6-14}}. Querendo agradar a multidão, Pilatos mandou açoitar Jesus e o entregou para ser crucificado. O hosana de poucos dias antes tinha se tornado um grito de condenação, e diante de Jesus estava agora o caminho até o Gólgota."
+  ]
+}
+);
+
+DATA.narrative.push(
+  {
+    id: "cruz",
+    title: "A cruz",
+    paragraphs: [
+      "A noite tinha sido longa. Preso no jardim, levado diante do sumo sacerdote e do Conselho, negado três vezes por Pedro antes de o galo cantar, Jesus chega à manhã de sexta-feira nas mãos de Pilatos, o governador romano. Diante dele, a multidão que poucos dias antes gritava hosana agora pede que solte Barrabás e crucifique o nazareno. Pilatos lava as mãos, mas cede. E Jesus é entregue para ser açoitado e crucificado {{Mt 27:15-26}}.",
+      "Os soldados o levam para dentro do Pretório e reúnem toda a tropa. Vestem-no com um manto de cor púrpura, trançam uma coroa de espinhos e a colocam sobre a sua cabeça; põem-lhe uma vara na mão, ajoelham-se em zombaria e o saúdam como rei dos judeus. Depois cospem nele e lhe batem na cabeça. João conta que Pilatos ainda o apresentou ao povo assim vestido, mas os chefes dos sacerdotes gritaram ainda mais alto que fosse crucificado {{Mc 15:16-20}} {{Jo 19:1-16}}.",
+      "Então começa o caminho para fora da cidade. Naquele tempo, os romanos costumavam obrigar o condenado a carregar a trave da própria cruz até o local da execução, e João diz que Jesus saiu levando a sua cruz. Marcos, Mateus e Lucas contam que, no caminho, os soldados forçaram um homem que vinha do campo, Simão de Cirene, a carregá-la; Marcos lembra até o nome dos filhos dele, Alexandre e Rufo, como se fossem conhecidos dos primeiros leitores {{Mc 15:21}} {{Jo 19:17}}.",
+      "Lucas acrescenta uma cena que os outros não registram. Uma grande multidão o seguia, e entre ela mulheres que choravam e lamentavam por ele. Jesus se volta e lhes diz que não chorem por ele, mas por si mesmas e por seus filhos, porque dias difíceis viriam sobre Jerusalém. Com ele eram levados também dois criminosos, para serem executados {{Lc 23:27-32}}.",
+      "Chegam ao lugar chamado Gólgota, que quer dizer Lugar da Caveira. Ali o crucificam, com um criminoso à direita e outro à esquerda. Os evangelhos não descrevem a dor em detalhes; dizem apenas, com sobriedade, que o crucificaram. E Lucas guarda a primeira palavra que Jesus disse na cruz:",
+      "{{q:Lc 23:34}} Enquanto ele orava, os soldados repartiam suas roupas. João conta que a túnica era sem costura, tecida de alto a baixo, e que por isso não a rasgaram, mas tiraram sorte para ver com quem ficaria, e vê nisso o cumprimento do Salmo 22 {{Jo 19:23-24}}.",
+      "Sobre a cabeça dele, Pilatos mandou fixar uma placa com a acusação, escrita em aramaico, latim e grego: Jesus Nazareno, o Rei dos Judeus. Os chefes dos sacerdotes pediram que a mudasse, para dizer apenas que ele se dizia rei, mas Pilatos respondeu que o que tinha escrito, tinha escrito {{Jo 19:19-22}}. Ao pé da cruz, os que passavam balançavam a cabeça e insultavam; os líderes zombavam, dizendo que salvara os outros, mas não podia salvar a si mesmo {{Mt 27:39-44}}.",
+      "Um dos criminosos também o insultava. O outro, porém, repreendeu o companheiro: eles recebiam o castigo justo pelo que tinham feito, mas aquele homem não tinha feito nada de mal. E pediu a Jesus que se lembrasse dele quando entrasse no seu Reino. A resposta veio sem demora: {{q:Lc 23:43}}",
+      "Perto da cruz estavam a mãe de Jesus, a irmã dela, Maria, mulher de Clopas, e Maria Madalena. Ao ver ali a sua mãe e, ao lado dela, o discípulo a quem amava, Jesus confiou um ao outro. {{q:Jo 19:26-27}} No meio do sofrimento, ele cuidava dos seus.",
+      "Ao meio-dia, segundo os três primeiros evangelhos, trevas cobriram toda a terra até as três horas da tarde. Por volta dessa hora, Jesus clamou em alta voz, nas palavras do primeiro verso do Salmo 22, que Mateus e Marcos conservam primeiro em aramaico: {{q:Mt 27:46}} Alguns dos presentes pensaram que ele chamava Elias. É um salmo de lamento que, nas suas últimas linhas, se transforma em confiança e louvor.",
+      "João registra que, sabendo que tudo estava concluído, Jesus disse que tinha sede, e lhe ofereceram vinagre numa esponja presa a um ramo de hissopo. Depois de prová-lo, falou uma palavra curta e imensa: {{q:Jo 19:30}} Lucas guarda a última oração, feita com as palavras do Salmo 31: {{q:Lc 23:46}}",
+      "Naquele momento, conta Mateus, o véu do santuário se rasgou em duas partes, de alto a baixo, a terra tremeu e as rochas se partiram. O centurião romano e os que guardavam Jesus, vendo o que acontecia, ficaram aterrorizados e reconheceram que ele era verdadeiramente o Filho de Deus; em Lucas, o centurião declara que aquele homem era justo {{Mt 27:51-54}} {{Lc 23:47}}. De longe, muitas mulheres que o tinham seguido desde a Galileia observavam tudo {{Mt 27:55-56}}.",
+      "Era o Dia da Preparação, e os líderes judeus não queriam os corpos na cruz durante o sábado. Os soldados quebraram as pernas dos dois criminosos, mas, ao chegarem a Jesus, viram que ele já estava morto. Um deles feriu o seu lado com uma lança, e logo saiu sangue e água. João insiste que quem viu deu testemunho, para que os leitores também creiam, e lembra as Escrituras sobre o osso que não seria quebrado e sobre aquele que seria traspassado {{Jo 19:31-37}}.",
+      "Ao cair da tarde, José de Arimateia, membro respeitado do Conselho que também esperava o Reino de Deus, teve coragem de ir a Pilatos e pedir o corpo. João conta que Nicodemos, o mesmo que um dia procurara Jesus de noite, trouxe cerca de trinta e cinco quilos de mirra e aloés. Envolveram o corpo em faixas de linho, segundo os costumes judaicos de sepultamento, e o puseram num sepulcro novo, cavado na rocha, num jardim perto do lugar onde fora crucificado {{Mc 15:42-46}} {{Jo 19:38-42}}.",
+      "Uma grande pedra foi rolada para a entrada. Maria Madalena e a outra Maria estavam ali, sentadas em frente ao sepulcro, vendo onde ele tinha sido posto. As mulheres voltaram para casa, prepararam especiarias e perfumes e descansaram no sábado, em obediência ao mandamento {{Lc 23:55-56}}. Mateus conta ainda que, no dia seguinte, os chefes dos sacerdotes pediram guarda para o túmulo, e a pedra foi lacrada {{Mt 27:62-66}}. Tudo parecia terminado. Em Jerusalém, o sábado caiu em silêncio."
+    ]
+  },
+  {
+    id: "ressurreicao",
+    title: "A ressurreição",
+    paragraphs: [
+      "O sábado passou em silêncio, e com ele o descanso que a Lei mandava guardar. As mulheres que tinham visto onde o corpo de Jesus fora posto esperavam apenas o fim do dia santo para fazer o que restava: ungir o corpo com as especiarias que haviam preparado. Bem cedo, no primeiro dia da semana, quando o sol mal tinha nascido, puseram-se a caminho do sepulcro {{Mc 16:1-2}}.",
+      "No caminho, segundo Marcos, perguntavam umas às outras quem lhes tiraria a pedra da entrada, que era muito grande. Mas, ao levantar os olhos, viram que a pedra já tinha sido removida. Os evangelhos contam a cena com detalhes diferentes: Mateus fala de um anjo sentado sobre a pedra, Marcos de um jovem vestido de branco, Lucas de dois homens com roupas que brilhavam, João de dois anjos dentro do túmulo. Todos concordam no essencial: o corpo não estava lá.",
+      "Lucas conta que as mulheres, assustadas, se curvaram com o rosto em terra, e ouviram uma pergunta que atravessa os séculos: {{q:Lc 24:5-7}} Então se lembraram das palavras de Jesus, voltaram e contaram tudo aos Onze. Entre elas estavam Maria Madalena, Joana e Maria, mãe de Tiago. Mas, como Lucas registra com franqueza, as palavras delas pareceram aos apóstolos um delírio, e eles não acreditaram {{Lc 24:8-11}}.",
+      "Pedro, porém, correu ao sepulcro. João conta que outro discípulo, aquele a quem Jesus amava, correu com ele e chegou primeiro. Lá dentro viram as faixas de linho deixadas ali e o lenço que estivera sobre a cabeça de Jesus, dobrado à parte. O outro discípulo viu e creu, embora, como João observa, eles ainda não tivessem entendido pela Escritura que Jesus precisava ressuscitar dos mortos {{Jo 20:3-10}}.",
+      "Maria Madalena ficou do lado de fora, chorando junto ao sepulcro. Curvou-se para olhar dentro e viu dois anjos sentados onde estivera o corpo; perguntaram por que chorava, e ela respondeu que tinham levado o seu Senhor e não sabia onde o tinham posto. Ao se voltar, viu Jesus em pé, mas não o reconheceu; pensando que fosse o jardineiro, pediu que lhe dissesse onde o havia colocado. Então ele a chamou pelo nome. {{q:Jo 20:16}}",
+      "Jesus a enviou aos seus irmãos com uma mensagem: ele estava subindo para o seu Pai e Pai deles, para o seu Deus e Deus deles. E Maria Madalena foi a primeira a levar a notícia aos discípulos, dizendo que tinha visto o Senhor {{Jo 20:17-18}}. Mateus conta que Jesus também veio ao encontro das mulheres no caminho, e elas lhe abraçaram os pés e o adoraram {{Mt 28:9-10}}. Enquanto isso, segundo o mesmo evangelho, os guardas do túmulo receberam dinheiro para espalhar que os discípulos tinham roubado o corpo {{Mt 28:11-15}}.",
+      "Naquele mesmo dia, dois discípulos caminhavam de Jerusalém para um povoado chamado Emaús, conversando sobre tudo o que tinha acontecido. Jesus se aproximou e começou a andar com eles, mas os olhos deles foram impedidos de reconhecê-lo. Quando ele perguntou do que falavam, pararam, com o rosto triste. Um deles, chamado Cleopas, contou a história de Jesus de Nazaré, profeta poderoso, crucificado pelos chefes; e disse uma frase cheia de luto: eles esperavam que fosse ele quem iria trazer a redenção a Israel {{Lc 24:13-24}}.",
+      "Jesus os chamou de lentos de coração para crer no que os profetas tinham dito, e perguntou se não era necessário que o Cristo sofresse essas coisas para entrar na sua glória. E, começando por Moisés e todos os profetas, explicou-lhes o que constava a respeito dele em todas as Escrituras. Quando chegaram ao povoado, ele fez como quem ia mais adiante, mas eles insistiram que ficasse, porque a tarde caía {{Lc 24:25-29}}.",
+      "À mesa, Jesus tomou o pão, deu graças, partiu-o e o deu a eles. Então os olhos deles se abriram e o reconheceram, e ele desapareceu da vista deles. {{q:Lc 24:32}} Na mesma hora voltaram a Jerusalém e encontraram os Onze reunidos, que lhes disseram que o Senhor tinha ressuscitado e aparecido a Simão; e eles contaram como o tinham reconhecido ao partir o pão {{Lc 24:33-35}}.",
+      "Na noite daquele domingo, os discípulos estavam reunidos com as portas trancadas, por medo dos líderes judeus. Jesus entrou, pôs-se no meio deles e lhes desejou a paz. Mostrou-lhes as mãos e o lado, e eles se alegraram ao ver o Senhor. Lucas conta que, como ainda não criam por causa da alegria e do espanto, ele pediu algo para comer e comeu um pedaço de peixe assado diante deles, para mostrar que não era um espírito {{Lc 24:36-43}}. João acrescenta que ele soprou sobre eles e disse que recebessem o Espírito Santo {{Jo 20:19-23}}.",
+      "Tomé, um dos Doze, não estava com eles. Quando os outros lhe disseram que tinham visto o Senhor, respondeu que só creria se visse a marca dos pregos e pusesse a mão no lado dele. Uma semana depois, os discípulos estavam outra vez reunidos, e Tomé com eles. Jesus apareceu, de novo com as portas trancadas, e o convidou a tocar as suas feridas e a não ser incrédulo. Tomé respondeu com a confissão mais alta dos evangelhos: {{q:Jo 20:28-29}}",
+      "Mais tarde, à margem do mar de Tiberíades, na Galileia, sete discípulos passaram a noite pescando sem apanhar nada. Ao amanhecer, um homem na praia lhes disse que lançassem a rede do lado direito do barco, e ela ficou tão cheia que mal conseguiam puxá-la. O discípulo amado disse a Pedro que era o Senhor, e Pedro se lançou ao mar. Em terra, encontraram brasas, peixe e pão, e Jesus os convidou para comer {{Jo 21:1-14}}.",
+      "Depois da refeição, Jesus perguntou três vezes a Pedro se ele o amava. Pedro, entristecido com a terceira pergunta, respondeu que o Senhor sabia todas as coisas e sabia que ele o amava. A cada resposta, Jesus lhe confiava o cuidado das suas ovelhas. Junto a outra fogueira, Pedro o havia negado três vezes; agora, três vezes, era restaurado e chamado de novo a segui-lo {{Jo 21:15-19}}.",
+      "Anos depois, o apóstolo Paulo resumiu o que recebera como tradição da Igreja e transmitia como de primeira importância: {{q:1Co 15:3-5}} E acrescentou que Jesus apareceu ainda a mais de quinhentos irmãos de uma só vez, a Tiago, a todos os apóstolos e, por último, a ele mesmo {{1Co 15:6-8}}. Os relatos não se deixam reduzir a uma única sequência simples, mas convergem no mesmo anúncio.",
+      "João diz que Jesus fez muitos outros sinais na presença dos discípulos, que não foram registrados no seu livro; estes foram escritos para que os leitores creiam que Jesus é o Cristo, o Filho de Deus, e, crendo, tenham vida em seu nome {{Jo 20:30-31}}. Os discípulos que se escondiam atrás de portas trancadas estavam se tornando testemunhas. E o Ressuscitado ainda tinha uma última palavra para eles antes de partir."
+    ]
+  },
+  {
+    id: "ascensao",
+    title: "Ascensão e promessa",
+    paragraphs: [
+      "Os encontros com o Ressuscitado não eram o fim da história, mas o começo de uma missão. Atos conta que, durante quarenta dias depois do seu sofrimento, Jesus se apresentou aos discípulos com muitas provas de que estava vivo, aparecendo-lhes e falando acerca do Reino de Deus {{At 1:3}}. Eram dias de ensino e de preparação: em breve, aqueles homens e mulheres teriam de continuar sem a sua presença visível.",
+      "Mateus conta que os onze discípulos foram para a Galileia, ao monte que Jesus lhes indicara. Quando o viram, o adoraram; mas, observa o evangelista com honestidade, alguns duvidaram. Jesus se aproximou deles e falou com uma autoridade que abrangia o céu e a terra {{Mt 28:16-17}}.",
+      "{{q:Mt 28:18-20}} Assim termina o Evangelho de Mateus: não com uma despedida, mas com uma promessa de presença que atravessa todos os dias, até o fim dos tempos.",
+      "Lucas e João registram o envio em Jerusalém. Em Lucas, Jesus abre o entendimento dos discípulos para que compreendam as Escrituras: estava escrito que o Cristo sofreria e ressuscitaria dos mortos ao terceiro dia, e que em seu nome seriam pregados o arrependimento e o perdão dos pecados a todas as nações, começando por Jerusalém. Eles eram testemunhas dessas coisas, e deviam esperar na cidade até serem revestidos do poder do alto {{Lc 24:44-49}}. Em João, ele os envia como o Pai o enviara {{Jo 20:21}}.",
+      "Atos retoma a cena. Reunidos com ele, os discípulos ainda perguntaram se era naquele tempo que ele iria restaurar o reino a Israel. Jesus respondeu que não lhes cabia saber os tempos ou as datas que o Pai estabeleceu, e lhes deu, no lugar disso, uma promessa e uma tarefa: {{q:At 1:8}}",
+      "Lucas situa a despedida perto de Betânia, no monte das Oliveiras. Jesus levantou as mãos e os abençoou; e, enquanto os abençoava, foi elevado ao céu {{Lc 24:50-51}}. Atos conta que, diante dos olhos deles, uma nuvem o encobriu. O mesmo monte de onde ele descera montado num jumentinho, no início daquela semana, era agora o lugar da sua partida.",
+      "Os discípulos continuavam olhando para o céu quando dois homens vestidos de branco se puseram ao lado deles. {{q:At 1:11}} A ascensão não deixava atrás de si apenas uma ausência, mas uma esperança. Lucas diz que eles o adoraram e voltaram para Jerusalém com grande alegria, e estavam continuamente no templo, louvando a Deus {{Lc 24:52-53}}.",
+      "Em Jerusalém, subiram ao andar de cima da casa onde estavam hospedados: Pedro, João, Tiago, André e os demais, todos os que tinham caminhado com Jesus. Ali perseveravam unânimes em oração, com as mulheres, com Maria, a mãe de Jesus, e com os irmãos dele {{At 1:12-14}}. Era um tempo de espera, como tantos outros na história de Israel, mas agora com uma promessa clara: o Espírito viria.",
+      "Naquele tempo, o Pentecostes era uma das grandes festas de peregrinação, celebrada cinquenta dias depois da Páscoa, e Jerusalém se enchia de judeus vindos de muitas nações. Foi nesse dia que a promessa se cumpriu. {{q:At 2:2-4}}",
+      "O barulho atraiu uma multidão, e cada um ouvia os discípulos falarem na sua própria língua: partos, medos, elamitas, gente da Mesopotâmia, do Egito, de Roma, de Creta e da Arábia. Atônitos, perguntavam o que aquilo queria dizer; outros zombavam, dizendo que estavam bêbados {{At 2:5-13}}. Então Pedro se levantou com os Onze.",
+      "Era o mesmo Pedro que, semanas antes, negara Jesus junto a uma fogueira. Agora, diante da multidão, explicou que aquilo era o que o profeta Joel tinha anunciado: nos últimos dias, Deus derramaria do seu Espírito sobre todos os povos {{At 2:14-21}}. E falou de Jesus de Nazaré, aprovado por Deus com milagres e sinais, entregue e morto por mãos de homens, mas ressuscitado por Deus, porque era impossível que a morte o retivesse {{At 2:22-24}}.",
+      "Pedro concluiu com uma afirmação que resumia tudo o que os discípulos tinham visto: {{q:At 2:32-33}} Por isso, disse ele, toda a casa de Israel podia ter certeza de que Deus fizera Senhor e Cristo esse Jesus que eles crucificaram {{At 2:36}}.",
+      "Os ouvintes ficaram com o coração aflito e perguntaram o que deviam fazer. Pedro os chamou ao arrependimento e ao batismo em nome de Jesus Cristo, para perdão dos pecados, e lhes anunciou o dom do Espírito Santo, prometido a eles, a seus filhos e a todos os que estão longe. Naquele dia, cerca de três mil pessoas foram acrescentadas ao grupo dos que criam {{At 2:37-41}}. A história que começara numa manjedoura em Belém seguia agora por caminhos que levariam até os confins da terra.",
+      "A ascensão, para os primeiros cristãos, não significava que Jesus se afastara, mas que fora exaltado à direita de Deus, de onde enviara o Espírito. E ele mesmo, na noite em que foi traído, tinha deixado aos discípulos uma palavra para os tempos de espera: {{q:Jo 14:2-3}}",
+      "A Bíblia inteira termina com essa esperança. Nas últimas linhas do Apocalipse, aquele que dá testemunho dessas coisas renova a promessa, e a Igreja responde com o seu clamor mais antigo: {{q:Ap 22:20}} A Palavra que estava com Deus no princípio, que se fez carne e habitou entre nós, que morreu e ressuscitou, segue viva. E a história de Jesus, que este livro tentou contar, continua sendo escrita na vida dos que o seguem, até que ele venha."
+    ]
+  }
+);
+
 
 /* ---------- Introduções dos livros ---------- */
 DATA.bookIntros = {};
@@ -12082,6 +12363,7 @@ const ICONS = {
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   left: '<path d="m15 6-6 6 6 6"/>',
   right: '<path d="m9 6 6 6-6 6"/>',
@@ -12309,40 +12591,30 @@ function homeShowcase() {
 }
 
 V.home = () => {
-  const panel = t => `<div data-panel="${t}" ${t !== "at" ? "hidden" : ""}><div class="libcats">` + DATA.categories.filter(c => c.testament === t).map(c => {
-    const bs = BOOKS.filter(b => b.cat === c.id);
-    return `<article class="libcat glass"><header><h3>${esc(c.name)}</h3><span>${bs.length} ${bs.length > 1 ? "livros" : "livro"}</span></header><p>${esc(c.desc)}</p>
-      <div class="libbooks">${bs.map(b => `<a class="libbook" href="#/livro/${b.id}" title="${esc(DATA.bookIntros[b.id]?.keyword || b.name)}"><span class="lb-abbr">${esc(b.abbr)}</span><span class="lb-name">${esc(b.name)}</span><span class="lb-ch">${b.chapters} cap.</span></a>`).join("")}</div></article>`;
-  }).join("") + `</div></div>`;
+  const L0 = loadLast();
+  const paths = [
+    ["#/contando-a-historia", "scroll", "Comece pela história", "A vida de Jesus contada como um livro, do princípio à ressurreição, com os versículos no caminho."],
+    [L0 ? `#/biblia/${L0.b.id}/${L0.c}` : "#/trilhas", "book", L0 ? `Continue em ${L0.b.name} ${L0.c}` : "Leia a Bíblia", L0 ? "Volte exatamente de onde você parou." : "Escolha uma trilha curta e leia um capítulo por vez, no seu ritmo."],
+    ["#/personagens", "users", "Explore o mundo bíblico", "Pessoas, lugares e o tempo em que tudo aconteceu: personagens, atlas e linha do tempo."]
+  ];
   return {
     title: "Início", crumbs: null,
     html: `
     <section class="home-hero">
       <p class="eyebrow">Bíblia Sagrada · NVI</p>
-      <h1 tabindex="-1">Mergulhe na Palavra.<br><em>Conheça Jesus</em> mais de perto.</h1>
-      <p class="lede">Toda a Escritura conta uma única história que encontra seu centro em Jesus. Leia a Bíblia, descubra o contexto de cada livro, percorra os lugares no mapa e deixe que cada passagem fale com você hoje.</p>
+      <h1 tabindex="-1">Uma história antiga<br>que ainda <em>procura você</em>.</h1>
+      <p class="lede">Reis e pescadores, desertos e cidades, promessas feitas séculos antes de se cumprirem — tudo converge para um homem de Nazaré que mudou a história. Aqui você lê essa história por inteiro, entende o mundo em que ela aconteceu e descobre por que ela ainda fala com quem a lê hoje. Por onde você quer começar?</p>
       <form role="search" data-search action="#" style="position:relative">
         <label class="sr-only" for="homeQ">Buscar no guia</label>
-        <div class="field big">${icon("search")}<input id="homeQ" type="search" placeholder="Busque um livro, capítulo, tema ou palavra" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeSuggest"></div>
+        <div class="field big">${icon("search")}<input id="homeQ" type="search" placeholder="Busque um livro, capítulo, pessoa ou palavra" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeSuggest"></div>
         <div class="suggest" id="homeSuggest" role="listbox" aria-label="Sugestões" hidden></div>
       </form>
     </section>
-
+    <section class="home-sec" aria-labelledby="h-start"><h2 id="h-start" class="sr-only">Por onde começar</h2>
+      <div class="home-paths">${paths.map(([h, ic, t, d], i) => `<a class="home-path glass${i === 0 ? " primary" : ""}" href="${h}"><span class="hp-ic">${icon(ic)}</span><strong>${esc(t)}</strong><span>${esc(d)}</span>${icon("right")}</a>`).join("")}</div>
+    </section>
     ${homeVerse()}
-
-    ${(() => { const L0 = loadLast(); const ts = Object.values(TRAIL).slice(0, 3);
-      return `<section class="home-sec home-read" aria-labelledby="h-read"><h2 id="h-read" class="sr-only">Leitura</h2>
-      <div class="hr-grid">${L0 ? `<a class="hr-continue glass" href="#/biblia/${L0.b.id}/${L0.c}"><p class="eyebrow">Continuar leitura</p><strong>${esc(L0.b.name)} ${L0.c}</strong><span>${esc(chapterTitle(L0.b, L0.c) || "Voltar de onde você parou")}</span>${icon("right")}</a>` : `<a class="hr-continue glass" href="#/biblia/joao/1"><p class="eyebrow">Comece a ler</p><strong>Evangelho de João</strong><span>A vida de Jesus contada por um de seus discípulos</span>${icon("right")}</a>`}
-      ${ts.map(t => `<a class="hr-trail glass" href="${trailUrl(t, 0)}"><p class="eyebrow">Trilha · ${t.chs.length} capítulos</p><strong>${esc(t.title)}</strong><span>${esc(t.desc)}</span></a>`).join("")}</div>
-      <p class="hr-more"><a href="#/trilhas">Ver todas as trilhas de leitura →</a></p></section>`; })()}
-
-    ${homeShowcase()}
-
-    <section class="home-sec" aria-labelledby="h-lib">
-      <div class="lib-head"><div><h2 id="h-lib">Escolha um livro</h2><p class="muted small">66 livros organizados por categoria literária. Cada livro abre sua introdução, com acesso a todos os capítulos.</p></div>
-      ${seg("home-test", [["at", `Antigo Testamento <small>39</small>`], ["nt", `Novo Testamento <small>27</small>`]], "at", "Testamento")}</div>
-      <div data-panels>${panel("at")}${panel("nt")}</div>
-    </section>`
+    ${homeShowcase()}`
   };
 };
 
@@ -12544,7 +12816,7 @@ V.book = b => {
     ["temas", "Temas principais", "tag", themes],
     ["contribuicao", "Contribuição para a Bíblia", "layers", chunk(I.contribution)]
   ];
-  const toc = [["resumo", "Resumo"], ...(DATA.jesus[b.id] ? [["jesus", "Jesus neste livro"]] : []), ...S.map(([id, l]) => [id, l]), ["estrutura", "Estrutura"], ["versiculos", "Versículos-chave"], ["conexoes", "Conexões"], ["licoes", "Lições"], ["capitulos", "Capítulos"], ["fontes", "Fontes"]];
+  const toc = [["resumo", "Resumo"], ...(DATA.jesus[b.id] ? [["jesus", "Jesus neste livro"]] : []), ...S.map(([id, l]) => [id, l]), ["estrutura", "Estrutura"], ["versiculos", "Versículos-chave"], ["conexoes", "Conexões"], ["licoes", "Lições"], ["capitulos", "Capítulos"]];
   return {
     title: `${b.name} — introdução`, crumbs: base,
     toc: toc.map(([id, label]) => ({ id, label })),
@@ -12560,8 +12832,7 @@ V.book = b => {
       qcard("versiculos", "Versículos-chave", "book", keyv, "wide") +
       qcard("conexoes", "Conexões com outros livros", "link", conn, "wide") +
       qcard("licoes", "Lições para o leitor atual", "heart", chunk(I.lessons), "wide accent") +
-      qcard("capitulos", "Capítulos", "list", chGrid(b), "wide") +
-      qcard("fontes", "Fontes utilizadas", "info", sourcesList(I.sources), "wide") + pager
+      qcard("capitulos", "Capítulos", "list", chGrid(b), "wide") + pager
   };
 };
 
@@ -12955,7 +13226,7 @@ function sourcesCatalog() {
   return kinds.map(k => `<section class="src-group"><h3>${esc(k)}</h3>${DATA.sources.filter(s => s.kind === k).map(s => { const u = uses(s.id); return `<article class="src glass" id="fonte-${s.id}"><p class="src-ref">${esc(s.ref)}</p><p class="small muted">${esc(s.note)}</p>
       ${u.books.length || u.ppl.length || s.id === "nvi" ? `<details class="src-use"><summary>Onde é usada · ${u.books.length} ${u.books.length === 1 ? "introdução" : "introduções"}${u.ppl.length ? ` · ${u.ppl.length} ${u.ppl.length === 1 ? "personagem" : "personagens"}` : ""}</summary>
         ${s.id === "nvi" ? "<p>Texto bíblico em todo o guia: leitor, buscas, versículos-chave e citações.</p>" : ""}
-        ${u.books.length ? `<p class="chips">${u.books.map(b => `<a class="chip" href="#/livro/${b.id}?s=fontes">${esc(b.name)}</a>`).join("")}</p>` : ""}
+        ${u.books.length ? `<p class="chips">${u.books.map(b => `<a class="chip" href="#/livro/${b.id}">${esc(b.name)}</a>`).join("")}</p>` : ""}
         ${u.ppl.length ? `<p class="chips">${u.ppl.map(p => `<a class="chip" href="#/personagens/${p.id}?s=fontes">${esc(p.name)}</a>`).join("")}</p>` : ""}</details>` : `<p class="small muted">Obra de referência geral do guia.</p>`}</article>`; }).join("")}</section>`).join("") +
     `<p class="small muted">As obras foram usadas como referência de conhecimento geral; o guia não as cita literalmente.</p>`;
 }
@@ -13275,6 +13546,26 @@ function storyChapter(c, i, all) {
       ${next ? `<a href="#/historia-de-jesus?s=cap-${next.id}" data-sec="cap-${next.id}" class="next"><small>Próximo capítulo</small><span>${esc(next.title)}</span></a>` : `<a href="#/historia-de-jesus?s=inicio" data-sec="inicio" class="next"><small>Fim</small><span>Voltar ao início</span></a>`}</nav>
   </section>`;
 }
+/* Contando a História: a vida de Jesus como um livro; {{q:Ref}} vira citação exata da NVI */
+function taleQuote(ref) {
+  const r = parseRef(ref); if (!r || !r.ch) return "";
+  const vs = chText(r.book, r.ch) || [], a = r.v || 1, z = Math.min(r.vEnd || r.v || a, vs.length);
+  const body = vs.slice(a - 1, z).map((t, i) => (z > a ? `<sup>${a + i}</sup>` : "") + verseHTML(t)).join(" ");
+  return `<blockquote class="tale-q">${body}<cite><a href="${refUrl(r)}">${esc(refLabel(r))}</a></cite></blockquote>`;
+}
+function taleParagraph(p) {
+  return p.split(/({{q:[^}]+}})/).map(s => { const q = s.match(/^{{q:([^}]+)}}$/); return q ? taleQuote(q[1]) : s.trim() ? `<p>${inl(s.trim())}</p>` : ""; }).join("");
+}
+V.tale = () => {
+  const N = DATA.narrative || [], ST = Object.fromEntries(DATA.story.map(s => [s.id, s]));
+  return {
+    title: "Contando a História", crumbs: [["#/", "Início"], [null, "Contando a História"]],
+    toc: N.map((n, i) => ({ id: "cap-" + n.id, label: `${i + 1}. ${n.title}` })),
+    html: `<header class="tale-head"><p class="eyebrow">A vida de Jesus · ${N.length} capítulos</p><h1 tabindex="-1">Contando a História</h1>
+      <p class="lede">A história de Jesus contada do começo ao fim, como um livro. As citações em destaque trazem o texto exato da NVI, e cada capítulo indica onde ler os episódios na Bíblia.</p></header>
+      <div class="tale">${N.map((n, i) => `<section class="sec tale-ch" id="cap-${n.id}" aria-labelledby="h-cap-${n.id}"><p class="tale-n">Capítulo ${i + 1}</p><h2 id="h-cap-${n.id}">${esc(n.title)}</h2>${ST[n.id]?.subtitle ? `<p class="tale-sub">${esc(ST[n.id].subtitle)}</p>` : ""}${n.paragraphs.map(taleParagraph).join("")}<p class="tale-more"><a href="#/historia-de-jesus?s=cap-${n.id}">Ver este capítulo em telas →</a></p></section>`).join("")}</div>`
+  };
+};
 V.story = () => {
   const all = storyList();
   return {
@@ -13392,7 +13683,7 @@ V.journey = (j, k) => {
   k = Math.max(0, Math.min(k || 0, j.steps.length));
   return {
     title: j.title, crumbs: null, full: true,
-    html: `<div class="jv"><div class="jv-map" id="jvMap" role="region" aria-label="Mapa da jornada ${esc(j.title)}"><div class="map-loading">Carregando mapa…</div></div>
+    html: `<div class="jv${jvNoMap() ? " nomap" : ""}"><div class="jv-map" id="jvMap" role="region" aria-label="Mapa da jornada ${esc(j.title)}"><div class="map-loading">Carregando mapa…</div></div>
       <section class="jv-panel glass" id="jvPanel" aria-live="polite"></section></div>`,
     after: () => journeyInit(j, k)
   };
@@ -13428,10 +13719,18 @@ function jvStyle() {
   JV.layers.full.setStyle({ color: cssVar("--gold") || "#A8843C" });
   JV.layers.done.setStyle({ color: cssVar("--primary") || "#1E4A3A" });
 }
+function jvNoMap() { try { return localStorage.getItem("jvMode") === "text"; } catch { return false; } }
+function jvSetMode(m) {
+  try { localStorage.setItem("jvMode", m); } catch {}
+  $(".jv")?.classList.toggle("nomap", m === "text");
+  jvPanel();
+  if (m !== "text" && LMAP) setTimeout(() => { LMAP.invalidateSize(); jvGo(JV.k, false); }, 30);
+}
 /* painel da etapa: k = 0 é a apresentação da jornada */
 function jvPanel() {
   const j = JV.j, k = JV.k, n = j.steps.length, panel = $("#jvPanel"); if (!panel) return;
-  const head = `<div class="jp-top"><a class="jp-back" href="#/atlas">${icon("left")}Jornadas</a><span class="jp-tag">${j.testament === "at" ? "Antigo Testamento" : "Novo Testamento"}</span></div>`;
+  const nm = jvNoMap();
+  const head = `<div class="jp-top"><a class="jp-back" href="#/atlas">${icon("left")}Jornadas</a><span class="jp-tag">${j.testament === "at" ? "Antigo Testamento" : "Novo Testamento"}</span></div><div class="jp-mode" role="group" aria-label="Modo de visualização"><button type="button" data-jmode="map" aria-pressed="${!nm}">${icon("map")}Com mapa</button><button type="button" data-jmode="text" aria-pressed="${nm}">${icon("list")}Sem mapa</button></div>`;
   const list = `<details class="jp-list" ${k === 0 ? "open" : ""}><summary>Todas as etapas (${n})</summary><ol>${j.steps.map((s, i) => `<li><button type="button" data-jstep="${i + 1}" ${i + 1 === k ? 'aria-current="true"' : ""}><span class="n">${i + 1}</span><span><strong>${esc(s[1])}</strong><small>${esc(ATL.place[s[0]].name)} · ${esc(s[2])}</small></span></button></li>`).join("")}</ol></details>`;
   if (!k) {
     panel.innerHTML = head + `<p class="eyebrow">${esc(j.period)}</p><h1 tabindex="-1">${esc(j.title)}</h1><p class="jp-sub">${esc(j.subtitle)}</p><p>${inl(j.intro)}</p>
@@ -13443,7 +13742,7 @@ function jvPanel() {
   panel.innerHTML = head + `<div class="jp-progress" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${k}" aria-label="Etapa ${k} de ${n}"><i style="width:${(k / n * 100).toFixed(1)}%"></i></div>
     <p class="eyebrow">${esc(j.title)} · Etapa ${k} de ${n}</p><h1 tabindex="-1">${esc(s[1])}</h1>
     <p class="jp-place">${icon("map")}${esc(p.name)}${p.note ? ` <span class="small muted">— ${esc(p.note)}</span>` : ""}</p>
-    <p>${inl(s[3])}</p>${passagePreview(s[2], 3)}
+    <p>${inl(s[3])}</p>${passagePreview(s[2], nm ? 10 : 3)}
     <a class="btn jp-read" href="${refUrl(r)}">${icon("book")}Ler ${esc(refLabel(r))}</a>
     <div class="jp-nav"><button type="button" class="btn" data-jstep="${k - 1}">${icon("left")}${k === 1 ? "Início" : "Anterior"}</button>
     ${k < n ? `<button type="button" class="btn primary" data-jstep="${k + 1}">Próxima${icon("right")}</button>` : `<a class="btn primary" href="#/atlas">Outras jornadas${icon("right")}</a>`}</div>${list}`;
@@ -13884,15 +14183,14 @@ V.person = p => {
     ["ler", "Para ler na Bíblia", "book", `<div class="kv-grid">${p.keyRefs.map(r => `<article class="kv">${refHTML(r)}${passagePreview(r, 3)}</article>`).join("")}</div>`, "wide"],
     ["conexoes", "Ligações", "link", `${(p.related || []).filter(x => P[x]).length ? `<h3>Personagens relacionados</h3><p class="chips">${p.related.filter(x => P[x]).map(x => `<a class="chip" href="#/personagens/${x}">${esc(P[x].name)}</a>`).join("")}</p>` : ""}
       ${(p.books || []).length ? `<h3>Livros onde aparece</h3><p class="chips">${p.books.filter(b => BOOK[b]).map(b => `<a class="chip" href="#/livro/${b}">${esc(BOOK[b].name)}</a>`).join("")}</p>` : ""}
-      ${places.length ? `<h3>Lugares no Atlas</h3><p class="chips">${places.map(x => `<a class="chip" href="#/atlas/explorar?p=${x}">${icon("map")}${esc(ATL.place[x].name)}</a>`).join("")}</p>` : ""}`, "wide"],
-    ["fontes", "Fontes", "info", sourcesList(p.sources), "wide"]
+      ${places.length ? `<h3>Lugares no Atlas</h3><p class="chips">${places.map(x => `<a class="chip" href="#/atlas/explorar?p=${x}">${icon("map")}${esc(ATL.place[x].name)}</a>`).join("")}</p>` : ""}`, "wide"]
   ];
   return {
     title: p.name, crumbs: [["Início", "#/"], ["Personagens", "#/personagens"], [p.name]],
     toc: S.map(([sid, l]) => ({ id: sid, label: l })),
     html: `<header class="page-head person-head">${pAvatar(p, true)}<div><p class="eyebrow">${esc(p.group)} · ${TEST[p.testament]}${p.central ? ` · Central nº ${p.central.rank}` : ""}</p><h1 tabindex="-1">${esc(p.name)}</h1><p class="pmeaning">${inl(p.meaning)}</p></div></header>
-      <section class="intro-hero glass person-hero"><div class="ih-sum"><p class="eyebrow">Em poucas palavras</p>${chunk(p.summary, 260)}</div>
-        <dl class="pid">${[["Família", id.family], ["Origem", id.origin], ["Época", id.era], ["Ocupação", id.occupation]].map(([k, v]) => `<div><dt>${k}</dt><dd>${inl(v || "")}</dd></div>`).join("")}</dl></section>
+      <section class="person-hero glass"><p class="eyebrow">Em poucas palavras</p><div class="ph-sum">${chunk(p.summary, 400)}</div>
+        <dl class="pid">${[["users", "Família", id.family], ["map", "Origem", id.origin], ["clock", "Época", id.era], ["target", "Ocupação", id.occupation]].filter(x => x[2]).map(([ic, k, v]) => `<div>${icon(ic)}<dt>${k}</dt><dd>${inl(v)}</dd></div>`).join("")}</dl></section>
       <div class="board">${S.map(([sid, l, ic, h, cls]) => qcard(sid, l, ic, h, cls)).join("")}</div>
       <nav class="pager" aria-label="Outros personagens">${prev ? `<a class="prev" href="#/personagens/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.name)}</span></a>` : "<span></span>"}<a class="mid" href="#/personagens"><small>Índice</small><span>Personagens</span></a>${next ? `<a class="next" href="#/personagens/${next.id}" rel="next"><small>Próximo</small><span>${esc(next.name)}</span></a>` : "<span></span>"}</nav>`
   };
@@ -14078,7 +14376,7 @@ function bindSearch(form) {
 const NAVG = [
   [null, [["#/", "home", "Início", "home"]]],
   ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/oracoes", "pray", "Orações", "oracoes"]]],
-  ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ["#/eu-sou/eusou", "sparkle", "Os “Eu sou”", "obras-eusou"], ["#/eu-sou/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/eu-sou/milagres", "fish", "Milagres", "obras-milagres"]]],
+  ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/contando-a-historia", "scroll", "Contando a História", "contando-a-historia"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ["#/eu-sou/eusou", "sparkle", "Os “Eu sou”", "obras-eusou"], ["#/eu-sou/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/eu-sou/milagres", "fish", "Milagres", "obras-milagres"]]],
   ["Pessoas, lugares e tempo", [["#/personagens", "users", "Personagens", "personagens"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"]]],
   ["Estudar", [["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ["#/glossario", "glossary", "Glossário", "glossario"]]],
   ["Sobre", [["#/sobre", "info", "Guia e Fontes", "sobre"]]]
@@ -14118,13 +14416,15 @@ function updateDrawer() {
   updateBottomNav();
 }
 /* navegação inferior (celular) */
-const BOTTOM = [["#/", "home", "Início", "home"], ["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros", "livros"], ["#/oracoes", "pray", "Orações", "oracoes"]];
+const BOTTOM = [["#/", "home", "Início", "home"], ["#/biblia", "book", "Bíblia", "biblia"], ["#/historia-de-jesus", "cross", "Jesus", "historia-de-jesus"], ["#/personagens", "users", "Explorar", "personagens"]];
 function updateBottomNav(section) {
   const nav = $("#bottomNav"); if (!nav) return;
   if (section !== undefined) nav.dataset.section = section;
   const cur = nav.dataset.section || "";
-  const inMain = BOTTOM.some(x => x[3] === cur);
-  nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${h}" ${k === cur ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
+  const grp = k => NAVG.find(g => g[1].some(x => x[3] === k));
+  const on = k => k === cur || (k !== "home" && grp(k) && grp(k) === grp(cur));
+  const inMain = BOTTOM.some(x => on(x[3]));
+  nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${h}" ${on(k) ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
     `<button type="button" id="moreBtn" aria-haspopup="true" aria-controls="side" aria-expanded="${$("#side")?.classList.contains("open") ? "true" : "false"}" ${!inMain && cur ? 'class="on"' : ""}>${icon("menu")}<span>Mais</span></button>`;
 }
 function openSide(open) {
@@ -14180,6 +14480,7 @@ function route() {
   else if (a === "atlas") { section = "atlas"; view = b === "explorar" ? V.atlasExplore(r.q.get("e")) : JRN[b] ? V.journey(JRN[b], +r.q.get("etapa") || 0) : V.atlas(r.q.get("e")); }
   else if (a === "jesus") view = V.jesus(r.q.get("b"));
   else if (a === "historia-de-jesus") view = V.story();
+  else if (a === "contando-a-historia") view = V.tale();
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
   else if (a === "personagens") { const pp = b && PERSON()[b]; view = b ? (pp ? V.person(pp) : V.notFound()) : V.people(); }
   else if (a === "eu-sou") { section = "obras-" + (COLL[b] ? b : "eusou"); const k = COLL[b] ? b : "eusou", x = c && DATA.collections[k].find(y => y.id === c); view = c ? (x ? V.collItem(k, x) : V.notFound()) : V.collections(k); }
@@ -14191,12 +14492,17 @@ function route() {
 }
 
 let observer;
+function modNav(section) {
+  const g = NAVG.find(g => g[0] && g[1].some(x => x[3] === section));
+  if (!g || g[1].length < 2) return "";
+  return `<nav class="modnav" aria-label="${esc(g[0])}"><span class="modnav-t">${esc(g[0])}</span>${g[1].map(([h, ic, l, k]) => `<a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("")}</nav>`;
+}
 function render(view, r, section, cur) {
   const main = $("#conteudo"), hasToc = !!(view.toc && view.toc.length);
   document.title = view.title === "Início" ? "Raízes — Conheça Jesus mais de perto" : `${view.title} · Raízes`;
   destroyMap(); JV.j = null; ttsStop(); if (!view.reader) setFocus(false); document.documentElement.classList.remove("bars-hidden");
   document.documentElement.classList.toggle("map-full", !!view.full);
-  main.innerHTML = `<div class="page ${view.reader ? "reader" : ""}${view.full ? " full" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
+  main.innerHTML = `<div class="page ${view.reader ? "reader" : ""}${view.full ? " full" : ""} fade">${view.full ? "" : modNav(section)}${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
   $("#shell").classList.toggle("has-toc", hasToc);
   const tocList = hasToc ? `<ol>${view.toc.map(t => `<li><a href="#${r.path}?s=${t.id}" data-sec="${t.id}">${t.letter ? `<span class="l" aria-hidden="true">${t.letter}</span>` : ""}${esc(t.label)}</a></li>`).join("")}</ol>` : "";
   $("#toc").innerHTML = hasToc ? `<p class="toc-title" id="tocTitle">Nesta página</p><nav aria-labelledby="tocTitle">${tocList}</nav>` : "";
@@ -14335,6 +14641,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#focusBtn") || e.target.closest("#focusExit")) { setFocus(!document.documentElement.classList.contains("focus")); return; }
   if (e.target.closest("#vdrawer a")) { $("#vdrawer").close(); }
   const js = e.target.closest("[data-jstep]"); if (js) { jvGo(+js.dataset.jstep); return; }
+  const jm = e.target.closest("[data-jmode]"); if (jm) { jvSetMode(jm.dataset.jmode); return; }
   const xe = e.target.closest("[data-exev]"); if (xe) { const ev = ATL.ev[xe.dataset.exev]; exploreSelect(ev.place.id, ev.id); return; }
   if (e.target.closest("[data-exback]")) { EX.place = null; EX.sel = null; (EX.markers || []).forEach(({ m }) => m.getElement()?.classList.remove("cur")); setUrl("#/atlas/explorar"); exploreList(); return; }
   const ra = e.target.closest("a.ref");
@@ -14465,8 +14772,9 @@ function selInfo() {
 }
 function updateSelbar() {
   const bar = $("#selbar"), info = selInfo();
+  if (!bar.dataset.ready) { bar.querySelectorAll("[data-sel]").forEach(el => el.innerHTML = icon({ copy: "copy", link: "link", image: "image", share: "share", clear: "x" }[el.dataset.sel])); bar.dataset.ready = 1; }
   bar.hidden = !info;
-  if (info) $("#selLabel").textContent = info.label;
+  if (info) { $("#selLabel").textContent = info.label; bar.setAttribute("aria-label", "Ações para " + info.label); }
 }
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; }
