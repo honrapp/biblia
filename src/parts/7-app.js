@@ -1230,21 +1230,29 @@ function taleParagraph(p) {
 V.tale = () => {
   const N = DATA.narrative || [], ST = Object.fromEntries(DATA.story.map(s => [s.id, s]));
   return {
-    title: "Contando a História", crumbs: [["Início", "#/"], ["Contando a História"]],
+    title: "Contando a História", crumbs: [["Início", "#/"], ["Contando a História"]], keepFocus: true, after: () => setFocus(document.documentElement.classList.contains("focus")),
     toc: N.map((n, i) => ({ id: "cap-" + n.id, label: `${i + 1}. ${n.title}` })),
-    html: `<header class="tale-head"><p class="eyebrow">A vida de Jesus · ${N.length} capítulos</p><h1 tabindex="-1">Contando a História</h1>
-      <p class="lede">A história de Jesus contada do começo ao fim, como um livro. As citações em destaque trazem o texto exato da NVI, e cada capítulo indica onde ler os episódios na Bíblia.</p></header>
+    html: `<header class="page-head tale-head"><p class="eyebrow">A vida de Jesus · ${N.length} capítulos</p><h1 tabindex="-1">Contando a História</h1>
+      <p class="lede">A história de Jesus contada do começo ao fim, como um livro. As citações em destaque trazem o texto exato da NVI, e cada capítulo indica onde ler os episódios na Bíblia.</p>
+      <p class="tale-tools"><button type="button" class="btn sm" id="focusBtn" aria-pressed="false" aria-label="Modo foco">${icon("expand")}</button><span class="small muted">Modo foco: esconde os menus para ler como num livro.</span></p></header>
       <div class="tale">${N.map((n, i) => `<section class="sec tale-ch" id="cap-${n.id}" aria-labelledby="h-cap-${n.id}"><p class="tale-n">Capítulo ${i + 1}</p><h2 id="h-cap-${n.id}">${esc(n.title)}</h2>${ST[n.id]?.subtitle ? `<p class="tale-sub">${esc(ST[n.id].subtitle)}</p>` : ""}${n.paragraphs.map(taleParagraph).join("")}<p class="tale-more"><a href="#/historia-de-jesus?s=cap-${n.id}">Ver este capítulo em telas →</a></p></section>`).join("")}</div>`
   };
 };
 /* Versículos para a vida: grupos por necessidade, cada versículo com contexto */
-function verseCard(it) {
+function versesFilter() {
+  const q = fold($("#vQ")?.value.trim() || ""), g = $("#vG")?.value || "all", active = !!q || g !== "all";
+  $("#vRes").hidden = !active; $("#vHub").hidden = active; $(".vg-top") && ($(".vg-top").hidden = active);
+  if (!active) return;
+  let n = 0; $$("#vRes .vc").forEach(c => { const ok = (g === "all" || c.dataset.g === g) && (!q || c.dataset.q.includes(q)); c.hidden = !ok; if (ok) n++; });
+  $(".vres-n").textContent = n ? `${n} ${n === 1 ? "versículo encontrado" : "versículos encontrados"}` : "Nenhum versículo encontrado. Tente outra palavra.";
+}
+function verseCard(it, g) {
   const r = parseRef(it.ref); if (!r) return "";
   const vs = chText(r.book, r.ch) || [], a = r.v, z = r.vEnd || r.v;
   const txt = vs.slice(a - 1, z).map((t, i) => (z > a ? `<sup>${a + i}</sup>` : "") + verseHTML(t)).join(" ");
-  return `<article class="vc glass"><blockquote class="vc-q">${txt}</blockquote><p class="vc-ref">${esc(refLabel(r))}</p>
+  return `<article class="vc glass"${g ? ` data-g="${g.id}" data-q="${esc(fold(it.ref + " " + refLabel(r) + " " + vs.slice(a - 1, z).join(" ") + " " + it.context + " " + g.title))}"` : ""}><blockquote class="vc-q">${txt}</blockquote>${g ? `<a class="vc-grp" href="#/versiculos/${g.id}">${esc(g.title)}</a>` : ""}<p class="vc-ref">${esc(refLabel(r))}</p>
     <p class="vc-ctx">${icon("info")}<span>${inl(it.context)}</span></p>${it.note ? `<p class="vc-note">${icon("alert")}<span><strong>Leia no contexto:</strong> ${inl(it.note)}</span></p>` : ""}
-    <div class="vc-act"><a class="btn sm" href="${refUrl(r)}">${icon("book")}Ler o capítulo</a><button type="button" class="btn sm" data-hv-share="${esc(it.ref)}">${icon("share")}Compartilhar</button><button type="button" class="btn sm" data-vmem aria-pressed="false">${icon("sparkle")}Memorizar</button></div></article>`;
+    <div class="vc-act"><a class="btn sm" href="${refUrl(r)}">${icon("book")}Ler o capítulo</a><button type="button" class="btn sm" data-hv-share="${esc(it.ref)}">${icon("share")}Compartilhar</button></div></article>`;
 }
 V.verses = id => {
   const G = DATA.verses || [], base = [["Início", "#/"], ["Versículos para a vida", "#/versiculos"]];
@@ -1253,19 +1261,22 @@ V.verses = id => {
     const i = G.indexOf(g), prev = G[i - 1], next = G[i + 1];
     return {
       title: g.title, crumbs: [...base, [g.title]],
-      html: `<header class="vg-head"><p class="eyebrow">Versículos para a vida · ${g.items.length} versículos</p><h1 tabindex="-1">${esc(g.title)}</h1><p class="lede">${esc(g.desc)}</p></header>
+      html: `<header class="page-head vg-head"><p class="eyebrow">Versículos para a vida · ${g.items.length} versículos</p><h1 tabindex="-1">${esc(g.title)}</h1><p class="lede">${esc(g.desc)}</p></header>
       <div class="vc-list">${g.items.map(verseCard).join("")}</div>
       <nav class="pager" aria-label="Outros grupos">${prev ? `<a class="prev" href="#/versiculos/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="#/versiculos"><small>Índice</small><span>Todos os grupos</span></a>${next ? `<a class="next" href="#/versiculos/${next.id}" rel="next"><small>Próximo</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
     };
   }
-  const card = g => `<a class="vg-card glass" href="#/versiculos/${g.id}"><span class="hp-ic">${icon(g.icon)}</span><strong>${esc(g.title)}</strong><span>${esc(g.desc)}</span><small>${g.items.length} versículos</small></a>`;
+  const card = g => `<a class="vg-card ucard glass" href="#/versiculos/${g.id}"><span class="hp-ic">${icon(g.icon)}</span><strong>${esc(g.title)}</strong><span>${esc(g.desc)}</span><small>${g.items.length} versículos</small></a>`;
   const [top, ...rest] = G;
   return {
     title: "Versículos para a vida", crumbs: [["Início", "#/"], ["Versículos para a vida"]],
-    html: `<header class="vg-head"><p class="eyebrow">${G.reduce((s, g) => s + g.items.length, 0)} versículos · NVI</p><h1 tabindex="-1">Versículos para a vida</h1>
+    html: `<header class="page-head vg-head"><p class="eyebrow">${G.reduce((s, g) => s + g.items.length, 0)} versículos · NVI</p><h1 tabindex="-1">Versículos para a vida</h1>
       <p class="lede">Encontre a palavra certa para o que você está vivendo. Cada versículo traz o texto da NVI e uma explicação curta de quem disse, para quem e em que situação.</p></header>
       ${top ? `<a class="vg-top glass" href="#/versiculos/${top.id}"><span class="hp-ic">${icon(top.icon)}</span><span><strong>${esc(top.title)}</strong><span>${esc(top.desc)}</span></span>${icon("right")}</a>` : ""}
-      <h2 class="vg-h">O que você está vivendo?</h2><div class="vg-grid">${rest.map(card).join("")}</div>`
+      <div class="vsearch glass" role="search"><div class="field">${icon("search")}<input type="search" id="vQ" data-vsearch placeholder="Busque uma palavra, tema ou referência" aria-label="Buscar versículos" autocomplete="off"></div>
+        <select class="select" data-vsearch aria-label="Tema" id="vG"><option value="all">Todos os temas</option>${G.map(g => `<option value="${g.id}">${esc(g.title)}</option>`).join("")}</select></div>
+      <div id="vRes" hidden><p class="vres-n muted small" aria-live="polite"></p><div class="vc-list">${G.flatMap(g => g.items.map(it => verseCard(it, g))).join("")}</div></div>
+      <div id="vHub"><h2 class="vg-h">O que você está vivendo?</h2><div class="vg-grid">${rest.map(card).join("")}</div></div>`
   };
 };
 V.story = () => {
@@ -1799,8 +1810,18 @@ document.addEventListener("touchend", e => {
 }, { passive: true });
 
 /* ---------- imagem do versículo para compartilhar ---------- */
-async function verseImage() {
-  const info = selInfo(); if (!info) return;
+function shareMenu(btn) {
+  $(".share-menu")?.remove();
+  const m = document.createElement("div"); m.className = "share-menu glass"; m.dataset.ref = btn.dataset.hvShare; m.setAttribute("role", "menu");
+  m.innerHTML = `<button type="button" role="menuitem" data-share-as="image">${icon("image")}Criar imagem</button><button type="button" role="menuitem" data-share-as="text">${icon("copy")}Compartilhar texto</button>`;
+  document.body.appendChild(m);
+  const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left)) + "px";
+  m.style.top = (b.bottom + h + 8 > innerHeight ? b.top - h - 6 : b.bottom + 6) + "px";
+  m.querySelector("button").focus();
+}
+async function verseImage(info = selInfo()) {
+  if (!info) return;
   try { await document.fonts?.ready; } catch (e) { /* segue com a fonte disponível */ }
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), dark = cssVar("--primary") || "#1E4A3A", gold = cssVar("--gold") || "#A8843C";
@@ -2014,20 +2035,37 @@ function search(q) {
   return { q, groups, total: results.length - Math.min(verseTotal, VERSE_LIMIT) + verseTotal, terms };
 }
 
+/* sugestões da busca vazia: buscas recentes (só neste aparelho), temas da vida, pessoas, referências e telas */
+function recentSearches() { try { return JSON.parse(localStorage.getItem("recentQ") || "[]"); } catch { return []; } }
+function rememberSearch(q) { q = String(q || "").trim(); if (q.length < 2) return; try { localStorage.setItem("recentQ", JSON.stringify([q, ...recentSearches().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6))); } catch {} }
+function searchIdeas() {
+  const chip = (h, t, ic) => `<a class="chip" href="${h}">${ic ? icon(ic) : ""}${esc(t)}</a>`, q = t => "#/busca?q=" + encodeURIComponent(t);
+  const rec = recentSearches(), L0 = loadLast(), day = new Date().getDate();
+  const ppl = (DATA.people || []).slice().sort((x, y) => ((x.id.length * 7 + day) % 11) - ((y.id.length * 7 + day) % 11)).slice(0, 6);
+  const vg = (DATA.verses || []).filter(g => g.id !== "principais").slice(0, 8);
+  const block = (t, h) => h ? `<section class="sidea"><h2 class="more-h">${t}</h2><p class="chips">${h}</p></section>` : "";
+  return `<div class="sideas">${block("Buscas recentes", rec.map(x => chip(q(x), x, "clock")).join(""))}
+    ${L0 ? block("Continuar", chip(`#/biblia/${L0.b.id}/${L0.c}`, `${L0.b.name} ${L0.c}`, "book")) : ""}
+    ${block("O que você está vivendo?", vg.map(g => chip("#/versiculos/" + g.id, g.title, "heart")).join(""))}
+    ${block("Pessoas da Bíblia", ppl.map(p => chip("#/personagens/" + p.id, p.name, "users")).join(""))}
+    ${block("Passagens conhecidas", ["Salmo 23", "João 3:16", "Mateus 5", "1 Coríntios 13", "Romanos 8", "Isaías 53"].map(x => chip(q(x), x, "book")).join(""))}
+    ${block("Palavras para explorar", ["graça", "aliança", "Reino de Deus", "perdão", "fé", "esperança"].map(x => chip(q(x), x, "search")).join(""))}</div>`;
+}
 V.search = q => {
+  if (q) rememberSearch(q);
   const R = search(q);
   const form = `<form role="search" data-search action="#" style="position:relative;margin-bottom:28px"><label class="sr-only" for="pageQ">Buscar no guia</label>
     <div class="field big">${icon("search")}<input id="pageQ" type="search" value="${esc(q || "")}" placeholder="Busque um livro, capítulo, tema ou palavra" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pageSuggest"></div>
     <div class="suggest" id="pageSuggest" role="listbox" aria-label="Sugestões" hidden></div></form>`;
   let body;
-  if (!q) body = `<p class="muted">Digite um termo para buscar. A busca encontra livros (pelo nome ou abreviação), referências como “João 3”, “Jo 3:16” ou “Salmo 23”, palavras do texto bíblico, temas, termos do glossário e o conteúdo das introduções.</p>`;
+  if (!q) body = searchIdeas();
   else if (!R.total) body = `<div class="empty glass"><h2>Nenhum resultado para “${esc(q)}”</h2>
     <p>A busca percorre o texto bíblico da NVI, as introduções dos livros, a visão geral, os temas, o glossário e a linha do tempo. Todas as palavras digitadas precisam aparecer, no início de palavras.</p>
     <ul class="bul"><li>Confira a grafia ou tente uma palavra mais curta (por exemplo, “criação” em vez de “criacionismo”).</li><li>Para um capítulo, use a forma “livro capítulo”, como “Gn 2” ou “Romanos 5”.</li>
-    <li>Explore o <a href="#/temas">índice de temas</a>, o <a href="#/glossario">glossário</a> ou a <a href="#/livros">lista de livros</a>.</li></ul></div>`;
+    <li>Explore o <a href="#/temas">índice de temas</a>, o <a href="#/glossario">glossário</a> ou a <a href="#/livros">lista de livros</a>.</li></ul></div>` + searchIdeas();
   else body = `<p class="muted small" role="status">${R.total} ${R.total > 1 ? "resultados" : "resultado"}, agrupados por tipo.</p>` + R.groups.map(g => `<section class="res-group" aria-label="${esc(g.type)}"><h2><span>${esc(g.type)}</span><span>${fmtNum(g.total || g.items.length)}</span></h2><ul class="res">${g.items.map((r, i) =>
     `<li ${i >= 40 ? "hidden" : ""}><a href="${r.url}"><span class="t">${r.titleHL || esc(r.title)}</span><span class="path">${esc(r.path)}</span><span class="p${r.type === "Versículos" || r.type === "Referência" ? " vtext" : ""}">${r.preview}</span></a></li>`).join("")}</ul>${g.items.length > 40 ? `<button class="btn" type="button" data-more>Mostrar mais</button>` : ""}${g.total > VERSE_LIMIT ? `<p class="small muted">Exibindo os primeiros ${VERSE_LIMIT} de ${fmtNum(g.total)} versículos. Acrescente palavras para refinar a busca.</p>` : ""}</section>`).join("");
-  return { title: q ? `Busca: ${q}` : "Busca", crumbs: [["Início", "#/"], ["Busca"]], html: `<header class="page-head"><p class="eyebrow">Busca</p><h1 tabindex="-1">${q ? `Resultados para “${esc(q)}”` : "Buscar no guia"}</h1></header>` + form + body };
+  return { title: q ? `Busca: ${q}` : "Busca", crumbs: [["Início", "#/"], ["Busca"]], html: `<header class="page-head"><p class="eyebrow">Busca</p><h1 tabindex="-1">${q ? `Resultados para “${esc(q)}”` : "O que você procura?"}</h1>${q ? "" : `<p class="lede">Livros, capítulos, versículos, pessoas, lugares ou temas. Comece digitando ou toque numa sugestão.</p>`}</header>` + form + body };
 };
 
 /* Sugestões enquanto digita */
@@ -2084,6 +2122,22 @@ const NAVG = [
   ["Sobre", [["#/sobre", "info", "Guia e Fontes", "sobre"]]]
 ];
 const NAV = NAVG.flatMap(g => g[1]);
+/* uma frase para cada tela, usada na tela "Mais" */
+const NAV_DESC = {
+  home: "Por onde começar e o versículo do dia.", biblia: "O texto completo da NVI, capítulo a capítulo.", livros: "Os 66 livros com introdução e contexto.",
+  trilhas: "Roteiros curtos para ler no seu ritmo.", versiculos: "A palavra certa para o que você está vivendo.", oracoes: "Orações da Bíblia para orar hoje.",
+  "carta-do-pai": "Palavras do Pai para você, costuradas com versículos.",
+  "historia-de-jesus": "A vida de Jesus em telas, episódio por episódio.", "contando-a-historia": "A vida de Jesus contada como um livro.",
+  jesus: "Como cada livro aponta para Jesus.", "obras-eusou": "As sete declarações de Jesus em João.", "obras-parabolas": "As histórias que Jesus contou.",
+  "obras-milagres": "Os sinais que Jesus realizou.", personagens: "Quem foram as pessoas da Bíblia.", atlas: "Jornadas bíblicas no mapa real.",
+  "linha-do-tempo": "Quando cada acontecimento se deu.", "visao-geral": "A Bíblia inteira em um só olhar.", temas: "Os grandes temas de Gênesis a Apocalipse.",
+  glossario: "Palavras e conceitos explicados.", sobre: "Como usar o app e as fontes consultadas."
+};
+V.more = () => ({
+  title: "Mais", crumbs: null,
+  html: `<header class="page-head"><p class="eyebrow">Todas as telas</p><h1 tabindex="-1">Explore o Raízes</h1><p class="lede">Tudo o que o app oferece, organizado por módulos.</p></header>
+    ${NAVG.filter(g => g[0]).map(([t, items]) => `<section class="more-grp" aria-label="${esc(t)}"><h2 class="more-h">${esc(t)}</h2><div class="more-grid">${items.map(([h, ic, l, k]) => `<a class="ucard glass" href="${h}"><span class="hp-ic">${icon(ic)}</span><strong>${esc(l)}</strong><span>${esc(NAV_DESC[k] || "")}</span></a>`).join("")}</div></section>`).join("")}`
+});
 let sideTestament = "at";
 function sideBooks(cur) {
   return DATA.categories.filter(c => c.testament === sideTestament).map(c => `<p class="cat-h">${esc(c.name)}</p><ul class="book-list">` +
@@ -2127,7 +2181,7 @@ function updateBottomNav(section) {
   const on = k => k === cur || (k !== "home" && grp(k) && grp(k) === grp(cur));
   const inMain = BOTTOM.some(x => on(x[3]));
   nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${h}" ${on(k) ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
-    `<button type="button" id="moreBtn" aria-haspopup="true" aria-controls="side" aria-expanded="${$("#side")?.classList.contains("open") ? "true" : "false"}" ${!inMain && cur ? 'class="on"' : ""}>${icon("menu")}<span>Mais</span></button>`;
+    `<a href="#/mais" id="moreBtn" ${cur === "mais" || (!inMain && cur) ? 'aria-current="page"' : ""}>${icon("menu")}<span>Mais</span></a>`;
 }
 function openSide(open) {
   const side = $("#side"), btn = $("#menuBtn");
@@ -2184,6 +2238,7 @@ function route() {
   else if (a === "historia-de-jesus") view = V.story();
   else if (a === "contando-a-historia") view = V.tale();
   else if (a === "versiculos") view = V.verses(b);
+  else if (a === "mais") { section = "mais"; view = V.more(); }
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
   else if (a === "personagens") { const pp = b && PERSON()[b]; view = b ? (pp ? V.person(pp) : V.notFound()) : V.people(); }
   else if (a === "eu-sou") { section = "obras-" + (COLL[b] ? b : "eusou"); const k = COLL[b] ? b : "eusou", x = c && DATA.collections[k].find(y => y.id === c); view = c ? (x ? V.collItem(k, x) : V.notFound()) : V.collections(k); }
@@ -2200,10 +2255,12 @@ function modNav(section) {
   if (!g || g[1].length < 2) return "";
   return `<nav class="modnav" aria-label="${esc(g[0])}"><span class="modnav-t">${esc(g[0])}</span>${g[1].map(([h, ic, l, k]) => `<a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("")}</nav>`;
 }
+document.addEventListener("input", e => { if (e.target.matches("[data-vsearch]")) versesFilter(); });
+document.addEventListener("change", e => { if (e.target.matches("[data-vsearch]")) versesFilter(); });
 function render(view, r, section, cur) {
   const main = $("#conteudo"), hasToc = !!(view.toc && view.toc.length);
   document.title = view.title === "Início" ? "Raízes — Conheça Jesus mais de perto" : `${view.title} · Raízes`;
-  destroyMap(); JV.j = null; ttsStop(); if (!view.reader) setFocus(false); document.documentElement.classList.remove("bars-hidden");
+  destroyMap(); JV.j = null; ttsStop(); if (!view.reader && !view.keepFocus) setFocus(false); document.documentElement.classList.remove("bars-hidden");
   document.documentElement.classList.toggle("map-full", !!view.full);
   main.innerHTML = `<div class="page ${view.reader ? "reader" : ""}${view.full ? " full" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
   $("#shell").classList.toggle("has-toc", hasToc);
@@ -2335,16 +2392,15 @@ function selectSeg(btn, focus) {
 }
 
 document.addEventListener("click", e => {
-  const vmem = e.target.closest("[data-vmem]");
-  if (vmem) { const q = vmem.closest(".vc").querySelector(".vc-q"), on = vmem.getAttribute("aria-pressed") !== "true";
-    if (!q.dataset.orig) q.dataset.orig = q.innerHTML;
-    if (on) { let n = 0; const walk = el => [...el.childNodes].forEach(nd => { if (nd.nodeType === 3) { const span = document.createElement("span"); span.innerHTML = nd.textContent.split(/(\s+)/).map(w => /\p{L}{3,}/u.test(w) && ++n % 3 === 0 ? `<button type="button" class="mw" aria-label="Revelar palavra">${esc(w)}</button>` : esc(w)).join(""); nd.replaceWith(span); } else if (nd.nodeName !== "SUP") walk(nd); }); walk(q); }
-    else q.innerHTML = q.dataset.orig;
-    vmem.setAttribute("aria-pressed", String(on)); return; }
-  const mw = e.target.closest(".mw"); if (mw) { mw.classList.add("shown"); return; }
   const hs = e.target.closest("[data-hv-share]");
-  if (hs) { const r = parseRef(hs.dataset.hvShare), vs = chText(r.book, r.ch), t = vs.slice(r.v - 1, r.vEnd || r.v).join(" ") + `\n— ${refLabel(r)} (NVI)`, url = location.href.split("#")[0] + refUrl(r);
-    if (navigator.share) navigator.share({ title: refLabel(r), text: t, url }).catch(() => {}); else copyText(t + "\n" + url).then(ok => toast(ok ? "Versículo copiado" : "Não foi possível copiar")); return; }
+  if (hs) { shareMenu(hs); return; }
+  const so = e.target.closest("[data-share-as]");
+  if (so) { const r = parseRef(so.closest(".share-menu").dataset.ref), vs = chText(r.book, r.ch), label = refLabel(r), url = location.href.split("#")[0] + refUrl(r), t = vs.slice(r.v - 1, r.vEnd || r.v).join(" ") + `\n— ${label} (NVI)`;
+    $(".share-menu")?.remove();
+    if (so.dataset.shareAs === "image") verseImage({ label, url, text: t });
+    else if (navigator.share) navigator.share({ title: label, text: t, url }).catch(() => {}); else copyText(t + "\n" + url).then(ok => toast(ok ? "Versículo copiado" : "Não foi possível copiar"));
+    return; }
+  if (!e.target.closest(".share-menu")) $(".share-menu")?.remove();
   const vm = e.target.closest(".vmark"); if (vm) { const body = $(".rbody"); openNotes(BOOK[body.dataset.book], +body.dataset.ch, +vm.dataset.vn); return; }
   if (e.target.closest("[data-places]")) { const body = $(".rbody"); openNotes(BOOK[body.dataset.book], +body.dataset.ch, "places"); return; }
   if (e.target.closest("#ttsBtn")) { ttsToggle(); return; }
@@ -2369,7 +2425,6 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-pop-details]")) { const c = $("#atlasCard"); c.scrollIntoView({ behavior: "smooth", block: "nearest" }); c.setAttribute("tabindex", "-1"); c.focus({ preventScroll: true }); return; }
   const sb = e.target.closest(".seg button"); if (sb) { selectSeg(sb); return; }
   const ac = e.target.closest(".sw[data-accent]"); if (ac) { prefs.accent = ac.dataset.accent; savePrefs(); $$(".sw[data-accent]").forEach(b => b.setAttribute("aria-checked", String(b === ac))); return; }
-  if (e.target.closest("#moreBtn")) { openSide(!$("#side").classList.contains("open")); return; }
   if (e.target.closest("#sideBtn")) { prefs.side = prefs.side === "closed" ? "open" : "closed"; savePrefs(); return; }
   const vv = e.target.closest(".rbody .v"); if (vv && !getSelection().toString()) { toggleVerse(vv); return; }
   if (e.target.closest("#readerPick")) { openPassage(); return; }
