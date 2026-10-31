@@ -1279,6 +1279,20 @@ V.verses = id => {
       <div id="vHub"><h2 class="vg-h">O que você está vivendo?</h2><div class="vg-grid">${rest.map(card).join("")}</div></div>`
   };
 };
+/* Carta do Pai: frases com a referência que abre o texto da NVI no modal */
+V.letter = () => {
+  const L = DATA.letter; if (!L) return V.notFound();
+  return {
+    title: "Carta do Pai", crumbs: [["Início", "#/"], ["Carta do Pai"]], keepFocus: true, after: () => setFocus(document.documentElement.classList.contains("focus")),
+    html: `<header class="page-head letter-head"><p class="eyebrow">Palavras do Pai para você</p><h1 tabindex="-1">${esc(L.title)}</h1>
+      <p class="lede">Uma carta escrita com frases inspiradas em versículos de toda a Bíblia. Toque na referência ao lado de cada frase para ler o texto da NVI.</p>
+      <p class="tale-tools"><button type="button" class="btn sm" id="focusBtn" aria-pressed="false" aria-label="Modo foco">${icon("expand")}</button><span class="small muted">Modo foco: esconde os menus para ler com calma.</span></p></header>
+      <article class="letter glass"><p class="letter-open">${esc(L.opening)}</p>
+      ${L.stanzas.map(s => `<div class="letter-st">${s.map(([t, r]) => `<p class="letter-l"><span>${esc(t)}</span> ${inl("{{" + r + "}}")}</p>`).join("")}</div>`).join("")}
+      <p class="letter-close">${esc(L.closing)}</p></article>
+      <p class="small muted letter-note">As frases parafraseiam o sentido dos versículos indicados; o texto bíblico exato está em cada referência.</p>`
+  };
+};
 V.story = () => {
   const all = storyList();
   return {
@@ -2115,7 +2129,7 @@ function bindSearch(form) {
 /* menu organizado por módulos */
 const NAVG = [
   [null, [["#/", "home", "Início", "home"]]],
-  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/oracoes", "pray", "Orações", "oracoes"]]],
+  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/carta-do-pai", "scroll", "Carta do Pai", "carta-do-pai"], ["#/oracoes", "pray", "Orações", "oracoes"]]],
   ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/contando-a-historia", "scroll", "Contando a História", "contando-a-historia"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ["#/eu-sou/eusou", "sparkle", "Os “Eu sou”", "obras-eusou"], ["#/eu-sou/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/eu-sou/milagres", "fish", "Milagres", "obras-milagres"]]],
   ["Pessoas, lugares e tempo", [["#/personagens", "users", "Personagens", "personagens"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"]]],
   ["Estudar", [["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ["#/glossario", "glossary", "Glossário", "glossario"]]],
@@ -2238,6 +2252,7 @@ function route() {
   else if (a === "historia-de-jesus") view = V.story();
   else if (a === "contando-a-historia") view = V.tale();
   else if (a === "versiculos") view = V.verses(b);
+  else if (a === "carta-do-pai") view = V.letter();
   else if (a === "mais") { section = "mais"; view = V.more(); }
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
   else if (a === "personagens") { const pp = b && PERSON()[b]; view = b ? (pp ? V.person(pp) : V.notFound()) : V.people(); }

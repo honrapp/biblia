@@ -1496,3 +1496,13 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top
 :root.focus .tale-tools,:root.focus .modnav{display:none}
 :root.focus .tale p{font-size:1.2rem}
 :root.focus .st-progress{top:var(--safe-top)}
+.letter{max-width:720px;margin:0 auto;padding:32px 34px;border-radius:20px}
+.letter-open,.letter-close{font-family:var(--serif);font-size:1.4rem;font-style:italic;margin:0 0 18px}
+.letter-close{margin:24px 0 0;text-align:right}
+.letter-st+.letter-st{margin-top:22px;padding-top:22px;border-top:1px solid var(--line-2)}
+.letter-l{font-family:var(--serif);font-size:1.15rem;line-height:1.6;margin:0 0 10px}
+.letter-l a{font:600 .74rem var(--sans);white-space:nowrap;color:var(--gold);text-decoration:none;margin-left:4px}
+.letter-head,.letter-note{max-width:720px;margin-left:auto;margin-right:auto}
+.letter-note{margin-top:14px}
+:root.focus .letter-head .tale-tools{display:none}
+@media (max-width:600px){.letter{padding:22px 18px}}

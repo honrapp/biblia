@@ -1520,6 +1520,16 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top
 :root.focus .tale-tools,:root.focus .modnav{display:none}
 :root.focus .tale p{font-size:1.2rem}
 :root.focus .st-progress{top:var(--safe-top)}
+.letter{max-width:720px;margin:0 auto;padding:32px 34px;border-radius:20px}
+.letter-open,.letter-close{font-family:var(--serif);font-size:1.4rem;font-style:italic;margin:0 0 18px}
+.letter-close{margin:24px 0 0;text-align:right}
+.letter-st+.letter-st{margin-top:22px;padding-top:22px;border-top:1px solid var(--line-2)}
+.letter-l{font-family:var(--serif);font-size:1.15rem;line-height:1.6;margin:0 0 10px}
+.letter-l a{font:600 .74rem var(--sans);white-space:nowrap;color:var(--gold);text-decoration:none;margin-left:4px}
+.letter-head,.letter-note{max-width:720px;margin-left:auto;margin-right:auto}
+.letter-note{margin-top:14px}
+:root.focus .letter-head .tale-tools{display:none}
+@media (max-width:600px){.letter{padding:22px 18px}}
 </style>
 </head>
 <body>
@@ -9713,6 +9723,68 @@ DATA.verses.push(
 ]}
 );
 
+/* Carta do Pai: cada linha traz a frase e a referência que a inspira (texto fornecido pelo autor do app) */
+DATA.letter = {
+  title: "Carta do Pai ao seu filho",
+  opening: "Meu filho,",
+  closing: "Com amor, seu Pai, Deus Todo Poderoso.",
+  stanzas: [[
+    ["Você pode não me conhecer, mas Eu sei tudo sobre você.", "Salmo 139:1"],
+    ["Eu sei quando você se senta e quando se levanta.", "Salmo 139:2"],
+    ["Eu conheço bem todos os seus caminhos.", "Salmo 139:3"],
+    ["E até os cabelos da sua cabeça são todos contados.", "Mateus 10:29-31"],
+    ["Pois você foi feito à minha imagem.", "Gênesis 1:27"],
+    ["Em mim você vive, se move e tem existido.", "Atos 17:28"],
+    ["Pois você é a minha descendência.", "Atos 17:28"],
+    ["Eu o conheci mesmo antes que você existisse.", "Jeremias 1:4-5"],
+    ["E escolhi você quando planejava a criação.", "Efésios 1:11-12"],
+    ["Você não foi um erro, pois todos os seus dias estão escritos em Meu livro.", "Salmo 139:15-16"],
+    ["Você foi feito de forma admirável e maravilhosa.", "Salmo 139:14"],
+    ["Eu formei você no ventre da sua mãe.", "Salmo 139:13"],
+    ["E tirei você do ventre dela no dia do seu nascimento.", "Salmo 71:6"],
+    ["Contudo, tenho sido mal representado a você por aqueles que não me conhecem.", "João 8:41-44"],
+    ["Saiba que não estou distante e zangado, pois Sou a expressão completa do amor.", "1 João 4:16"],
+    ["E o Meu desejo é derramar Meu amor sobre você.", "1 João 3:1"],
+    ["Por que? Simplesmente porque você é Meu filho, e Eu sou seu Pai.", "1 João 3:1"],
+    ["Eu ofereço a você mais do que o seu pai terrestre jamais poderia oferecer.", "Mateus 7:11"],
+    ["Porque Eu sou o Pai perfeito.", "Mateus 5:48"]
+  ], [
+    ["Saiba que cada bom presente que você recebe vem da Minha mão.", "Tiago 1:17"],
+    ["Pois Eu sou o seu provedor e supro todas as suas necessidades.", "Mateus 6:31-33"],
+    ["Meu plano para o seu futuro tem sido sempre cheio de esperança.", "Jeremias 29:11"],
+    ["Porque Eu amo você com um amor eterno.", "Jeremias 31:3"],
+    ["Meus pensamentos sobre você são incontáveis como a areia na praia.", "Salmo 139:17-18"],
+    ["E sobre você, Eu me regozijo com cânticos.", "Sofonias 3:17"],
+    ["Eu nunca vou parar de fazer o bem para você.", "Jeremias 32:40"],
+    ["Porque você é Meu tesouro mais precioso.", "Êxodo 19:5"],
+    ["Eu desejo estabelecer com você todo Meu coração e toda Minha alma.", "Jeremias 32:41"],
+    ["E mais, Eu quero mostrar a você coisas grandes e maravilhosas.", "Jeremias 33:3"],
+    ["Filho, se você Me buscar de todo o coração, você Me encontrará.", "Deuteronômio 4:29"],
+    ["Deleite-se em mim e Eu darei a você os desejos do seu coração.", "Salmo 37:4"],
+    ["Pois fui Eu mesmo quem colocou esses desejos em você.", "Filipenses 2:13"],
+    ["Eu sou capaz de fazer mais por você do que pode imaginar.", "Efésios 3:20"],
+    ["Lembre-se também do que Eu sou o Pai que conforta você em todas as suas dificuldades.", "2 Coríntios 1:3-4"],
+    ["Quando seu coração estiver quebrantado, Eu estarei perto de você.", "Salmo 34:18"],
+    ["Como um pastor carrega um cordeiro, Eu carrego você perto do Meu coração.", "Isaías 40:11"],
+    ["Filho, um dia Eu enxugarei todas as lágrimas dos seus olhos.", "Apocalipse 21:3-4"],
+    ["E afastarei de você toda a dor que tenha sofrido nesta Terra.", "Apocalipse 21:3-4"],
+    ["Eu sou o seu Pai, e Eu amo você assim como amo ao Meu Filho, Jesus.", "João 17:23"],
+    ["Pois em Jesus, Meu amor por você é revelado.", "João 17:26"],
+    ["Ele é a representação exata do que Sou.", "Hebreus 1:3"],
+    ["Ele veio para demonstrar que Eu estou com você, e não contra você.", "Romanos 8:31"],
+    ["Também veio para dizer a você que Eu não estou contando os seus pecados.", "2 Coríntios 5:18-19"],
+    ["Jesus morreu para que você pudesse ser reconciliado.", "2 Coríntios 5:18-19"],
+    ["Sua morte foi a expressão suprema do Meu amor por você.", "1 João 4:10"],
+    ["Eu desisti de tudo que amava para que pudesse ganhar o seu amor.", "Romanos 8:31-32"],
+    ["Se você receber o presente do Meu Filho Jesus, você recebe a Mim.", "1 João 2:23"],
+    ["E nada poderá separar você do Meu amor novamente.", "Romanos 8:38-39"],
+    ["Filho, venha para casa e Eu vou fazer a maior festa que o Céu já viu.", "Lucas 15:7"],
+    ["Eu sempre fui um Pai, e sempre serei Pai.", "Efésios 3:14-15"],
+    ["A Minha pergunta a você, então, é essa: você quer ser Meu filho?", "João 1:12-13"],
+    ["Eu estou apenas esperando por você!", "Lucas 15:11-32"]
+  ]]
+};
+
 
 /* ---------- Introduções dos livros ---------- */
 DATA.bookIntros = {};
@@ -13948,6 +14020,20 @@ V.verses = id => {
       <div id="vHub"><h2 class="vg-h">O que você está vivendo?</h2><div class="vg-grid">${rest.map(card).join("")}</div></div>`
   };
 };
+/* Carta do Pai: frases com a referência que abre o texto da NVI no modal */
+V.letter = () => {
+  const L = DATA.letter; if (!L) return V.notFound();
+  return {
+    title: "Carta do Pai", crumbs: [["Início", "#/"], ["Carta do Pai"]], keepFocus: true, after: () => setFocus(document.documentElement.classList.contains("focus")),
+    html: `<header class="page-head letter-head"><p class="eyebrow">Palavras do Pai para você</p><h1 tabindex="-1">${esc(L.title)}</h1>
+      <p class="lede">Uma carta escrita com frases inspiradas em versículos de toda a Bíblia. Toque na referência ao lado de cada frase para ler o texto da NVI.</p>
+      <p class="tale-tools"><button type="button" class="btn sm" id="focusBtn" aria-pressed="false" aria-label="Modo foco">${icon("expand")}</button><span class="small muted">Modo foco: esconde os menus para ler com calma.</span></p></header>
+      <article class="letter glass"><p class="letter-open">${esc(L.opening)}</p>
+      ${L.stanzas.map(s => `<div class="letter-st">${s.map(([t, r]) => `<p class="letter-l"><span>${esc(t)}</span> ${inl("{{" + r + "}}")}</p>`).join("")}</div>`).join("")}
+      <p class="letter-close">${esc(L.closing)}</p></article>
+      <p class="small muted letter-note">As frases parafraseiam o sentido dos versículos indicados; o texto bíblico exato está em cada referência.</p>`
+  };
+};
 V.story = () => {
   const all = storyList();
   return {
@@ -14784,7 +14870,7 @@ function bindSearch(form) {
 /* menu organizado por módulos */
 const NAVG = [
   [null, [["#/", "home", "Início", "home"]]],
-  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/oracoes", "pray", "Orações", "oracoes"]]],
+  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/carta-do-pai", "scroll", "Carta do Pai", "carta-do-pai"], ["#/oracoes", "pray", "Orações", "oracoes"]]],
   ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/contando-a-historia", "scroll", "Contando a História", "contando-a-historia"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ["#/eu-sou/eusou", "sparkle", "Os “Eu sou”", "obras-eusou"], ["#/eu-sou/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/eu-sou/milagres", "fish", "Milagres", "obras-milagres"]]],
   ["Pessoas, lugares e tempo", [["#/personagens", "users", "Personagens", "personagens"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"]]],
   ["Estudar", [["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ["#/glossario", "glossary", "Glossário", "glossario"]]],
@@ -14907,6 +14993,7 @@ function route() {
   else if (a === "historia-de-jesus") view = V.story();
   else if (a === "contando-a-historia") view = V.tale();
   else if (a === "versiculos") view = V.verses(b);
+  else if (a === "carta-do-pai") view = V.letter();
   else if (a === "mais") { section = "mais"; view = V.more(); }
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
   else if (a === "personagens") { const pp = b && PERSON()[b]; view = b ? (pp ? V.person(pp) : V.notFound()) : V.people(); }
