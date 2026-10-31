@@ -48,7 +48,8 @@
   --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --body-font:var(--sans);
   --measure:68ch;
-  --header-h:60px;
+  --safe-top:env(safe-area-inset-top, 0px);
+  --header-h:calc(60px + var(--safe-top));
   --ease:cubic-bezier(.2,.8,.2,1);
   color-scheme:light;
 }
@@ -120,7 +121,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 
 /* ============================ HEADER ============================ */
 .top{
-  position:sticky;top:0;z-index:40;height:var(--header-h);
+  position:sticky;top:0;z-index:40;height:var(--header-h);padding-top:var(--safe-top)!important;
   display:flex;align-items:center;gap:12px;padding:0 var(--s);
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
   border-bottom:1px solid var(--line);
@@ -484,7 +485,7 @@ dialog::backdrop{background:rgba(10,14,12,.32);-webkit-backdrop-filter:blur(4px)
 .side-close{display:none;margin:0 0 8px auto}
 .side-top{display:flex;align-items:center}
 @media (max-width:640px){
-  :root{--header-h:56px}
+  :root{--header-h:calc(56px + var(--safe-top))}
   .top{gap:6px;padding:0 10px}
   .brand-text{display:none}
   .field kbd{display:none}
@@ -1045,7 +1046,7 @@ button.cert:hover{background:var(--primary-soft)}
 [hidden]{display:none!important}
 
 /* ============================ HISTÓRIA DE JESUS ============================ */
-.st-progress{position:fixed;left:0;right:0;top:var(--header-h);height:3px;z-index:39;background:transparent;pointer-events:none}
+.st-progress{position:fixed;left:0;right:0;top:var(--header-h);transition:opacity .2s;height:3px;z-index:39;background:transparent;pointer-events:none}
 .st-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--gold));transition:width .1s linear}
 .st-cover{min-height:calc(100vh - var(--header-h) - 60px);display:flex;flex-direction:column;justify-content:center;padding:calc(var(--s)*2) 0;scroll-margin-top:var(--header-h)}
 .st-cover h1{font-size:clamp(2.6rem,1.6rem + 4vw,4.4rem);font-weight:400;letter-spacing:-.02em;margin-bottom:12px}
@@ -1286,7 +1287,7 @@ a.vd-link:hover{border-color:var(--primary)}
 .top,.bottom-nav{transition:transform .3s var(--ease)}
 :root.bars-hidden .top{transform:translateY(-100%)}
 :root.bars-hidden .bottom-nav{transform:translateY(110%)}
-:root.bars-hidden .rbar{top:8px}
+:root.bars-hidden .rbar{top:calc(8px + var(--safe-top))}
 .rbar{transition:top .3s var(--ease)}
 :root.focus .top,:root.focus .bottom-nav,:root.focus .side,:root.focus .crumbs,:root.focus .rbar,:root.focus .toc,:root.focus .fab{display:none!important}
 :root.focus .shell,:root.focus .shell.has-toc{grid-template-columns:minmax(0,1fr)!important}
@@ -1459,11 +1460,44 @@ a.vd-link:hover{border-color:var(--primary)}
 .tale-q sup{font-style:normal;font-size:.62em;color:var(--ink-3);margin-right:2px}
 .tale-q cite{display:block;margin-top:6px;font:600 .8rem var(--sans);font-style:normal}
 .tale p.tale-more{font:500 .88rem var(--sans)}
+
+.st-progress.off{opacity:0}
+:root.bars-hidden .st-progress{top:var(--safe-top)}
+/* faixa da barra de status do iPhone (área segura) sempre coberta */
+html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top);background:var(--bg,#0f1a16);z-index:60;pointer-events:none}
+
+.vg-head{max-width:760px}
+.vg-top{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:18px;text-decoration:none;color:var(--ink);margin:6px 0 24px;border-color:var(--accent)}
+.vg-top>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
+.vg-top strong{font-family:var(--serif);font-size:1.25rem}
+.vg-top>span:nth-child(2)>span{color:var(--muted);font-size:.92rem}
+.vg-top>svg{width:18px;height:18px;opacity:.6}
+.vg-h{font-family:var(--serif);font-size:1.4rem;margin:0 0 12px}
+.vg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.vg-card{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:16px;text-decoration:none;color:var(--ink)}
+.vg-card strong{font-family:var(--serif);font-size:1.1rem}
+.vg-card>span:not(.hp-ic){color:var(--muted);font-size:.88rem;line-height:1.4}
+.vg-card small{margin-top:auto;padding-top:6px;color:var(--ink-3);font-size:.75rem}
+.vg-card .hp-ic,.vg-top .hp-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft,rgba(127,127,127,.15));color:var(--accent);flex:none}
+.vc-list{display:grid;gap:14px;max-width:760px}
+.vc{padding:20px 22px;border-radius:18px}
+.vc-q{margin:0;font-family:var(--serif);font-size:1.18rem;line-height:1.7}
+.vc-q sup{font-size:.6em;color:var(--ink-3);margin-right:2px}
+.vc-ref{font:600 .82rem var(--sans);color:var(--gold);margin:6px 0 12px}
+.vc-ctx,.vc-note{display:flex;gap:8px;font-size:.9rem;line-height:1.5;color:var(--ink-2);margin:0 0 8px}
+.vc-ctx svg,.vc-note svg{width:16px;height:16px;flex:none;margin-top:3px}
+.vc-note{padding:10px 12px;border-radius:10px;background:var(--accent-soft,rgba(127,127,127,.1))}
+.vc-note svg{color:var(--gold)}
+.vc-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vc-act [aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mw{font:inherit;color:transparent;background:var(--line-2);border:0;border-radius:4px;padding:0 2px;cursor:pointer}
+.mw.shown{color:inherit;background:transparent}
 </style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
+<div class="st-progress off" aria-hidden="true"><span id="stBar"></span></div>
 <header class="top">
   <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Abrir menu de navegação" aria-controls="side" aria-expanded="false"></button>
   <a class="brand" href="#/" aria-label="Raízes — página inicial"><img class="brand-logo" src="icons/logo-96.png" alt="" width="34" height="34"><span class="brand-text"><span class="brand-name">Raízes</span><span class="brand-tag">Conheça Jesus mais de perto.</span></span></a>
@@ -4226,6 +4260,7 @@ DATA.collections = { eusou: [], parabolas: [], milagres: [] };
 DATA.story = [];
 DATA.people = [];
 DATA.narrative = [];
+DATA.verses = [];
 /* Jesus em cada livro — Pentateuco e livros históricos (Gênesis a Ester)
    kind "citacao": o NT cita, alude claramente ou aplica o texto a Jesus.
    kind "leitura": leitura cristã/tipológica tradicional, sem aplicação explícita no NT. */
@@ -9373,6 +9408,283 @@ DATA.narrative.push(
   }
 );
 
+/* Versículos para a vida — parte 1 (NVI). */
+DATA.verses.push(
+{ id: "principais", title: "Os mais conhecidos", icon: "sparkle", desc: "Versículos que atravessam gerações e que todo leitor da Bíblia vai encontrar pelo caminho.", items: [
+  { ref: "Gn 1:1", context: "Primeira frase da Bíblia, abrindo o relato da criação. Apresenta Deus como origem de tudo o que existe." },
+  { ref: "Gn 1:27", context: "No relato da criação, o ser humano, homem e mulher, é criado à imagem de Deus, o que fundamenta a dignidade de toda pessoa." },
+  { ref: "Dt 31:6", context: "Moisés, perto de morrer, encoraja Israel antes de entrar em Canaã sem ele, garantindo que Deus iria com o povo." },
+  { ref: "Js 1:9", context: "Deus fala a Josué, sucessor de Moisés, quando ele assume a liderança de Israel para atravessar o Jordão e entrar na terra prometida." },
+  { ref: "Sl 1:1-3", context: "Abertura do livro de Salmos, que contrasta dois caminhos de vida e descreve quem medita na lei de Deus como árvore junto às águas.", note: "Explicação: a prosperidade aqui é a imagem de uma vida fecunda e firme, não uma promessa de sucesso material em tudo." },
+  { ref: "Sl 23:1-3", context: "Salmo atribuído a Davi, que conhecia o ofício de pastor desde a juventude. Descreve o cuidado de Deus com a imagem do pastor e suas ovelhas." },
+  { ref: "Sl 27:1", context: "Salmo de Davi que expressa confiança em Deus diante de inimigos e ameaças." },
+  { ref: "Sl 37:4", context: "Salmo de sabedoria de Davi, que aconselha não invejar os maus e confiar no Senhor.", note: "Explicação: o versículo fala de quem encontra alegria no próprio Deus; nesse caminho, os desejos do coração vão sendo moldados por ele." },
+  { ref: "Sl 46:1", context: "Cântico dos filhos de Corá que celebra Deus como proteção do seu povo em meio a terremotos, guerras e nações em tumulto." },
+  { ref: "Sl 91:1-2", context: "Salmo de confiança que descreve a proteção de Deus a quem se abriga nele, com imagens de abrigo, sombra e fortaleza." },
+  { ref: "Sl 119:105", context: "Parte do maior salmo da Bíblia, inteiramente dedicado ao valor da palavra e da lei de Deus." },
+  { ref: "Sl 139:14", context: "Salmo de Davi que medita sobre Deus conhecer cada pessoa por inteiro, desde a formação no ventre materno." },
+  { ref: "Pv 3:5-6", context: "Conselho de um pai ao filho no livro de Provérbios, ligado à tradição de sabedoria de Salomão." },
+  { ref: "Ec 3:1", context: "Início do célebre poema do Eclesiastes sobre os tempos da vida: nascer e morrer, chorar e rir, calar e falar." },
+  { ref: "Is 9:6", context: "Profecia de Isaías em tempo de ameaça assíria, anunciando um menino da linhagem de Davi que traria paz. Os cristãos a leem como cumprida em Jesus." },
+  { ref: "Is 40:31", context: "Palavra de consolo de Isaías ao povo cansado e desanimado, lembrando que o Deus eterno não se cansa e dá força aos fracos." },
+  { ref: "Is 41:10", context: "Deus fala a Israel, seu servo, num tempo de medo diante de nações poderosas, prometendo presença e amparo." },
+  { ref: "Is 43:2", context: "Promessa de Deus ao povo de Israel, que ele formou e resgatou: as águas e o fogo não o destruiriam." },
+  { ref: "Is 53:5", context: "Parte do cântico do Servo sofredor em Isaías. O Novo Testamento aplica esse texto à paixão e morte de Jesus." },
+  { ref: "Jr 29:11", context: "Trecho da carta de Jeremias aos judeus exilados na Babilônia, dizendo que o exílio duraria 70 anos e que Deus depois os traria de volta.", note: "Explicação: a promessa foi feita a um povo inteiro no exílio, com espera longa; ela fala da fidelidade de Deus no longo prazo, não de sucesso imediato." },
+  { ref: "Lm 3:22-23", context: "Em meio ao lamento pela destruição de Jerusalém, o autor de Lamentações relembra a fidelidade de Deus e encontra esperança." },
+  { ref: "Mq 6:8", context: "O profeta Miqueias responde ao povo que perguntava que sacrifícios agradariam a Deus, apontando para justiça, fidelidade e humildade." },
+  { ref: "Mt 5:14-16", context: "Jesus, no Sermão do Monte, fala aos discípulos sobre a vida deles ser visível e apontar para Deus." },
+  { ref: "Mt 6:33", context: "No Sermão do Monte, depois de falar de aves e lírios, Jesus ensina a não viver dominado pela ansiedade com comida e roupa." },
+  { ref: "Mt 11:28-29", context: "Convite de Jesus às multidões, num contexto em que muitos carregavam o peso de exigências religiosas e da vida dura." },
+  { ref: "Mt 22:37-39", context: "Jesus responde a um especialista na Lei que perguntou qual era o maior mandamento, citando Deuteronômio e Levítico." },
+  { ref: "Mt 28:19-20", context: "Palavras de Jesus ressuscitado aos onze discípulos num monte na Galileia, conhecidas como a Grande Comissão." },
+  { ref: "Jo 1:1", context: "Abertura do Evangelho de João, que ecoa o início de Gênesis e apresenta Jesus como a Palavra eterna de Deus." },
+  { ref: "Jo 1:14", context: "No prólogo do Evangelho de João, o autor anuncia que a Palavra eterna se fez ser humano em Jesus." },
+  { ref: "Jo 3:16", context: "Parte da conversa noturna de Jesus com Nicodemos, fariseu e líder judeu, sobre nascer de novo. Resume o amor de Deus pelo mundo." },
+  { ref: "Jo 8:32", context: "Jesus fala a judeus que tinham crido nele, ensinando que permanecer em sua palavra leva à verdade que liberta.", note: "Explicação: no contexto, a verdade é o ensino de Jesus e a liberdade é a libertação do pecado, não uma frase sobre conhecimento em geral." },
+  { ref: "Jo 10:10", context: "Jesus se apresenta como o bom pastor, em contraste com o ladrão que só quer explorar o rebanho." },
+  { ref: "Jo 11:25", context: "Jesus fala a Marta, irmã de Lázaro, que tinha morrido havia quatro dias, pouco antes de ressuscitá-lo." },
+  { ref: "Jo 14:6", context: "Na última ceia, Jesus responde a Tomé, que perguntou como poderiam saber o caminho para onde ele ia." },
+  { ref: "Jo 14:27", context: "Na última ceia, Jesus prepara os discípulos para sua partida e lhes deixa a sua paz." },
+  { ref: "Rm 3:23", context: "Paulo, na carta aos cristãos de Roma, conclui que judeus e não judeus estão na mesma condição diante de Deus e precisam da sua graça." },
+  { ref: "Rm 5:8", context: "Paulo explica aos romanos que o amor de Deus se mostrou na morte de Cristo, antes de qualquer mérito humano." },
+  { ref: "Rm 6:23", context: "Paulo contrasta o resultado do pecado com o presente de Deus, ao ensinar sobre a nova vida em Cristo." },
+  { ref: "Rm 8:28", context: "Paulo escreve aos cristãos de Roma sobre o sofrimento presente e a esperança futura, dentro da ação do Espírito que intercede por eles.", note: "Explicação: não diz que tudo é bom, mas que Deus age em meio a todas as coisas, inclusive as dolorosas, para o bem dos que o amam." },
+  { ref: "Rm 8:38-39", context: "Conclusão do capítulo 8 de Romanos, em que Paulo afirma que nada pode separar quem está em Cristo do amor de Deus." },
+  { ref: "Rm 12:2", context: "Paulo começa a parte prática de Romanos convidando os cristãos a oferecer a vida a Deus e a pensar de modo renovado." },
+  { ref: "1Co 13:4-7", context: "Paulo escreve a uma igreja de Corinto dividida e orgulhosa de seus dons espirituais, mostrando que sem amor nada disso tem valor.", note: "Explicação: muito lido em casamentos, o texto foi escrito primeiro sobre a convivência numa comunidade cristã em conflito." },
+  { ref: "2Co 5:17", context: "Paulo explica aos coríntios que, em Cristo, a pessoa é reconciliada com Deus e começa uma vida nova." },
+  { ref: "Gl 5:22-23", context: "Paulo escreve às igrejas da Galácia contrastando as obras da carne com o que o Espírito Santo produz na vida do cristão." },
+  { ref: "Ef 2:8-9", context: "Paulo lembra aos cristãos de Éfeso que a salvação é presente de Deus recebido pela fé, e não conquista humana." },
+  { ref: "Fp 4:6-7", context: "Paulo, preso, escreve aos filipenses convidando-os a transformar a ansiedade em oração com gratidão." },
+  { ref: "Fp 4:13", context: "Paulo, preso, agradece aos filipenses a ajuda que enviaram e conta que aprendeu a viver contente tanto na fartura quanto na necessidade.", note: "Explicação: no contexto, o versículo fala da força de Cristo para enfrentar qualquer situação com contentamento, não de conseguir qualquer conquista." },
+  { ref: "Hb 11:1", context: "Abertura do capítulo da carta aos Hebreus que relembra homens e mulheres de fé do Antigo Testamento." },
+  { ref: "Hb 13:8", context: "Nas exortações finais de Hebreus, o autor lembra os líderes que já partiram e afirma que Jesus permanece o mesmo." },
+  { ref: "Tg 1:5", context: "Tiago escreve a cristãos que enfrentavam provações, incentivando-os a pedir sabedoria a Deus com confiança." },
+  { ref: "1Pe 5:7", context: "Pedro escreve a cristãos espalhados e perseguidos, convidando-os à humildade e a confiar suas preocupações a Deus." },
+  { ref: "1Jo 1:9", context: "João escreve às comunidades cristãs sobre andar na luz, reconhecendo os próprios pecados em vez de negá-los." },
+  { ref: "1Jo 4:8", context: "João ensina às comunidades cristãs que o amor entre irmãos nasce do próprio ser de Deus." },
+  { ref: "Ap 3:20", context: "Palavra de Jesus à igreja de Laodiceia, que se julgava rica e autossuficiente, convidando-a a voltar à comunhão com ele.", note: "Explicação: a mensagem foi dirigida primeiro a uma igreja já cristã que esfriou, embora seja usada também como convite pessoal à fé." },
+  { ref: "Ap 21:4", context: "Na visão final do Apocalipse, João vê o novo céu e a nova terra, onde Deus habita com seu povo." }
+] },
+{ id: "quem-e-deus", title: "Quem Deus é", icon: "sparkle", desc: "Como a própria Bíblia descreve o caráter de Deus.", items: [
+  { ref: "Êx 3:14", context: "Na sarça ardente, Moisés pergunta a Deus que nome dizer aos israelitas escravizados no Egito, e Deus revela o seu nome." },
+  { ref: "Êx 34:6", context: "Depois do episódio do bezerro de ouro, Deus passa diante de Moisés no monte Sinai e proclama o próprio caráter." },
+  { ref: "Dt 6:4", context: "Início do Shemá, confissão de fé central de Israel, ensinada por Moisés ao povo antes de entrar na terra prometida." },
+  { ref: "Sl 90:2", context: "Salmo atribuído a Moisés que contrasta a brevidade da vida humana com a eternidade de Deus." },
+  { ref: "Sl 103:8", context: "Salmo de Davi que convida a própria alma a louvar a Deus por seu perdão e sua bondade, ecoando Êxodo 34." },
+  { ref: "Sl 145:9", context: "Hino de louvor de Davi que celebra a grandeza e a bondade de Deus para com toda a criação." },
+  { ref: "Is 6:3", context: "Na visão de seu chamado, Isaías vê o Senhor num trono no templo, e serafins proclamam a sua santidade." },
+  { ref: "Is 55:8-9", context: "Convite de Deus ao povo para voltar a ele, lembrando que os planos e o perdão dele vão além da medida humana." },
+  { ref: "Jo 4:24", context: "Jesus conversa com uma mulher samaritana junto ao poço sobre o lugar certo de adorar a Deus." },
+  { ref: "Tg 1:17", context: "Tiago escreve a cristãos em provação, lembrando que Deus é a fonte de todo bem e não muda." }
+] },
+{ id: "quem-e-jesus", title: "Quem Jesus é", icon: "cross", desc: "O que Jesus disse de si mesmo e o que os primeiros cristãos confessaram sobre ele.", items: [
+  { ref: "Jo 1:29", context: "João Batista vê Jesus se aproximando junto ao rio Jordão e o apresenta aos que estavam com ele." },
+  { ref: "Jo 8:12", context: "Jesus fala no templo de Jerusalém, provavelmente durante a festa das Cabanas, celebrada com grandes candelabros acesos." },
+  { ref: "Jo 10:11", context: "Jesus fala aos fariseus usando a imagem do pastor, em contraste com líderes que não cuidavam do povo." },
+  { ref: "Mt 16:15-16", context: "Na região de Cesareia de Filipe, Jesus pergunta aos discípulos quem eles diziam que ele era, e Pedro responde." },
+  { ref: "Mc 10:45", context: "Jesus responde aos discípulos que disputavam quem seria o maior, mostrando que a grandeza no Reino é servir." },
+  { ref: "Jo 20:28", context: "Tomé, que duvidara da ressurreição, encontra Jesus ressuscitado uma semana depois e faz esta confissão." },
+  { ref: "Fp 2:6-8", context: "Paulo pede aos filipenses que tenham a mesma atitude de Cristo e cita o que muitos estudiosos consideram um antigo hino cristão." },
+  { ref: "Cl 1:15-16", context: "Paulo escreve aos colossenses exaltando a supremacia de Cristo sobre toda a criação e todos os poderes." },
+  { ref: "1Tm 2:5", context: "Paulo orienta Timóteo sobre a oração na igreja, lembrando que Deus deseja que todos sejam salvos." },
+  { ref: "Hb 1:3", context: "Abertura da carta aos Hebreus, que apresenta o Filho como revelação final e plena de Deus." }
+] },
+{ id: "amor", title: "Sobre o amor", icon: "heart", desc: "O amor de Deus por nós e o amor que ele nos chama a viver.", items: [
+  { ref: "Jr 31:3", context: "Em meio às promessas de restauração depois do exílio, Deus lembra a Israel o seu amor que nunca acabou." },
+  { ref: "Sf 3:17", context: "O profeta Sofonias encerra seu livro anunciando a restauração de Jerusalém e a alegria de Deus com o seu povo." },
+  { ref: "Ct 8:7", context: "Perto do fim de Cântico dos Cânticos, poema sobre o amor entre um homem e uma mulher, a amada fala da força do amor." },
+  { ref: "Jo 13:34-35", context: "Na última ceia, depois de lavar os pés dos discípulos, Jesus lhes dá o novo mandamento." },
+  { ref: "Jo 15:13", context: "Na última ceia, pouco antes de sua morte, Jesus chama os discípulos de amigos e fala do maior amor." },
+  { ref: "Rm 13:10", context: "Paulo ensina aos romanos que todos os mandamentos sobre o próximo se resumem no amor." },
+  { ref: "1Co 13:13", context: "Conclusão do capítulo sobre o amor, que Paulo escreveu a uma igreja de Corinto dividida por causa dos dons espirituais." },
+  { ref: "1Jo 4:7", context: "João exorta as comunidades cristãs ao amor mútuo, mostrando que ele tem origem em Deus." },
+  { ref: "1Jo 4:18-19", context: "João ensina que quem conhece o amor de Deus pode viver sem medo do julgamento, e que nosso amor é resposta ao dele." }
+] },
+{ id: "perdao", title: "Quando preciso de perdão", icon: "pray", desc: "Para quem carrega culpa, e para quem precisa perdoar.", items: [
+  { ref: "Sl 32:5", context: "Davi conta o peso que sentiu enquanto escondia seu pecado e o alívio que veio quando o confessou a Deus." },
+  { ref: "Sl 51:10", context: "Oração de Davi depois que o profeta Natã o confrontou por seu pecado com Bate-Seba." },
+  { ref: "Sl 103:12", context: "Salmo de Davi que louva a Deus pelo perdão, com a imagem da distância entre o oriente e o ocidente." },
+  { ref: "Is 1:18", context: "Depois de denunciar a injustiça de Judá, Deus convida o povo a se acertar com ele e oferece purificação." },
+  { ref: "Mq 7:18", context: "Últimas palavras do livro de Miqueias, que celebram o Deus que perdoa e tem prazer em mostrar amor." },
+  { ref: "Lc 15:20", context: "Na parábola do filho pródigo, contada a fariseus que criticavam Jesus por receber pecadores, o pai corre ao encontro do filho." },
+  { ref: "Lc 23:34", context: "Jesus, já crucificado, ora pelos que o executavam." },
+  { ref: "Mt 6:14-15", context: "Logo após ensinar o Pai-Nosso no Sermão do Monte, Jesus comenta o pedido sobre o perdão." },
+  { ref: "Ef 4:32", context: "Paulo orienta os cristãos de Éfeso sobre a convivência, com base no perdão que receberam de Deus." },
+  { ref: "1Jo 1:9", context: "João assegura às comunidades cristãs que Deus perdoa quem reconhece os próprios pecados." }
+] },
+{ id: "comecar-o-dia", title: "Para começar o dia", icon: "clock", desc: "Palavras para ler pela manhã e entregar o dia a Deus.", items: [
+  { ref: "Sl 5:3", context: "Oração matinal de Davi, que apresenta seus pedidos a Deus logo cedo e espera a resposta." },
+  { ref: "Sl 90:14", context: "No salmo atribuído a Moisés sobre a brevidade da vida, o pedido de ser saciado pelo amor de Deus a cada manhã." },
+  { ref: "Sl 118:24", context: "Salmo de ação de graças cantado em procissão rumo ao templo, celebrando um livramento dado por Deus." },
+  { ref: "Sl 121:1-2", context: "Um dos cânticos de peregrinação, entoados pelos que subiam a Jerusalém para as festas." },
+  { ref: "Sl 143:8", context: "Oração de Davi em tempo de perseguição e angústia, pedindo direção a Deus." },
+  { ref: "Sl 19:14", context: "Oração com que Davi encerra um salmo sobre a glória de Deus na criação e na sua lei." },
+  { ref: "Is 50:4", context: "Fala do Servo do Senhor em Isaías, que é despertado por Deus a cada manhã para ouvir e consolar os cansados." },
+  { ref: "Lm 3:22-23", context: "O autor de Lamentações, em meio às ruínas de Jerusalém, encontra esperança nas misericórdias de Deus renovadas a cada manhã." },
+  { ref: "Mc 1:35", context: "Depois de um dia cheio de curas em Cafarnaum, Jesus se levanta de madrugada para orar a sós." },
+  { ref: "Mt 6:34", context: "Jesus encerra no Sermão do Monte o ensino sobre a ansiedade, convidando a viver um dia de cada vez." }
+] },
+{ id: "gratidao", title: "Para agradecer", icon: "seed", desc: "Para dar graças a Deus nos dias bons e nos difíceis.", items: [
+  { ref: "Sl 9:1", context: "Davi começa este salmo agradecendo a Deus por vitórias e pelo cuidado com os oprimidos." },
+  { ref: "Sl 100:4", context: "Salmo de ação de graças cantado por quem entrava no templo para adorar." },
+  { ref: "Sl 103:2", context: "Davi convida a própria alma a não esquecer os benefícios de Deus, como perdão, cura e redenção." },
+  { ref: "Sl 107:1", context: "Abertura de um salmo que relembra vários grupos resgatados por Deus de perigos e aflições." },
+  { ref: "Sl 136:1", context: "Salmo de louvor com refrão repetido em cada versículo, provavelmente cantado em forma responsiva no templo." },
+  { ref: "Lc 17:15-16", context: "Jesus cura dez leprosos na fronteira entre Samaria e Galileia, e apenas um, samaritano, volta para agradecer." },
+  { ref: "2Co 9:15", context: "Paulo encerra o tema da oferta para os cristãos pobres de Jerusalém agradecendo a Deus pelo dom maior." },
+  { ref: "Fp 1:3", context: "Paulo, preso, abre a carta aos filipenses agradecendo a Deus pela amizade e parceria deles." },
+  { ref: "Cl 3:17", context: "Paulo orienta os colossenses sobre a vida cristã no dia a dia, sempre acompanhada de gratidão." },
+  { ref: "1Ts 5:16-18", context: "Nas exortações finais à jovem igreja de Tessalônica, que enfrentava oposição, Paulo fala de alegria, oração e gratidão.", note: "Explicação: o texto pede gratidão em todas as circunstâncias, não por todas elas; não exige agradecer pelo próprio mal." }
+] },
+{ id: "decisoes", title: "Para decisões", icon: "compass", desc: "Sabedoria para escolher caminhos com calma e confiança.", items: [
+  { ref: "Js 24:15", context: "Já idoso, Josué reúne as tribos de Israel em Siquém e as desafia a escolher a quem servir." },
+  { ref: "Sl 25:4-5", context: "Oração de Davi pedindo a Deus orientação, perdão e proteção." },
+  { ref: "Sl 32:8", context: "Neste salmo de Davi, Deus responde a quem confessou seu pecado, prometendo instruí-lo no caminho." },
+  { ref: "Pv 2:6", context: "Um pai aconselha o filho a buscar a sabedoria como um tesouro, lembrando que ela vem de Deus." },
+  { ref: "Pv 15:22", context: "Provérbio sobre o valor de ouvir conselhos antes de agir." },
+  { ref: "Pv 16:3", context: "Parte de uma série de provérbios sobre os planos humanos e a soberania de Deus." },
+  { ref: "Pv 16:9", context: "Provérbio que equilibra o planejamento humano e a direção de Deus sobre os passos." },
+  { ref: "Is 30:21", context: "Promessa de Deus a Judá, que buscara apoio no Egito: se voltassem a ele, ouviriam a sua orientação." },
+  { ref: "Rm 12:2", context: "Paulo convida os cristãos de Roma a não se moldarem pelos padrões ao redor, para discernir a vontade de Deus." },
+  { ref: "Tg 4:13-15", context: "Tiago repreende comerciantes que faziam planos como se o futuro estivesse sob seu controle." }
+] }
+);
+
+/* Versículos para a vida — parte 2 (NVI). */
+DATA.verses.push(
+{ id: "medo", title: "Quando tenho medo", icon: "heart", desc: "Promessas de presença para quando o coração se aperta.", items: [
+  { ref: "Is 41:10", context: "Deus fala por meio de Isaías ao povo de Israel, pequeno e ameaçado por nações poderosas, garantindo que não está sozinho." },
+  { ref: "Sl 23:4", context: "No salmo atribuído a Davi, o orante se vê como ovelha conduzida pelo pastor, inclusive pelos vales mais escuros." },
+  { ref: "Sl 27:1", context: "Davi abre este salmo de confiança em meio a inimigos e ameaças, afirmando que o Senhor é sua luz e refúgio." },
+  { ref: "Js 1:9", context: "Deus fala a Josué, que acabava de assumir a liderança após a morte de Moisés, diante da difícil entrada em Canaã.", note: "Explicação: a promessa foi dada para uma missão concreta; muitos leitores a aplicam, com proveito, à presença de Deus nos desafios de hoje." },
+  { ref: "Sl 56:3-4", context: "Segundo o título, Davi compôs este salmo quando os filisteus o prenderam em Gate, enquanto fugia de Saul." },
+  { ref: "Jo 14:27", context: "Na última ceia, Jesus prepara os discípulos para sua partida e lhes deixa a sua paz como herança." },
+  { ref: "Mc 6:49-50", context: "Os discípulos remavam com vento contrário no mar da Galileia e se assustaram ao ver Jesus andando sobre as águas." },
+  { ref: "Is 43:1-2", context: "Deus fala ao povo exilado, lembrando que o criou, o resgatou e o chama pelo nome, mesmo em meio às águas e ao fogo." },
+  { ref: "2Tm 1:7", context: "Paulo, preso e perto do fim da vida, escreve ao jovem Timóteo encorajando-o a não se intimidar no seu ministério." }
+]},
+{ id: "ansiedade", title: "Quando estou ansioso", icon: "pray", desc: "Para entregar a Deus o que pesa por dentro.", items: [
+  { ref: "Fp 4:6-7", context: "Paulo escreve da prisão à igreja de Filipos, convidando-a a transformar preocupações em oração e gratidão." },
+  { ref: "1Pe 5:7", context: "Pedro escreve a cristãos dispersos que enfrentavam hostilidade, lembrando que Deus cuida deles." },
+  { ref: "Mt 6:25-26", context: "No Sermão do Monte, Jesus ensina seus ouvintes a confiar no cuidado do Pai, olhando para as aves do céu." },
+  { ref: "Mt 6:34", context: "Jesus conclui seu ensino sobre a preocupação convidando a viver um dia de cada vez.", note: "Explicação: Jesus não proíbe planejar; ele alerta contra a aflição que antecipa os problemas de amanhã." },
+  { ref: "Lc 12:25-26", context: "Jesus ensina os discípulos, depois da parábola do rico insensato, mostrando que a preocupação não acrescenta nada à vida." },
+  { ref: "Sl 94:19", context: "O salmista clama a Deus diante da injustiça dos opressores e descreve como o consolo divino acalmou sua inquietação." },
+  { ref: "Sl 55:22", context: "Davi, traído por um amigo próximo, aconselha a entregar ao Senhor o peso que não se consegue carregar sozinho." },
+  { ref: "Sl 139:23", context: "Davi termina um salmo sobre o conhecimento que Deus tem dele pedindo que o Senhor sonde também suas inquietações." }
+]},
+{ id: "cansaco", title: "Quando estou cansado", icon: "clock", desc: "Descanso e força renovada para quem não aguenta mais.", items: [
+  { ref: "Mt 11:28-30", context: "Jesus convida as multidões cansadas, sobrecarregadas também por exigências religiosas, a encontrar descanso nele." },
+  { ref: "Is 40:29-31", context: "Isaías consola o povo exilado, que se sentia esquecido, lembrando que o Criador não se cansa e renova as forças." },
+  { ref: "1Rs 19:5-7", context: "Elias, exausto e com medo após fugir da rainha Jezabel, pede para morrer; Deus responde com sono, pão e água." },
+  { ref: "Mc 6:31", context: "Os apóstolos voltam da missão e a multidão não lhes dá tempo nem de comer; Jesus os chama para descansar." },
+  { ref: "Sl 127:2", context: "Salmo atribuído a Salomão, lembra que o esforço humano sem Deus é inútil e que o descanso também é presente dele." },
+  { ref: "Sl 4:8", context: "Davi, cercado de acusações e angústia, termina o salmo deitando-se em paz porque confia no Senhor." },
+  { ref: "Gl 6:9", context: "Paulo encoraja as igrejas da Galácia a não desistir de fazer o bem, mesmo quando o fruto demora." },
+  { ref: "2Co 4:16", context: "Paulo, desgastado por perseguições e trabalho, fala aos coríntios da renovação interior que Deus opera dia após dia." }
+]},
+{ id: "luto", title: "Quando perdi alguém", icon: "cross", desc: "Consolo e esperança para o tempo da saudade.", items: [
+  { ref: "Jo 11:35", context: "Diante do túmulo de seu amigo Lázaro e do choro de Maria e dos que a acompanhavam, Jesus se comove e chora." },
+  { ref: "Jo 11:25-26", context: "Jesus fala a Marta, que acabava de perder o irmão Lázaro, pouco antes de ressuscitá-lo em Betânia." },
+  { ref: "Mt 5:4", context: "Nas bem-aventuranças do Sermão do Monte, Jesus declara que os que choram receberão consolo." },
+  { ref: "Sl 34:18", context: "Davi, em um salmo de gratidão após um livramento, afirma que Deus se aproxima dos que estão quebrados." },
+  { ref: "1Ts 4:13-14", context: "Paulo responde aos tessalonicenses, aflitos com a morte de irmãos na fé, apontando para a ressurreição de Jesus.", note: "Explicação: Paulo não proíbe a tristeza; ele diz que o cristão se entristece, mas com esperança." },
+  { ref: "Ap 21:4", context: "Na visão final do Apocalipse, João vê a nova criação, onde Deus mesmo põe fim à morte e ao choro." },
+  { ref: "2Co 1:3-4", context: "Paulo abre a segunda carta aos coríntios louvando a Deus pela consolação recebida em grandes aflições." },
+  { ref: "Sl 30:5", context: "Davi celebra a Deus por tê-lo livrado de uma situação de morte, lembrando que o choro da noite dá lugar à alegria." }
+]},
+{ id: "sofrimento", title: "No sofrimento", icon: "heart", desc: "Para atravessar a dor sem soltar a mão de Deus.", items: [
+  { ref: "Sl 13:1-2", context: "Davi se queixa abertamente a Deus por se sentir esquecido; o salmo mostra que é legítimo perguntar até quando." },
+  { ref: "Sl 147:3", context: "Salmo de louvor pela restauração de Jerusalém após o exílio, celebrando o Deus que cura os quebrantados." },
+  { ref: "Rm 8:18", context: "Paulo escreve aos cristãos de Roma comparando os sofrimentos presentes com a glória futura prometida por Deus." },
+  { ref: "Rm 8:28", context: "Paulo fala aos romanos do Espírito que intercede em nossas fraquezas e da ação de Deus em meio a tudo.", note: "Explicação: o texto não diz que todo sofrimento é bom em si, mas que Deus age em todas as coisas para o bem dos seus." },
+  { ref: "2Co 12:9", context: "Paulo conta aos coríntios que pediu três vezes a Deus para tirar um espinho na carne e recebeu esta resposta." },
+  { ref: "Is 53:3", context: "Isaías descreve o Servo sofredor, que os cristãos reconhecem em Jesus, como alguém familiarizado com a dor." },
+  { ref: "Jo 16:33", context: "Na última noite antes da cruz, Jesus avisa os discípulos de que terão aflições, mas que ele venceu o mundo." },
+  { ref: "1Pe 5:10", context: "Pedro encerra sua carta a cristãos que sofriam hostilidade prometendo que Deus os restaurará." },
+  { ref: "Jó 42:5", context: "Depois de muito sofrimento e de longas queixas a Deus, Jó reconhece que agora o conhece de modo pessoal." }
+]},
+{ id: "solidao", title: "Quando me sinto só", icon: "users", desc: "Deus não abandona, mesmo quando todos parecem distantes.", items: [
+  { ref: "Hb 13:5", context: "O autor de Hebreus retoma a promessa feita a Israel e a Josué para mostrar aos leitores que Deus nunca os abandona." },
+  { ref: "Sl 27:10", context: "No mesmo salmo de confiança, Davi afirma que, mesmo na pior rejeição, o Senhor o acolhe." },
+  { ref: "Sl 25:16", context: "Davi ora em meio a aflições e inimigos, confessando a Deus que se sente sozinho." },
+  { ref: "Sl 142:4-5", context: "Segundo o título, Davi orou assim quando estava escondido numa caverna, fugindo de Saul." },
+  { ref: "Is 49:15", context: "Jerusalém se queixava de ter sido esquecida por Deus no exílio; ele responde com a imagem de uma mãe." },
+  { ref: "Sl 139:7-10", context: "Davi medita sobre a presença de Deus, que o alcança em qualquer lugar onde estiver." },
+  { ref: "Jo 14:18", context: "Jesus promete aos discípulos, na última ceia, que não os deixará desamparados após sua partida." },
+  { ref: "Mt 28:20", context: "Jesus ressuscitado envia os discípulos a todas as nações e promete estar com eles sempre." },
+  { ref: "Sl 68:6", context: "Salmo de Davi que celebra Deus como defensor dos órfãos, das viúvas e dos que estão sós." }
+]},
+{ id: "esperanca", title: "Para ter esperança", icon: "sparkle", desc: "Razões para olhar adiante com confiança.", items: [
+  { ref: "Lm 3:22-23", context: "Em meio ao lamento pela destruição de Jerusalém, o autor se lembra da fidelidade de Deus que se renova a cada manhã." },
+  { ref: "Jr 29:11", context: "Jeremias envia uma carta aos judeus exilados na Babilônia, que ficariam lá setenta anos, anunciando um futuro.", note: "Explicação: a promessa foi feita ao povo exilado e não garante prosperidade individual imediata; revela, porém, o caráter de Deus." },
+  { ref: "Rm 15:13", context: "Paulo encerra uma seção da carta aos romanos com esta bênção, pedindo que transbordem de esperança." },
+  { ref: "Hb 6:19", context: "O autor de Hebreus compara a esperança em Cristo a uma âncora firme para leitores tentados a desistir." },
+  { ref: "Rm 8:24-25", context: "Paulo explica aos romanos que a esperança cristã aguarda com paciência o que ainda não se vê." },
+  { ref: "1Pe 1:3", context: "Pedro abre sua carta a cristãos dispersos louvando a Deus pela esperança viva nascida da ressurreição." },
+  { ref: "Sl 42:5-6", context: "O salmista, longe do templo e abatido, conversa com a própria alma e a convida a esperar em Deus." },
+  { ref: "Rm 5:3-5", context: "Paulo descreve aos romanos como as tribulações, nas mãos de Deus, produzem uma esperança que não decepciona." }
+]},
+{ id: "fe", title: "Quando a fé vacila", icon: "seed", desc: "Para quem duvida e ainda assim quer crer.", items: [
+  { ref: "Mc 9:24", context: "O pai de um menino atormentado pede ajuda a Jesus e confessa, com honestidade, fé e dúvida ao mesmo tempo." },
+  { ref: "Mt 14:31", context: "Pedro começa a andar sobre as águas, tem medo do vento e afunda; Jesus o segura imediatamente." },
+  { ref: "Lc 22:32", context: "Na última ceia, Jesus avisa Pedro de que ele o negaria, mas que já havia orado por sua fé." },
+  { ref: "Lc 17:5-6", context: "Os apóstolos pedem a Jesus que aumente a fé deles, e ele responde com a imagem da semente de mostarda.", note: "Explicação: o ponto não é a quantidade de fé, mas em quem ela está posta." },
+  { ref: "Jo 20:29", context: "Tomé duvidou da ressurreição até ver Jesus; o Senhor o acolhe e fala dos que creriam sem ver." },
+  { ref: "Hb 11:1", context: "O autor de Hebreus abre a galeria de pessoas de fé do Antigo Testamento com esta definição." },
+  { ref: "Hb 12:2", context: "Depois de lembrar os exemplos de fé, o autor convida a fixar os olhos em Jesus, que sustenta a fé do início ao fim." },
+  { ref: "Rm 10:17", context: "Paulo explica aos romanos que a fé nasce de ouvir a mensagem sobre Cristo." }
+]},
+{ id: "oracao", title: "Sobre a oração", icon: "pray", desc: "Como conversar com Deus com simplicidade e confiança.", items: [
+  { ref: "Mt 6:6", context: "No Sermão do Monte, Jesus critica a oração feita para ser vista e convida a orar em secreto ao Pai." },
+  { ref: "Mt 6:7-8", context: "Jesus ensina que a oração não depende de muitas palavras, porque o Pai já conhece nossas necessidades." },
+  { ref: "Mt 6:9-12", context: "Jesus ensina aos discípulos o modelo de oração conhecido como Pai-Nosso, que continua até o versículo 13." },
+  { ref: "Mt 7:7-8", context: "Ainda no Sermão do Monte, Jesus encoraja a pedir, buscar e bater com a confiança de filhos." },
+  { ref: "Rm 8:26", context: "Paulo consola os romanos: quando não sabem como orar, o Espírito Santo intercede por eles." },
+  { ref: "1Ts 5:16-18", context: "Paulo encerra a carta aos tessalonicenses com conselhos breves sobre alegria, oração e gratidão." },
+  { ref: "Lc 18:1", context: "Lucas apresenta a parábola da viúva persistente explicando que seu propósito era ensinar a não desanimar na oração." },
+  { ref: "Mt 26:39", context: "No Getsêmani, angustiado na véspera da cruz, Jesus ora com sinceridade e entrega sua vontade ao Pai." },
+  { ref: "Sl 62:8", context: "Davi convida o povo a confiar em Deus em todo tempo e a abrir diante dele o coração." },
+  { ref: "Mc 1:35", context: "Depois de um dia cheio de curas em Cafarnaum, Jesus se levanta de madrugada para orar sozinho." }
+]},
+{ id: "proximo", title: "Para amar o próximo", icon: "users", desc: "O amor que se mostra em gestos concretos.", items: [
+  { ref: "Mc 12:30-31", context: "Um mestre da lei pergunta a Jesus qual é o maior mandamento; ele une o amor a Deus e ao próximo." },
+  { ref: "Lc 10:36-37", context: "Jesus conclui a parábola do bom samaritano devolvendo ao perito na lei a pergunta sobre quem é o próximo." },
+  { ref: "Jo 13:34-35", context: "Depois de lavar os pés dos discípulos, Jesus lhes dá o mandamento de amar como ele amou." },
+  { ref: "1Co 13:4-7", context: "Paulo escreve aos coríntios, divididos e competitivos, descrevendo como o amor se comporta.", note: "Explicação: muito lido em casamentos, o texto foi escrito primeiro sobre a convivência na igreja." },
+  { ref: "Ef 4:32", context: "Paulo orienta os efésios sobre a nova vida em Cristo, que inclui bondade e perdão mútuo." },
+  { ref: "Gl 6:2", context: "Paulo pede às igrejas da Galácia que ajudem quem está caído ou sobrecarregado." },
+  { ref: "Mt 25:40", context: "Na parábola do juízo final, Jesus se identifica com os famintos, doentes, estrangeiros e presos." },
+  { ref: "Rm 12:15", context: "Paulo descreve aos romanos a vida em comunidade, marcada pela empatia com as alegrias e dores dos outros." },
+  { ref: "1Jo 4:20", context: "João escreve às comunidades lembrando que o amor a Deus se prova no amor ao irmão." }
+]},
+{ id: "familia", title: "Para a família", icon: "users", desc: "Sabedoria para o lar e para os laços que importam.", items: [
+  { ref: "Js 24:15", context: "Já idoso, Josué reúne as tribos em Siquém e as desafia a escolher a quem servir, declarando a escolha de sua casa." },
+  { ref: "Dt 6:6-7", context: "Moisés ensina Israel, antes de entrar em Canaã, a transmitir a fé aos filhos no dia a dia." },
+  { ref: "Sl 127:1", context: "Salmo atribuído a Salomão, lembra que a casa e a família dependem do Senhor para ficar de pé." },
+  { ref: "Êx 20:12", context: "Entre os Dez Mandamentos dados no Sinai, este trata do respeito aos pais e vem acompanhado de promessa." },
+  { ref: "Ef 6:4", context: "Paulo, ao falar das relações em casa, dirige-se aos pais pedindo que não provoquem os filhos." },
+  { ref: "Ef 4:2-3", context: "Paulo pede aos efésios humildade e paciência para preservar a unidade, princípio que vale também para o lar." },
+  { ref: "Rt 1:16", context: "Rute, viúva moabita, decide ficar com a sogra Noemi, também viúva, e acompanhá-la de volta a Belém.", note: "Explicação: o texto é muito usado em casamentos, mas no original expressa a lealdade de uma nora à sogra." },
+  { ref: "Pv 22:6", context: "Provérbio da coleção de Salomão sobre a importância da formação recebida na infância.", note: "Explicação: provérbios expressam sabedoria geral, não garantias absolutas sobre o futuro de cada filho." },
+  { ref: "Sl 133:1", context: "Cântico de peregrinação, cantado a caminho de Jerusalém, celebrando a alegria de viver unidos." },
+  { ref: "Lc 15:20", context: "Na parábola do filho pródigo, Jesus descreve o pai que corre ao encontro do filho que volta para casa." }
+]},
+{ id: "sabedoria", title: "Para ter sabedoria", icon: "compass", desc: "Discernimento para decisões grandes e pequenas.", items: [
+  { ref: "Tg 1:5", context: "Tiago escreve a cristãos em provações e os encoraja a pedir sabedoria a Deus, que dá com generosidade." },
+  { ref: "Pv 3:5-6", context: "No livro de Provérbios, um pai instrui o filho a confiar no Senhor mais do que no próprio entendimento." },
+  { ref: "Pv 9:10", context: "Em Provérbios, a sabedoria personificada convida os inexperientes a aprender, começando pela reverência a Deus.", note: "Explicação: temor do Senhor indica reverência e confiança, não pavor." },
+  { ref: "1Rs 3:9", context: "O jovem rei Salomão, convidado por Deus em sonho a pedir o que quisesse, pede um coração com discernimento." },
+  { ref: "Sl 90:12", context: "Na oração atribuída a Moisés, a brevidade da vida leva a pedir sabedoria para viver bem os dias." },
+  { ref: "Tg 3:17", context: "Tiago contrasta a sabedoria que vem do alto com a inveja e a ambição que geram confusão." },
+  { ref: "Sl 119:105", context: "No longo salmo dedicado à Palavra de Deus, o salmista a compara a uma lâmpada para o caminho." },
+  { ref: "Tg 1:19", context: "Tiago dá conselhos práticos sobre ouvir mais, falar menos e controlar a ira." },
+  { ref: "Sl 32:8", context: "Depois de confessar seu pecado e ser perdoado, Davi ouve a promessa de Deus de instruí-lo e guiá-lo." }
+]}
+);
+
 
 /* ---------- Introduções dos livros ---------- */
 DATA.bookIntros = {};
@@ -12548,7 +12860,7 @@ const dayIndex = () => { const d = new Date(); return Math.floor((Date.UTC(d.get
 const pickDay = (arr, salt = 0) => arr.length ? arr[(dayIndex() + salt) % arr.length] : null;
 
 function homeVerse() {
-  const ref = pickDay(DAILY), r = parseRef(ref); if (!r) return "";
+  const P = DATA.verses?.find(g => g.id === "principais"), ref = pickDay(P ? P.items.map(x => x.ref) : DAILY), r = parseRef(ref); if (!r) return "";
   const vs = chText(r.book, r.ch); if (!vs) return "";
   const a = r.v, z = r.vEnd || r.v;
   const txt = vs.slice(a - 1, z).map(t => verseHTML(t)).join(" ");
@@ -13559,11 +13871,42 @@ function taleParagraph(p) {
 V.tale = () => {
   const N = DATA.narrative || [], ST = Object.fromEntries(DATA.story.map(s => [s.id, s]));
   return {
-    title: "Contando a História", crumbs: [["#/", "Início"], [null, "Contando a História"]],
+    title: "Contando a História", crumbs: [["Início", "#/"], ["Contando a História"]],
     toc: N.map((n, i) => ({ id: "cap-" + n.id, label: `${i + 1}. ${n.title}` })),
     html: `<header class="tale-head"><p class="eyebrow">A vida de Jesus · ${N.length} capítulos</p><h1 tabindex="-1">Contando a História</h1>
       <p class="lede">A história de Jesus contada do começo ao fim, como um livro. As citações em destaque trazem o texto exato da NVI, e cada capítulo indica onde ler os episódios na Bíblia.</p></header>
       <div class="tale">${N.map((n, i) => `<section class="sec tale-ch" id="cap-${n.id}" aria-labelledby="h-cap-${n.id}"><p class="tale-n">Capítulo ${i + 1}</p><h2 id="h-cap-${n.id}">${esc(n.title)}</h2>${ST[n.id]?.subtitle ? `<p class="tale-sub">${esc(ST[n.id].subtitle)}</p>` : ""}${n.paragraphs.map(taleParagraph).join("")}<p class="tale-more"><a href="#/historia-de-jesus?s=cap-${n.id}">Ver este capítulo em telas →</a></p></section>`).join("")}</div>`
+  };
+};
+/* Versículos para a vida: grupos por necessidade, cada versículo com contexto */
+function verseCard(it) {
+  const r = parseRef(it.ref); if (!r) return "";
+  const vs = chText(r.book, r.ch) || [], a = r.v, z = r.vEnd || r.v;
+  const txt = vs.slice(a - 1, z).map((t, i) => (z > a ? `<sup>${a + i}</sup>` : "") + verseHTML(t)).join(" ");
+  return `<article class="vc glass"><blockquote class="vc-q">${txt}</blockquote><p class="vc-ref">${esc(refLabel(r))}</p>
+    <p class="vc-ctx">${icon("info")}<span>${inl(it.context)}</span></p>${it.note ? `<p class="vc-note">${icon("alert")}<span><strong>Leia no contexto:</strong> ${inl(it.note)}</span></p>` : ""}
+    <div class="vc-act"><a class="btn sm" href="${refUrl(r)}">${icon("book")}Ler o capítulo</a><button type="button" class="btn sm" data-hv-share="${esc(it.ref)}">${icon("share")}Compartilhar</button><button type="button" class="btn sm" data-vmem aria-pressed="false">${icon("sparkle")}Memorizar</button></div></article>`;
+}
+V.verses = id => {
+  const G = DATA.verses || [], base = [["Início", "#/"], ["Versículos para a vida", "#/versiculos"]];
+  if (id) {
+    const g = G.find(x => x.id === id); if (!g) return V.notFound();
+    const i = G.indexOf(g), prev = G[i - 1], next = G[i + 1];
+    return {
+      title: g.title, crumbs: [...base, [g.title]],
+      html: `<header class="vg-head"><p class="eyebrow">Versículos para a vida · ${g.items.length} versículos</p><h1 tabindex="-1">${esc(g.title)}</h1><p class="lede">${esc(g.desc)}</p></header>
+      <div class="vc-list">${g.items.map(verseCard).join("")}</div>
+      <nav class="pager" aria-label="Outros grupos">${prev ? `<a class="prev" href="#/versiculos/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="#/versiculos"><small>Índice</small><span>Todos os grupos</span></a>${next ? `<a class="next" href="#/versiculos/${next.id}" rel="next"><small>Próximo</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
+    };
+  }
+  const card = g => `<a class="vg-card glass" href="#/versiculos/${g.id}"><span class="hp-ic">${icon(g.icon)}</span><strong>${esc(g.title)}</strong><span>${esc(g.desc)}</span><small>${g.items.length} versículos</small></a>`;
+  const [top, ...rest] = G;
+  return {
+    title: "Versículos para a vida", crumbs: [["Início", "#/"], ["Versículos para a vida"]],
+    html: `<header class="vg-head"><p class="eyebrow">${G.reduce((s, g) => s + g.items.length, 0)} versículos · NVI</p><h1 tabindex="-1">Versículos para a vida</h1>
+      <p class="lede">Encontre a palavra certa para o que você está vivendo. Cada versículo traz o texto da NVI e uma explicação curta de quem disse, para quem e em que situação.</p></header>
+      ${top ? `<a class="vg-top glass" href="#/versiculos/${top.id}"><span class="hp-ic">${icon(top.icon)}</span><span><strong>${esc(top.title)}</strong><span>${esc(top.desc)}</span></span>${icon("right")}</a>` : ""}
+      <h2 class="vg-h">O que você está vivendo?</h2><div class="vg-grid">${rest.map(card).join("")}</div>`
   };
 };
 V.story = () => {
@@ -13571,8 +13914,7 @@ V.story = () => {
   return {
     title: "História de Jesus", crumbs: [["Início", "#/"], ["História de Jesus"]], story: true,
     toc: [{ id: "inicio", label: "Início" }, ...all.map(c => ({ id: "cap-" + c.id, label: `${c.n}. ${c.title}` }))],
-    html: `<div class="st-progress" aria-hidden="true"><span id="stBar"></span></div>
-      <section class="st-cover" id="inicio">
+    html: `      <section class="st-cover" id="inicio">
         <p class="eyebrow">História de Jesus</p><h1 tabindex="-1">A história de Jesus</h1>
         <p class="lede">Da eternidade à promessa de volta: a vida de Jesus contada em ${all.length} capítulos, com os quatro Evangelhos lado a lado, as profecias cumpridas e os lugares no mapa. Leia do começo ao fim, como um livro.</p>
         ${all.length ? `<ol class="st-index">${all.map(c => `<li><a href="#/historia-de-jesus?s=cap-${c.id}" data-sec="cap-${c.id}"><span class="st-in">${c.n}</span><span><strong>${esc(c.title)}</strong><small>${esc(c.subtitle)}</small></span></a></li>`).join("")}</ol>
@@ -13608,6 +13950,7 @@ function storyProgress() {
   const bar = $("#stBar"); if (!bar) return;
   const h = document.documentElement, max = h.scrollHeight - innerHeight;
   bar.style.width = (max > 0 ? Math.min(100, scrollY / max * 100) : 0) + "%";
+  bar.parentNode.classList.toggle("off", max < innerHeight * .5 || document.documentElement.classList.contains("map-full"));
 }
 window.addEventListener("scroll", storyProgress, { passive: true });
 
@@ -14375,7 +14718,7 @@ function bindSearch(form) {
 /* menu organizado por módulos */
 const NAVG = [
   [null, [["#/", "home", "Início", "home"]]],
-  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/oracoes", "pray", "Orações", "oracoes"]]],
+  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/oracoes", "pray", "Orações", "oracoes"]]],
   ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/contando-a-historia", "scroll", "Contando a História", "contando-a-historia"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ["#/eu-sou/eusou", "sparkle", "Os “Eu sou”", "obras-eusou"], ["#/eu-sou/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/eu-sou/milagres", "fish", "Milagres", "obras-milagres"]]],
   ["Pessoas, lugares e tempo", [["#/personagens", "users", "Personagens", "personagens"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"]]],
   ["Estudar", [["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ["#/glossario", "glossary", "Glossário", "glossario"]]],
@@ -14481,6 +14824,7 @@ function route() {
   else if (a === "jesus") view = V.jesus(r.q.get("b"));
   else if (a === "historia-de-jesus") view = V.story();
   else if (a === "contando-a-historia") view = V.tale();
+  else if (a === "versiculos") view = V.verses(b);
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
   else if (a === "personagens") { const pp = b && PERSON()[b]; view = b ? (pp ? V.person(pp) : V.notFound()) : V.people(); }
   else if (a === "eu-sou") { section = "obras-" + (COLL[b] ? b : "eusou"); const k = COLL[b] ? b : "eusou", x = c && DATA.collections[k].find(y => y.id === c); view = c ? (x ? V.collItem(k, x) : V.notFound()) : V.collections(k); }
@@ -14502,7 +14846,7 @@ function render(view, r, section, cur) {
   document.title = view.title === "Início" ? "Raízes — Conheça Jesus mais de perto" : `${view.title} · Raízes`;
   destroyMap(); JV.j = null; ttsStop(); if (!view.reader) setFocus(false); document.documentElement.classList.remove("bars-hidden");
   document.documentElement.classList.toggle("map-full", !!view.full);
-  main.innerHTML = `<div class="page ${view.reader ? "reader" : ""}${view.full ? " full" : ""} fade">${view.full ? "" : modNav(section)}${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
+  main.innerHTML = `<div class="page ${view.reader ? "reader" : ""}${view.full ? " full" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
   $("#shell").classList.toggle("has-toc", hasToc);
   const tocList = hasToc ? `<ol>${view.toc.map(t => `<li><a href="#${r.path}?s=${t.id}" data-sec="${t.id}">${t.letter ? `<span class="l" aria-hidden="true">${t.letter}</span>` : ""}${esc(t.label)}</a></li>`).join("")}</ol>` : "";
   $("#toc").innerHTML = hasToc ? `<p class="toc-title" id="tocTitle">Nesta página</p><nav aria-labelledby="tocTitle">${tocList}</nav>` : "";
@@ -14632,6 +14976,13 @@ function selectSeg(btn, focus) {
 }
 
 document.addEventListener("click", e => {
+  const vmem = e.target.closest("[data-vmem]");
+  if (vmem) { const q = vmem.closest(".vc").querySelector(".vc-q"), on = vmem.getAttribute("aria-pressed") !== "true";
+    if (!q.dataset.orig) q.dataset.orig = q.innerHTML;
+    if (on) { let n = 0; const walk = el => [...el.childNodes].forEach(nd => { if (nd.nodeType === 3) { const span = document.createElement("span"); span.innerHTML = nd.textContent.split(/(\s+)/).map(w => /\p{L}{3,}/u.test(w) && ++n % 3 === 0 ? `<button type="button" class="mw" aria-label="Revelar palavra">${esc(w)}</button>` : esc(w)).join(""); nd.replaceWith(span); } else if (nd.nodeName !== "SUP") walk(nd); }); walk(q); }
+    else q.innerHTML = q.dataset.orig;
+    vmem.setAttribute("aria-pressed", String(on)); return; }
+  const mw = e.target.closest(".mw"); if (mw) { mw.classList.add("shown"); return; }
   const hs = e.target.closest("[data-hv-share]");
   if (hs) { const r = parseRef(hs.dataset.hvShare), vs = chText(r.book, r.ch), t = vs.slice(r.v - 1, r.vEnd || r.v).join(" ") + `\n— ${refLabel(r)} (NVI)`, url = location.href.split("#")[0] + refUrl(r);
     if (navigator.share) navigator.share({ title: refLabel(r), text: t, url }).catch(() => {}); else copyText(t + "\n" + url).then(ok => toast(ok ? "Versículo copiado" : "Não foi possível copiar")); return; }

@@ -24,7 +24,8 @@
   --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --body-font:var(--sans);
   --measure:68ch;
-  --header-h:60px;
+  --safe-top:env(safe-area-inset-top, 0px);
+  --header-h:calc(60px + var(--safe-top));
   --ease:cubic-bezier(.2,.8,.2,1);
   color-scheme:light;
 }
@@ -96,7 +97,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 
 /* ============================ HEADER ============================ */
 .top{
-  position:sticky;top:0;z-index:40;height:var(--header-h);
+  position:sticky;top:0;z-index:40;height:var(--header-h);padding-top:var(--safe-top)!important;
   display:flex;align-items:center;gap:12px;padding:0 var(--s);
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
   border-bottom:1px solid var(--line);
@@ -460,7 +461,7 @@ dialog::backdrop{background:rgba(10,14,12,.32);-webkit-backdrop-filter:blur(4px)
 .side-close{display:none;margin:0 0 8px auto}
 .side-top{display:flex;align-items:center}
 @media (max-width:640px){
-  :root{--header-h:56px}
+  :root{--header-h:calc(56px + var(--safe-top))}
   .top{gap:6px;padding:0 10px}
   .brand-text{display:none}
   .field kbd{display:none}
@@ -1021,7 +1022,7 @@ button.cert:hover{background:var(--primary-soft)}
 [hidden]{display:none!important}
 
 /* ============================ HISTÓRIA DE JESUS ============================ */
-.st-progress{position:fixed;left:0;right:0;top:var(--header-h);height:3px;z-index:39;background:transparent;pointer-events:none}
+.st-progress{position:fixed;left:0;right:0;top:var(--header-h);transition:opacity .2s;height:3px;z-index:39;background:transparent;pointer-events:none}
 .st-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--gold));transition:width .1s linear}
 .st-cover{min-height:calc(100vh - var(--header-h) - 60px);display:flex;flex-direction:column;justify-content:center;padding:calc(var(--s)*2) 0;scroll-margin-top:var(--header-h)}
 .st-cover h1{font-size:clamp(2.6rem,1.6rem + 4vw,4.4rem);font-weight:400;letter-spacing:-.02em;margin-bottom:12px}
@@ -1262,7 +1263,7 @@ a.vd-link:hover{border-color:var(--primary)}
 .top,.bottom-nav{transition:transform .3s var(--ease)}
 :root.bars-hidden .top{transform:translateY(-100%)}
 :root.bars-hidden .bottom-nav{transform:translateY(110%)}
-:root.bars-hidden .rbar{top:8px}
+:root.bars-hidden .rbar{top:calc(8px + var(--safe-top))}
 .rbar{transition:top .3s var(--ease)}
 :root.focus .top,:root.focus .bottom-nav,:root.focus .side,:root.focus .crumbs,:root.focus .rbar,:root.focus .toc,:root.focus .fab{display:none!important}
 :root.focus .shell,:root.focus .shell.has-toc{grid-template-columns:minmax(0,1fr)!important}
@@ -1435,3 +1436,35 @@ a.vd-link:hover{border-color:var(--primary)}
 .tale-q sup{font-style:normal;font-size:.62em;color:var(--ink-3);margin-right:2px}
 .tale-q cite{display:block;margin-top:6px;font:600 .8rem var(--sans);font-style:normal}
 .tale p.tale-more{font:500 .88rem var(--sans)}
+
+.st-progress.off{opacity:0}
+:root.bars-hidden .st-progress{top:var(--safe-top)}
+/* faixa da barra de status do iPhone (área segura) sempre coberta */
+html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top);background:var(--bg,#0f1a16);z-index:60;pointer-events:none}
+
+.vg-head{max-width:760px}
+.vg-top{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:18px;text-decoration:none;color:var(--ink);margin:6px 0 24px;border-color:var(--accent)}
+.vg-top>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
+.vg-top strong{font-family:var(--serif);font-size:1.25rem}
+.vg-top>span:nth-child(2)>span{color:var(--muted);font-size:.92rem}
+.vg-top>svg{width:18px;height:18px;opacity:.6}
+.vg-h{font-family:var(--serif);font-size:1.4rem;margin:0 0 12px}
+.vg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.vg-card{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:16px;text-decoration:none;color:var(--ink)}
+.vg-card strong{font-family:var(--serif);font-size:1.1rem}
+.vg-card>span:not(.hp-ic){color:var(--muted);font-size:.88rem;line-height:1.4}
+.vg-card small{margin-top:auto;padding-top:6px;color:var(--ink-3);font-size:.75rem}
+.vg-card .hp-ic,.vg-top .hp-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft,rgba(127,127,127,.15));color:var(--accent);flex:none}
+.vc-list{display:grid;gap:14px;max-width:760px}
+.vc{padding:20px 22px;border-radius:18px}
+.vc-q{margin:0;font-family:var(--serif);font-size:1.18rem;line-height:1.7}
+.vc-q sup{font-size:.6em;color:var(--ink-3);margin-right:2px}
+.vc-ref{font:600 .82rem var(--sans);color:var(--gold);margin:6px 0 12px}
+.vc-ctx,.vc-note{display:flex;gap:8px;font-size:.9rem;line-height:1.5;color:var(--ink-2);margin:0 0 8px}
+.vc-ctx svg,.vc-note svg{width:16px;height:16px;flex:none;margin-top:3px}
+.vc-note{padding:10px 12px;border-radius:10px;background:var(--accent-soft,rgba(127,127,127,.1))}
+.vc-note svg{color:var(--gold)}
+.vc-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vc-act [aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mw{font:inherit;color:transparent;background:var(--line-2);border:0;border-radius:4px;padding:0 2px;cursor:pointer}
+.mw.shown{color:inherit;background:transparent}
