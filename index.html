@@ -327,10 +327,10 @@ a.gl:hover,a.th:hover{color:var(--primary)}
   font-size:.92rem;cursor:pointer;min-width:0}
 .picker .grow{flex:1}
 .ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;margin:0 0 var(--s)}
-.ch-grid a{height:46px;display:grid;place-items:center;border-radius:var(--radius);text-decoration:none;color:var(--ink-2);font-variant-numeric:tabular-nums;
+.ch-grid a,.ch-grid button{height:46px;display:grid;place-items:center;border-radius:var(--radius);text-decoration:none;color:var(--ink-2);font-variant-numeric:tabular-nums;
   border:1px solid var(--line);background:var(--glass);position:relative;font-weight:500}
 .ch-grid a.ready{color:var(--primary);border-color:var(--primary);background:var(--primary-soft);font-weight:600}
-.ch-grid a:hover{border-color:var(--primary);color:var(--ink)}
+.ch-grid a:hover,.ch-grid button:hover{border-color:var(--primary);color:var(--ink)}
 
 /* navegação anterior/próximo */
 .pager{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:calc(var(--s)*3);padding-top:var(--s);border-top:1px solid var(--line)}
@@ -351,7 +351,7 @@ a.gl:hover,a.th:hover{color:var(--primary)}
 
 /* ============================ HOME ============================ */
 .home-hero{padding:calc(var(--s)*2) 0 calc(var(--s)*2.5);text-align:left}
-.home-hero h1{font-size:clamp(2.6rem,1.6rem + 4vw,4.2rem);font-weight:400;letter-spacing:-.025em;margin-bottom:12px}
+.home-hero h1{margin-bottom:12px}
 .home-hero h1 em{color:var(--primary);font-style:italic}
 .home-hero .lede{max-width:56ch;margin-bottom:calc(var(--s)*1.5)}
 .hint{margin-top:10px;font-size:.84rem;color:var(--ink-3)}
@@ -1049,7 +1049,7 @@ button.cert:hover{background:var(--primary-soft)}
 .st-progress{position:fixed;left:0;right:0;top:var(--header-h);transition:opacity .2s;height:3px;z-index:39;background:transparent;pointer-events:none}
 .st-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--gold));transition:width .1s linear}
 .st-cover{min-height:calc(100vh - var(--header-h) - 60px);display:flex;flex-direction:column;justify-content:center;padding:calc(var(--s)*2) 0;scroll-margin-top:var(--header-h)}
-.st-cover h1{font-size:clamp(2.6rem,1.6rem + 4vw,4.4rem);font-weight:400;letter-spacing:-.02em;margin-bottom:12px}
+
 .st-cover .lede{max-width:62ch}
 .st-index{list-style:none;margin:calc(var(--s)*1.5) 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .st-index a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--line);background:var(--glass);text-decoration:none;color:var(--ink)}
@@ -1238,8 +1238,14 @@ button.cert:hover{background:var(--primary-soft)}
 .vmark{display:inline-grid;place-items:center;width:20px;height:20px;margin:0 2px;padding:0;vertical-align:.1em;border:0;border-radius:50%;background:var(--gold-soft);color:var(--gold);cursor:pointer;opacity:.75}
 .vmark svg{width:12px;height:12px}
 .vmark:hover,.vmark:focus-visible{opacity:1;background:var(--gold);color:#fff}
-.wj{color:#B03A2E}
-:root[data-theme="dark"] .wj{color:#E58A7E}
+:root{--wj:#B03A2E}
+:root[data-theme="dark"]{--wj:#E58A7E}
+:root[data-redc="wine"]{--wj:#8E2442} :root[data-theme="dark"][data-redc="wine"]{--wj:#E08AA2}
+:root[data-redc="gold"]{--wj:#9A6F1E} :root[data-theme="dark"][data-redc="gold"]{--wj:#E2BE6E}
+:root[data-redc="blue"]{--wj:#2B5C9E} :root[data-theme="dark"][data-redc="blue"]{--wj:#8DB6EC}
+:root[data-redc="green"]{--wj:#2D7A4F} :root[data-theme="dark"][data-redc="green"]{--wj:#86CFA1}
+:root[data-redc="purple"]{--wj:#6B3FA0} :root[data-theme="dark"][data-redc="purple"]{--wj:#C3A3EC}
+.wj{color:var(--wj)}
 .rbody .v.speaking{background:var(--primary-soft);box-shadow:inset 3px 0 0 var(--primary)}
 .rplaces{display:flex;align-items:center;gap:6px;margin:0 auto 1.2em;padding:6px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass);font:500 .82rem var(--sans);color:var(--ink-2);cursor:pointer}
 .rplaces:hover{border-color:var(--primary);color:var(--primary)}
@@ -1403,7 +1409,7 @@ a.vd-link:hover{border-color:var(--primary)}
 .pnote p:last-child{margin:0;font-size:.88rem;line-height:1.9}
 .pnote .kind{margin:0 4px 0 0}
 .person-head{display:flex;gap:18px;align-items:center}
-.person-head h1{margin:2px 0 4px}
+
 .pmeaning{margin:0;color:var(--ink-2);font-family:var(--serif);font-size:1.05rem}
 .person-hero{padding:24px 26px;border-radius:20px;margin-bottom:18px}
 .ph-sum p{font-family:var(--serif);font-size:1.12rem;line-height:1.65;margin:6px 0 0}
@@ -1530,6 +1536,44 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top
 .letter-note{margin-top:14px}
 :root.focus .letter-head .tale-tools{display:none}
 @media (max-width:600px){.letter{padding:22px 18px}}
+/* menu lateral: no celular vira painel de módulos; no computador mantém a lista compacta */
+.side-close{display:none}
+.nav-main .nm-ic{display:inline-flex}
+.nav-main .nm-t{display:inline}
+.nav-main .nm-t small{display:none}
+:root.drawer .side-close{display:grid;position:absolute;top:calc(12px + var(--safe-top));right:12px;z-index:2}
+:root.drawer .side .side-books{display:none}
+:root.drawer .side{padding-top:var(--safe-top)}
+:root.drawer .nav-group{margin:18px 4px 8px;font:600 .7rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+:root.drawer .nav-main{display:grid;gap:6px}
+:root.drawer .nav-main a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line-2);background:var(--glass)}
+:root.drawer .nav-main a[aria-current="page"]{border-color:var(--accent);background:var(--accent-soft,rgba(127,127,127,.12))}
+:root.drawer .nav-main .nm-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft,rgba(127,127,127,.15));color:var(--accent);flex:none}
+:root.drawer .nav-main .nm-ic svg{margin:0}
+:root.drawer .nav-main .nm-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+:root.drawer .nav-main .nm-t>span{font-weight:600;font-size:.95rem}
+:root.drawer .nav-main .nm-t small{display:block;font-size:.78rem;color:var(--muted);line-height:1.3}
+/* seletor da Bíblia */
+.pass-cont{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:14px;border:1px solid var(--accent);text-decoration:none;color:var(--ink)}
+.pass-cont>span{flex:1;display:flex;flex-direction:column}
+.pass-cont small{font:600 .66rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.pass-cont strong{font-family:var(--serif);font-size:1.1rem;font-weight:500}
+.pass-cont svg{width:18px;height:18px;color:var(--accent)}
+.pass-whole{width:100%;justify-content:center;margin:0 0 6px}
+.ch-grid button{font:inherit;cursor:pointer}
+.ch-grid [aria-current="page"]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.set-title{font:600 .7rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:18px 4px 8px}
+.set-title:first-of-type{margin-top:4px}
+.swr-red{background:#C0392B}.swr-wine{background:#8E2442}.swr-gold{background:#C4972F}.swr-blue{background:#2B5C9E}.swr-green{background:#2D7A4F}.swr-purple{background:#6B3FA0}
+#redPreview .wj{font-family:var(--serif);font-size:.95rem}
+#installRow[hidden]{display:none}
+/* cabeçalho padrão: etiqueta, título, frase — igual no celular e no computador */
+.page-head h1{font-size:clamp(1.9rem,1.3rem + 2.2vw,2.8rem);font-weight:500;letter-spacing:-.015em;line-height:1.12}
+.page-head .lede{font-size:clamp(1rem,.95rem + .25vw,1.12rem)}
+.page-head{margin-bottom:24px}
+.crumbs{margin-bottom:14px}
+@media (max-width:600px){.page-head{margin-bottom:18px}.page-head .eyebrow{font-size:.68rem}}
+@media (max-width:520px){#settings .set-row{flex-wrap:wrap;row-gap:10px}#settings .set-row>.lbl,#settings .set-row>label{flex:1 1 100%}#settings .set-row>.switch{position:absolute;right:14px;top:14px}#settings .set-row:has(>.switch){position:relative;padding-right:64px}#settings .set-row:has(>.switch)>label{flex:1 1 auto}#settings .swatches{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -1567,30 +1611,35 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top
 <dialog id="settings" aria-labelledby="setTitle">
   <div class="sheet-inner">
     <div class="sheet-head">
-      <h2 id="setTitle">Ajustes de leitura</h2>
+      <h2 id="setTitle">Ajustes</h2>
       <button class="icon-btn" type="button" data-close aria-label="Fechar ajustes"></button>
     </div>
+    <p class="set-title">Aparência</p>
     <div class="set-group">
-      <div class="set-row"><span class="lbl" id="lblTheme">Aparência</span><span data-slot="theme"></span></div>
-      <div class="set-row"><span class="lbl" id="lblSize">Tamanho do texto</span><span data-slot="size"></span></div>
-      <div class="set-row"><span class="lbl" id="lblWidth">Largura do conteúdo<small>Leitura estreita a coluna do texto bíblico</small></span><span data-slot="width"></span></div>
-      <div class="set-row"><span class="lbl" id="lblAccent">Cor de destaque</span><span data-slot="accent"></span></div>
-    </div>
-    <div class="set-group" id="installRow">
-      <div class="set-row"><span class="lbl">Instalar aplicativo<small>Ícone na tela inicial e leitura offline</small></span><span id="installAction"></span></div>
-    </div>
-    <div class="set-group">
-      <div class="set-row"><label for="optRed">Palavras de Jesus em destaque<small>Nos Evangelhos, as falas de Jesus aparecem em cor própria (aproximado)</small></label><input class="switch" type="checkbox" id="optRed" role="switch"></div>
-      <div class="set-row"><label for="optSerif">Texto em fonte serifada<small>Usa a fonte dos títulos também no corpo do texto</small></label><input class="switch" type="checkbox" id="optSerif" role="switch"></div>
-      <div class="set-row"><label for="optSolid">Reduzir transparência<small>Substitui o efeito de vidro por fundos sólidos</small></label><input class="switch" type="checkbox" id="optSolid" role="switch"></div>
+      <div class="set-row"><span class="lbl" id="lblTheme">Tema</span><span data-slot="theme"></span></div>
+      <div class="set-row"><span class="lbl" id="lblAccent">Cor de destaque<small>Botões, links e ícones</small></span><span data-slot="accent"></span></div>
+      <div class="set-row"><label for="optSolid">Reduzir transparência<small>Fundos sólidos no lugar do efeito de vidro</small></label><input class="switch" type="checkbox" id="optSolid" role="switch"></div>
       <div class="set-row"><label for="optStill">Reduzir movimento<small>Desativa animações e transições</small></label><input class="switch" type="checkbox" id="optStill" role="switch"></div>
     </div>
+    <p class="set-title">Leitura</p>
+    <div class="set-group">
+      <div class="set-row"><span class="lbl" id="lblSize">Tamanho do texto</span><span data-slot="size"></span></div>
+      <div class="set-row"><span class="lbl" id="lblWidth">Largura do texto<small>“Leitura” estreita a coluna do texto bíblico</small></span><span data-slot="width"></span></div>
+      <div class="set-row"><label for="optSerif">Fonte serifada<small>Usa a fonte dos títulos também no corpo do texto</small></label><input class="switch" type="checkbox" id="optSerif" role="switch"></div>
+      <div class="set-row"><label for="optRed">Palavras de Jesus em destaque<small>Nos Evangelhos, as falas de Jesus aparecem em cor própria (aproximado)</small></label><input class="switch" type="checkbox" id="optRed" role="switch"></div>
+      <div class="set-row" id="redColorRow"><span class="lbl">Cor das Palavras de Jesus<small id="redPreview"><span class="wj">“Eu sou o caminho, a verdade e a vida.”</span></small></span><span data-slot="redc"></span></div>
+    </div>
+    <p class="set-title">Ouvir</p>
     <div class="set-group" id="ttsSet">
       <div class="set-row"><label for="optVoice">Voz da leitura<small id="voiceHint"></small></label><select class="select set-voice" id="optVoice"></select></div>
       <div class="set-row"><span class="lbl">Velocidade</span><span data-slot="rate"></span></div>
       <div class="set-row"><span class="lbl">Ouvir um exemplo<small>João 11:25</small></span><button class="btn sm" id="voiceTest" type="button">Ouvir</button></div>
       <p class="set-tip" id="voiceTip"></p>
     </div>
+    <div id="installRow"><p class="set-title">Aplicativo</p>
+    <div class="set-group">
+      <div class="set-row"><span class="lbl">Instalar aplicativo<small>Ícone na tela inicial e leitura offline</small></span><span id="installAction"></span></div>
+    </div></div>
   </div>
 </dialog>
 
@@ -12749,6 +12798,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 /* Normaliza para busca sem acentos, preservando o comprimento (posições alinhadas) */
+const TOUCH = matchMedia("(pointer: coarse)").matches;
 function fold(s) {
   s = String(s ?? ""); let o = "";
   for (let i = 0; i < s.length; i++) {
@@ -13012,7 +13062,7 @@ V.home = () => {
   return {
     title: "Início", crumbs: null,
     html: `
-    <section class="home-hero">
+    <section class="home-hero page-head">
       <p class="eyebrow">Bíblia Sagrada · NVI</p>
       <h1 tabindex="-1">Uma história antiga<br>que ainda <em>procura você</em>.</h1>
       <p class="lede">Reis e pescadores, desertos e cidades, promessas feitas séculos antes de se cumprirem — tudo converge para um homem de Nazaré que mudou a história. Aqui você lê essa história por inteiro, entende o mundo em que ela aconteceu e descobre por que ela ainda fala com quem a lê hoje. Por onde você quer começar?</p>
@@ -13769,7 +13819,7 @@ function openDD(sel, btn) {
   pop.addEventListener("keydown", key);
   if (input) input.addEventListener("input", () => { const q = fold(input.value.trim()); $$("li", ul).forEach(li => li.hidden = !!q && !fold(li.textContent).includes(q)); const f = items()[0]; if (f) { act = +f.dataset.i; mark(); } });
   DD = { pop, btn, sel };
-  mark(); (input || ul).focus();
+  mark(); (input && !TOUCH ? input : ul).focus();
 }
 document.addEventListener("pointerdown", e => { if (DD && !e.target.closest(".dd-pop") && !e.target.closest(".dd-btn")) closeDD(false); });
 window.addEventListener("resize", () => { if (DD && !DD.pop.classList.contains("sheet")) closeDD(false); });
@@ -14040,8 +14090,8 @@ V.story = () => {
     title: "História de Jesus", crumbs: [["Início", "#/"], ["História de Jesus"]], story: true,
     toc: [{ id: "inicio", label: "Início" }, ...all.map(c => ({ id: "cap-" + c.id, label: `${c.n}. ${c.title}` }))],
     html: `      <section class="st-cover" id="inicio">
-        <p class="eyebrow">História de Jesus</p><h1 tabindex="-1">A história de Jesus</h1>
-        <p class="lede">Da eternidade à promessa de volta: a vida de Jesus contada em ${all.length} capítulos, com os quatro Evangelhos lado a lado, as profecias cumpridas e os lugares no mapa. Leia do começo ao fim, como um livro.</p>
+        <header class="page-head"><p class="eyebrow">História de Jesus</p><h1 tabindex="-1">A história de Jesus</h1>
+        <p class="lede">Da eternidade à promessa de volta: a vida de Jesus contada em ${all.length} capítulos, com os quatro Evangelhos lado a lado, as profecias cumpridas e os lugares no mapa. Leia do começo ao fim, como um livro.</p></header>
         ${all.length ? `<ol class="st-index">${all.map(c => `<li><a href="#/historia-de-jesus?s=cap-${c.id}" data-sec="cap-${c.id}"><span class="st-in">${c.n}</span><span><strong>${esc(c.title)}</strong><small>${esc(c.subtitle)}</small></span></a></li>`).join("")}</ol>
         <p><a class="btn primary" href="#/historia-de-jesus?s=cap-${all[0].id}" data-sec="cap-${all[0].id}">${icon("book")}Começar a leitura</a></p>` : notice("<p>Os capítulos ainda estão sendo preparados.</p>", "alert")}
       </section>${all.map((c, i) => storyChapter(c, i, all)).join("")}`
@@ -14909,7 +14959,8 @@ function sideBooks(cur) {
 function renderSide(section, cur) {
   if (cur && cur.book) sideTestament = cur.book.testament;
   $("#side").innerHTML = `<div class="side-top"><a class="side-brand" href="#/"><img class="brand-logo" src="icons/logo-96.png" alt="" width="34" height="34"><span><span class="brand-name">Raízes</span><span class="brand-tag">Conheça Jesus mais de perto.</span></span></a><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
-    ${NAVG.map(([g, items]) => `${g ? `<p class="nav-group">${esc(g)}</p>` : ""}<ul class="nav-main">${items.map(([h, ic, l, k]) => `<li><a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}${l}</a></li>`).join("")}</ul>`).join("")}
+    <button type="button" class="icon-btn side-close" data-side-close aria-label="Fechar menu">${icon("x")}</button>
+    ${NAVG.map(([g, items]) => `${g ? `<p class="nav-group">${esc(g)}</p>` : ""}<ul class="nav-main">${items.map(([h, ic, l, k]) => `<li><a href="${h}" ${k === section ? 'aria-current="page"' : ""}><span class="nm-ic">${icon(ic)}</span><span class="nm-t"><span>${l}</span><small>${esc(NAV_DESC[k] || "")}</small></span></a></li>`).join("")}</ul>`).join("")}
     <div class="side-books"><p class="side-label" id="sideBooksLbl">Livros</p>${seg("testament-side", [["at", "Antigo"], ["nt", "Novo"]], sideTestament, "Testamento na lista de livros")}
     <div id="sideList">${sideBooks(cur)}</div></div>`;
   STATE.cur = cur;
@@ -14936,14 +14987,14 @@ function updateBottomNav(section) {
   const on = k => k === cur || (k !== "home" && grp(k) && grp(k) === grp(cur));
   const inMain = BOTTOM.some(x => on(x[3]));
   nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${h}" ${on(k) ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
-    `<a href="#/mais" id="moreBtn" ${cur === "mais" || (!inMain && cur) ? 'aria-current="page"' : ""}>${icon("menu")}<span>Mais</span></a>`;
+    `<a href="#/mais" id="moreBtn" role="button" aria-controls="side" aria-expanded="${$("#side")?.classList.contains("open") ? "true" : "false"}" ${!inMain && cur ? 'class="on"' : ""}>${icon("menu")}<span>Mais</span></a>`;
 }
 function openSide(open) {
   const side = $("#side"), btn = $("#menuBtn");
   side.classList.toggle("open", open); $("#scrim").classList.toggle("on", open);
   btn.setAttribute("aria-expanded", String(open));
   $("#moreBtn")?.setAttribute("aria-expanded", String(open));
-  if (open) { placeAll(side); setTimeout(() => ($('[aria-current="page"]', side) || $("a", side)).focus(), 50); }
+  if (open) { placeAll(side); if (!TOUCH) setTimeout(() => ($('[aria-current="page"]', side) || $("a", side)).focus(), 50); }
   else if (side.contains(document.activeElement)) btn.focus();
 }
 
@@ -15083,7 +15134,7 @@ const mqDark = matchMedia("(prefers-color-scheme: dark)");
 function applyPrefs() {
   const r = document.documentElement, t = prefs.theme || "dark";
   r.dataset.theme = t === "dark" || (t === "system" && mqDark.matches) ? "dark" : "light";
-  r.dataset.size = prefs.size || "m"; r.dataset.accent = prefs.accent || "green";
+  r.dataset.size = prefs.size || "m"; r.dataset.accent = prefs.accent || "green"; r.dataset.redc = prefs.redc || "red";
   ["solid", "still", "serif"].forEach(k => prefs[k] ? r.dataset[k] = "1" : delete r.dataset[k]);
   r.dataset.width = prefs.width || "wide";
   updateDrawer();
@@ -15097,6 +15148,7 @@ function applyPrefs() {
 function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* armazenamento indisponível: preferências valem só nesta visita */ } applyPrefs(); }
 mqDark.addEventListener?.("change", () => { if (prefs.theme === "system") applyPrefs(); });
 
+const REDS = [["red", "Vermelho"], ["wine", "Vinho"], ["gold", "Dourado"], ["blue", "Azul"], ["green", "Verde"], ["purple", "Roxo"]];
 function buildSettings() {
   updateInstallUI();
   $('[data-slot="theme"]').innerHTML = seg("theme", [["system", "Auto"], ["light", "Claro"], ["dark", "Escuro"]], prefs.theme || "dark", "Aparência");
@@ -15104,7 +15156,8 @@ function buildSettings() {
   $$('[data-seg="size"] button').forEach((b, i) => b.setAttribute("aria-label", ["Pequeno", "Médio", "Grande", "Muito grande"][i]));
   $('[data-slot="width"]').innerHTML = seg("width", [["wide", "Ampla"], ["comfort", "Leitura"]], prefs.width || "wide", "Largura do conteúdo");
   $('[data-slot="accent"]').innerHTML = `<div class="swatches" role="radiogroup" aria-label="Cor de destaque">${ACCENTS.map(([v, l]) => `<button type="button" role="radio" class="sw sw-${v}" data-accent="${v}" aria-checked="${(prefs.accent || "green") === v}" aria-label="${l}" title="${l}"></button>`).join("")}</div>`;
-  const red = $("#optRed"); if (red) { red.checked = prefs.red !== false; red.onchange = () => { prefs.red = red.checked; savePrefs(); STATE.key = null; if ($(".rbody")) route(); }; }
+  $('[data-slot="redc"]').innerHTML = `<div class="swatches" role="radiogroup" aria-label="Cor das Palavras de Jesus">${REDS.map(([v, l]) => `<button type="button" role="radio" class="sw swr-${v}" data-redc="${v}" aria-checked="${(prefs.redc || "red") === v}" aria-label="${l}" title="${l}"></button>`).join("")}</div>`;
+  const red = $("#optRed"); if (red) { red.checked = prefs.red !== false; $("#redColorRow").hidden = !red.checked; red.onchange = () => { prefs.red = red.checked; $("#redColorRow").hidden = !red.checked; savePrefs(); STATE.key = null; if ($(".rbody")) route(); }; }
   [["optSerif", "serif"], ["optSolid", "solid"], ["optStill", "still"]].forEach(([id, k]) => {
     const el = $("#" + id); el.checked = !!prefs[k];
     el.onchange = () => { prefs[k] = el.checked; savePrefs(); };
@@ -15180,6 +15233,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-pop-close]")) { $("#atlasPop").hidden = true; return; }
   if (e.target.closest("[data-pop-details]")) { const c = $("#atlasCard"); c.scrollIntoView({ behavior: "smooth", block: "nearest" }); c.setAttribute("tabindex", "-1"); c.focus({ preventScroll: true }); return; }
   const sb = e.target.closest(".seg button"); if (sb) { selectSeg(sb); return; }
+  const rc = e.target.closest(".sw[data-redc]"); if (rc) { prefs.redc = rc.dataset.redc; savePrefs(); $$(".sw[data-redc]").forEach(b => b.setAttribute("aria-checked", String(b === rc))); return; }
   const ac = e.target.closest(".sw[data-accent]"); if (ac) { prefs.accent = ac.dataset.accent; savePrefs(); $$(".sw[data-accent]").forEach(b => b.setAttribute("aria-checked", String(b === ac))); return; }
   if (e.target.closest("#sideBtn")) { prefs.side = prefs.side === "closed" ? "open" : "closed"; savePrefs(); return; }
   const vv = e.target.closest(".rbody .v"); if (vv && !getSelection().toString()) { toggleVerse(vv); return; }
@@ -15189,7 +15243,11 @@ document.addEventListener("click", e => {
   const zb = e.target.closest("[data-zoom]"); if (zb) { const k = zb.dataset.zoom; if (k === "reset") atlasView("mundo"); else atlasZoom(k === "in" ? 1 / 1.6 : 1.6); return; }
   const jp = e.target.closest("[data-jump]"); if (jp) { e.preventDefault(); const t = document.getElementById(jp.dataset.jump); if (t) { const h = t.matches("h2,h3") ? t : $("h2", t) || t; h.setAttribute("tabindex", "-1"); t.scrollIntoView({ behavior: document.documentElement.dataset.still ? "auto" : "smooth", block: "start" }); h.focus({ preventScroll: true }); } return; }
   const pb = e.target.closest("[data-pass-book]"); if (pb) { PASS.book = BOOK[pb.dataset.passBook]; renderPassage(); return; }
-  if (e.target.closest("[data-pass-back]")) { PASS.book = null; renderPassage(); return; }
+  const pc = e.target.closest("[data-pass-ch]"); if (pc) { PASS.ch = +pc.dataset.passCh; renderPassage(); return; }
+  if (e.target.closest("[data-pass-back]")) { if (PASS.ch) PASS.ch = 0; else PASS.book = null; renderPassage(); return; }
+  if (e.target.closest("[data-side-close]")) { openSide(false); return; }
+  const bb = e.target.closest('#bottomNav a[href="#/biblia"]'); if (bb && isDrawer()) { e.preventDefault(); openPassage(); return; }
+  const mb = e.target.closest("#moreBtn"); if (mb) { e.preventDefault(); openSide(!$("#side").classList.contains("open")); return; }
   if (e.target.closest("#passage a")) { $("#passage").close(); }
   const sa = e.target.closest("[data-sel]"); if (sa) { selAction(sa.dataset.sel); return; }
   const more = e.target.closest("[data-more]");
@@ -15316,22 +15374,30 @@ async function selAction(kind) {
     else toast(await copyText(info.text + "\n" + info.url) ? "Texto e link copiados" : "Não foi possível copiar");
   }
 }
-const PASS = { t: "at", book: null, filter: "" };
+const PASS = { t: "at", book: null, ch: 0, filter: "" };
 function openPassage() {
   const body = $(".rbody"), cur = body ? BOOK[body.dataset.book] : null;
-  PASS.t = cur ? cur.testament : "at"; PASS.book = null; PASS.filter = "";
+  PASS.t = cur ? cur.testament : "at"; PASS.book = null; PASS.ch = 0; PASS.filter = "";
   renderPassage(); $("#passage").showModal();
-  requestAnimationFrame(() => { placeAll($("#passage")); $("#passFilter")?.focus(); });
+  requestAnimationFrame(() => { placeAll($("#passage")); if (!TOUCH) $("#passFilter")?.focus(); });
 }
 function renderPassage(listOnly) {
   const body = $(".rbody"), curB = body ? body.dataset.book : null, curC = body ? +body.dataset.ch : 0;
   $("[data-pass-back]").hidden = !PASS.book;
+  if (PASS.book && PASS.ch) {
+    const b = PASS.book, c = PASS.ch, n = (chText(b, c) || []).length;
+    $("#passTitle").textContent = `${b.name} ${c}`;
+    $("#passBody").innerHTML = `<a class="btn primary pass-whole" href="#/biblia/${b.id}/${c}">${icon("book")}Ler o capítulo ${c} inteiro</a>
+      <p class="cat-h">Ou vá direto a um versículo</p><div class="ch-grid">${Array.from({ length: n }, (_, i) => `<a href="#/biblia/${b.id}/${c}?v=${i + 1}">${i + 1}</a>`).join("")}</div>`;
+    if (!TOUCH) $("#passBody .pass-whole").focus();
+    return;
+  }
   if (PASS.book) {
     const b = PASS.book;
     $("#passTitle").textContent = b.name;
     $("#passBody").innerHTML = `<p class="small muted" style="margin:0 0 12px">Escolha o capítulo · <a href="#/livro/${b.id}">Introdução do livro</a></p>
-      <div class="ch-grid">${Array.from({ length: b.chapters }, (_, i) => `<a href="#/biblia/${b.id}/${i + 1}" ${b.id === curB && curC === i + 1 ? 'aria-current="page"' : ""}>${i + 1}</a>`).join("")}</div>`;
-    ($("#passBody a[aria-current]") || $("#passBody .ch-grid a")).focus();
+      <div class="ch-grid">${Array.from({ length: b.chapters }, (_, i) => `<button type="button" data-pass-ch="${i + 1}" ${b.id === curB && curC === i + 1 ? 'aria-current="page"' : ""}>${i + 1}</button>`).join("")}</div>`;
+    if (!TOUCH) ($("#passBody [aria-current]") || $("#passBody .ch-grid button")).focus();
     return;
   }
   $("#passTitle").textContent = "Escolher livro";
@@ -15341,7 +15407,8 @@ function renderPassage(listOnly) {
     ? DATA.categories.filter(c => list.some(b => b.cat === c.id)).map(c => `<p class="cat-h">${esc(c.name)}</p><div class="pass-books">${list.filter(b => b.cat === c.id).map(b => `<button type="button" data-pass-book="${b.id}" class="${b.id === curB ? "on" : ""}"><span>${esc(b.name)}</span><small>${b.chapters}</small></button>`).join("")}</div>`).join("")
     : `<p class="muted">Nenhum livro com “${esc(PASS.filter)}”.</p>`;
   if (listOnly && $("#passList")) { $("#passList").innerHTML = html; return; }
-  $("#passBody").innerHTML = `<div class="pass-tools">${seg("pass-test", [["at", "Antigo Testamento"], ["nt", "Novo Testamento"]], PASS.t, "Testamento")}
+  const L0 = loadLast();
+  $("#passBody").innerHTML = (L0 ? `<a class="pass-cont" href="#/biblia/${L0.b.id}/${L0.c}">${icon("book")}<span><small>Continuar leitura</small><strong>${esc(L0.b.name)} ${L0.c}</strong></span>${icon("right")}</a>` : "") + `<div class="pass-tools">${seg("pass-test", [["at", "Antigo Testamento"], ["nt", "Novo Testamento"]], PASS.t, "Testamento")}
     <div class="field">${icon("search")}<input id="passFilter" type="search" placeholder="Filtrar livros" autocomplete="off" aria-label="Filtrar livros" value="${esc(PASS.filter)}"></div></div>
     <div id="passList">${html}</div>`;
   placeAll($("#passage"));

@@ -8,6 +8,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 /* Normaliza para busca sem acentos, preservando o comprimento (posições alinhadas) */
+const TOUCH = matchMedia("(pointer: coarse)").matches;
 function fold(s) {
   s = String(s ?? ""); let o = "";
   for (let i = 0; i < s.length; i++) {
@@ -271,7 +272,7 @@ V.home = () => {
   return {
     title: "Início", crumbs: null,
     html: `
-    <section class="home-hero">
+    <section class="home-hero page-head">
       <p class="eyebrow">Bíblia Sagrada · NVI</p>
       <h1 tabindex="-1">Uma história antiga<br>que ainda <em>procura você</em>.</h1>
       <p class="lede">Reis e pescadores, desertos e cidades, promessas feitas séculos antes de se cumprirem — tudo converge para um homem de Nazaré que mudou a história. Aqui você lê essa história por inteiro, entende o mundo em que ela aconteceu e descobre por que ela ainda fala com quem a lê hoje. Por onde você quer começar?</p>
@@ -1028,7 +1029,7 @@ function openDD(sel, btn) {
   pop.addEventListener("keydown", key);
   if (input) input.addEventListener("input", () => { const q = fold(input.value.trim()); $$("li", ul).forEach(li => li.hidden = !!q && !fold(li.textContent).includes(q)); const f = items()[0]; if (f) { act = +f.dataset.i; mark(); } });
   DD = { pop, btn, sel };
-  mark(); (input || ul).focus();
+  mark(); (input && !TOUCH ? input : ul).focus();
 }
 document.addEventListener("pointerdown", e => { if (DD && !e.target.closest(".dd-pop") && !e.target.closest(".dd-btn")) closeDD(false); });
 window.addEventListener("resize", () => { if (DD && !DD.pop.classList.contains("sheet")) closeDD(false); });
@@ -1299,8 +1300,8 @@ V.story = () => {
     title: "História de Jesus", crumbs: [["Início", "#/"], ["História de Jesus"]], story: true,
     toc: [{ id: "inicio", label: "Início" }, ...all.map(c => ({ id: "cap-" + c.id, label: `${c.n}. ${c.title}` }))],
     html: `      <section class="st-cover" id="inicio">
-        <p class="eyebrow">História de Jesus</p><h1 tabindex="-1">A história de Jesus</h1>
-        <p class="lede">Da eternidade à promessa de volta: a vida de Jesus contada em ${all.length} capítulos, com os quatro Evangelhos lado a lado, as profecias cumpridas e os lugares no mapa. Leia do começo ao fim, como um livro.</p>
+        <header class="page-head"><p class="eyebrow">História de Jesus</p><h1 tabindex="-1">A história de Jesus</h1>
+        <p class="lede">Da eternidade à promessa de volta: a vida de Jesus contada em ${all.length} capítulos, com os quatro Evangelhos lado a lado, as profecias cumpridas e os lugares no mapa. Leia do começo ao fim, como um livro.</p></header>
         ${all.length ? `<ol class="st-index">${all.map(c => `<li><a href="#/historia-de-jesus?s=cap-${c.id}" data-sec="cap-${c.id}"><span class="st-in">${c.n}</span><span><strong>${esc(c.title)}</strong><small>${esc(c.subtitle)}</small></span></a></li>`).join("")}</ol>
         <p><a class="btn primary" href="#/historia-de-jesus?s=cap-${all[0].id}" data-sec="cap-${all[0].id}">${icon("book")}Começar a leitura</a></p>` : notice("<p>Os capítulos ainda estão sendo preparados.</p>", "alert")}
       </section>${all.map((c, i) => storyChapter(c, i, all)).join("")}`
@@ -2168,7 +2169,8 @@ function sideBooks(cur) {
 function renderSide(section, cur) {
   if (cur && cur.book) sideTestament = cur.book.testament;
   $("#side").innerHTML = `<div class="side-top"><a class="side-brand" href="#/"><img class="brand-logo" src="icons/logo-96.png" alt="" width="34" height="34"><span><span class="brand-name">Raízes</span><span class="brand-tag">Conheça Jesus mais de perto.</span></span></a><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
-    ${NAVG.map(([g, items]) => `${g ? `<p class="nav-group">${esc(g)}</p>` : ""}<ul class="nav-main">${items.map(([h, ic, l, k]) => `<li><a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}${l}</a></li>`).join("")}</ul>`).join("")}
+    <button type="button" class="icon-btn side-close" data-side-close aria-label="Fechar menu">${icon("x")}</button>
+    ${NAVG.map(([g, items]) => `${g ? `<p class="nav-group">${esc(g)}</p>` : ""}<ul class="nav-main">${items.map(([h, ic, l, k]) => `<li><a href="${h}" ${k === section ? 'aria-current="page"' : ""}><span class="nm-ic">${icon(ic)}</span><span class="nm-t"><span>${l}</span><small>${esc(NAV_DESC[k] || "")}</small></span></a></li>`).join("")}</ul>`).join("")}
     <div class="side-books"><p class="side-label" id="sideBooksLbl">Livros</p>${seg("testament-side", [["at", "Antigo"], ["nt", "Novo"]], sideTestament, "Testamento na lista de livros")}
     <div id="sideList">${sideBooks(cur)}</div></div>`;
   STATE.cur = cur;
@@ -2195,14 +2197,14 @@ function updateBottomNav(section) {
   const on = k => k === cur || (k !== "home" && grp(k) && grp(k) === grp(cur));
   const inMain = BOTTOM.some(x => on(x[3]));
   nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${h}" ${on(k) ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
-    `<a href="#/mais" id="moreBtn" ${cur === "mais" || (!inMain && cur) ? 'aria-current="page"' : ""}>${icon("menu")}<span>Mais</span></a>`;
+    `<a href="#/mais" id="moreBtn" role="button" aria-controls="side" aria-expanded="${$("#side")?.classList.contains("open") ? "true" : "false"}" ${!inMain && cur ? 'class="on"' : ""}>${icon("menu")}<span>Mais</span></a>`;
 }
 function openSide(open) {
   const side = $("#side"), btn = $("#menuBtn");
   side.classList.toggle("open", open); $("#scrim").classList.toggle("on", open);
   btn.setAttribute("aria-expanded", String(open));
   $("#moreBtn")?.setAttribute("aria-expanded", String(open));
-  if (open) { placeAll(side); setTimeout(() => ($('[aria-current="page"]', side) || $("a", side)).focus(), 50); }
+  if (open) { placeAll(side); if (!TOUCH) setTimeout(() => ($('[aria-current="page"]', side) || $("a", side)).focus(), 50); }
   else if (side.contains(document.activeElement)) btn.focus();
 }
 
@@ -2342,7 +2344,7 @@ const mqDark = matchMedia("(prefers-color-scheme: dark)");
 function applyPrefs() {
   const r = document.documentElement, t = prefs.theme || "dark";
   r.dataset.theme = t === "dark" || (t === "system" && mqDark.matches) ? "dark" : "light";
-  r.dataset.size = prefs.size || "m"; r.dataset.accent = prefs.accent || "green";
+  r.dataset.size = prefs.size || "m"; r.dataset.accent = prefs.accent || "green"; r.dataset.redc = prefs.redc || "red";
   ["solid", "still", "serif"].forEach(k => prefs[k] ? r.dataset[k] = "1" : delete r.dataset[k]);
   r.dataset.width = prefs.width || "wide";
   updateDrawer();
@@ -2356,6 +2358,7 @@ function applyPrefs() {
 function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* armazenamento indisponível: preferências valem só nesta visita */ } applyPrefs(); }
 mqDark.addEventListener?.("change", () => { if (prefs.theme === "system") applyPrefs(); });
 
+const REDS = [["red", "Vermelho"], ["wine", "Vinho"], ["gold", "Dourado"], ["blue", "Azul"], ["green", "Verde"], ["purple", "Roxo"]];
 function buildSettings() {
   updateInstallUI();
   $('[data-slot="theme"]').innerHTML = seg("theme", [["system", "Auto"], ["light", "Claro"], ["dark", "Escuro"]], prefs.theme || "dark", "Aparência");
@@ -2363,7 +2366,8 @@ function buildSettings() {
   $$('[data-seg="size"] button').forEach((b, i) => b.setAttribute("aria-label", ["Pequeno", "Médio", "Grande", "Muito grande"][i]));
   $('[data-slot="width"]').innerHTML = seg("width", [["wide", "Ampla"], ["comfort", "Leitura"]], prefs.width || "wide", "Largura do conteúdo");
   $('[data-slot="accent"]').innerHTML = `<div class="swatches" role="radiogroup" aria-label="Cor de destaque">${ACCENTS.map(([v, l]) => `<button type="button" role="radio" class="sw sw-${v}" data-accent="${v}" aria-checked="${(prefs.accent || "green") === v}" aria-label="${l}" title="${l}"></button>`).join("")}</div>`;
-  const red = $("#optRed"); if (red) { red.checked = prefs.red !== false; red.onchange = () => { prefs.red = red.checked; savePrefs(); STATE.key = null; if ($(".rbody")) route(); }; }
+  $('[data-slot="redc"]').innerHTML = `<div class="swatches" role="radiogroup" aria-label="Cor das Palavras de Jesus">${REDS.map(([v, l]) => `<button type="button" role="radio" class="sw swr-${v}" data-redc="${v}" aria-checked="${(prefs.redc || "red") === v}" aria-label="${l}" title="${l}"></button>`).join("")}</div>`;
+  const red = $("#optRed"); if (red) { red.checked = prefs.red !== false; $("#redColorRow").hidden = !red.checked; red.onchange = () => { prefs.red = red.checked; $("#redColorRow").hidden = !red.checked; savePrefs(); STATE.key = null; if ($(".rbody")) route(); }; }
   [["optSerif", "serif"], ["optSolid", "solid"], ["optStill", "still"]].forEach(([id, k]) => {
     const el = $("#" + id); el.checked = !!prefs[k];
     el.onchange = () => { prefs[k] = el.checked; savePrefs(); };
@@ -2439,6 +2443,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-pop-close]")) { $("#atlasPop").hidden = true; return; }
   if (e.target.closest("[data-pop-details]")) { const c = $("#atlasCard"); c.scrollIntoView({ behavior: "smooth", block: "nearest" }); c.setAttribute("tabindex", "-1"); c.focus({ preventScroll: true }); return; }
   const sb = e.target.closest(".seg button"); if (sb) { selectSeg(sb); return; }
+  const rc = e.target.closest(".sw[data-redc]"); if (rc) { prefs.redc = rc.dataset.redc; savePrefs(); $$(".sw[data-redc]").forEach(b => b.setAttribute("aria-checked", String(b === rc))); return; }
   const ac = e.target.closest(".sw[data-accent]"); if (ac) { prefs.accent = ac.dataset.accent; savePrefs(); $$(".sw[data-accent]").forEach(b => b.setAttribute("aria-checked", String(b === ac))); return; }
   if (e.target.closest("#sideBtn")) { prefs.side = prefs.side === "closed" ? "open" : "closed"; savePrefs(); return; }
   const vv = e.target.closest(".rbody .v"); if (vv && !getSelection().toString()) { toggleVerse(vv); return; }
@@ -2448,7 +2453,11 @@ document.addEventListener("click", e => {
   const zb = e.target.closest("[data-zoom]"); if (zb) { const k = zb.dataset.zoom; if (k === "reset") atlasView("mundo"); else atlasZoom(k === "in" ? 1 / 1.6 : 1.6); return; }
   const jp = e.target.closest("[data-jump]"); if (jp) { e.preventDefault(); const t = document.getElementById(jp.dataset.jump); if (t) { const h = t.matches("h2,h3") ? t : $("h2", t) || t; h.setAttribute("tabindex", "-1"); t.scrollIntoView({ behavior: document.documentElement.dataset.still ? "auto" : "smooth", block: "start" }); h.focus({ preventScroll: true }); } return; }
   const pb = e.target.closest("[data-pass-book]"); if (pb) { PASS.book = BOOK[pb.dataset.passBook]; renderPassage(); return; }
-  if (e.target.closest("[data-pass-back]")) { PASS.book = null; renderPassage(); return; }
+  const pc = e.target.closest("[data-pass-ch]"); if (pc) { PASS.ch = +pc.dataset.passCh; renderPassage(); return; }
+  if (e.target.closest("[data-pass-back]")) { if (PASS.ch) PASS.ch = 0; else PASS.book = null; renderPassage(); return; }
+  if (e.target.closest("[data-side-close]")) { openSide(false); return; }
+  const bb = e.target.closest('#bottomNav a[href="#/biblia"]'); if (bb && isDrawer()) { e.preventDefault(); openPassage(); return; }
+  const mb = e.target.closest("#moreBtn"); if (mb) { e.preventDefault(); openSide(!$("#side").classList.contains("open")); return; }
   if (e.target.closest("#passage a")) { $("#passage").close(); }
   const sa = e.target.closest("[data-sel]"); if (sa) { selAction(sa.dataset.sel); return; }
   const more = e.target.closest("[data-more]");
@@ -2575,22 +2584,30 @@ async function selAction(kind) {
     else toast(await copyText(info.text + "\n" + info.url) ? "Texto e link copiados" : "Não foi possível copiar");
   }
 }
-const PASS = { t: "at", book: null, filter: "" };
+const PASS = { t: "at", book: null, ch: 0, filter: "" };
 function openPassage() {
   const body = $(".rbody"), cur = body ? BOOK[body.dataset.book] : null;
-  PASS.t = cur ? cur.testament : "at"; PASS.book = null; PASS.filter = "";
+  PASS.t = cur ? cur.testament : "at"; PASS.book = null; PASS.ch = 0; PASS.filter = "";
   renderPassage(); $("#passage").showModal();
-  requestAnimationFrame(() => { placeAll($("#passage")); $("#passFilter")?.focus(); });
+  requestAnimationFrame(() => { placeAll($("#passage")); if (!TOUCH) $("#passFilter")?.focus(); });
 }
 function renderPassage(listOnly) {
   const body = $(".rbody"), curB = body ? body.dataset.book : null, curC = body ? +body.dataset.ch : 0;
   $("[data-pass-back]").hidden = !PASS.book;
+  if (PASS.book && PASS.ch) {
+    const b = PASS.book, c = PASS.ch, n = (chText(b, c) || []).length;
+    $("#passTitle").textContent = `${b.name} ${c}`;
+    $("#passBody").innerHTML = `<a class="btn primary pass-whole" href="#/biblia/${b.id}/${c}">${icon("book")}Ler o capítulo ${c} inteiro</a>
+      <p class="cat-h">Ou vá direto a um versículo</p><div class="ch-grid">${Array.from({ length: n }, (_, i) => `<a href="#/biblia/${b.id}/${c}?v=${i + 1}">${i + 1}</a>`).join("")}</div>`;
+    if (!TOUCH) $("#passBody .pass-whole").focus();
+    return;
+  }
   if (PASS.book) {
     const b = PASS.book;
     $("#passTitle").textContent = b.name;
     $("#passBody").innerHTML = `<p class="small muted" style="margin:0 0 12px">Escolha o capítulo · <a href="#/livro/${b.id}">Introdução do livro</a></p>
-      <div class="ch-grid">${Array.from({ length: b.chapters }, (_, i) => `<a href="#/biblia/${b.id}/${i + 1}" ${b.id === curB && curC === i + 1 ? 'aria-current="page"' : ""}>${i + 1}</a>`).join("")}</div>`;
-    ($("#passBody a[aria-current]") || $("#passBody .ch-grid a")).focus();
+      <div class="ch-grid">${Array.from({ length: b.chapters }, (_, i) => `<button type="button" data-pass-ch="${i + 1}" ${b.id === curB && curC === i + 1 ? 'aria-current="page"' : ""}>${i + 1}</button>`).join("")}</div>`;
+    if (!TOUCH) ($("#passBody [aria-current]") || $("#passBody .ch-grid button")).focus();
     return;
   }
   $("#passTitle").textContent = "Escolher livro";
@@ -2600,7 +2617,8 @@ function renderPassage(listOnly) {
     ? DATA.categories.filter(c => list.some(b => b.cat === c.id)).map(c => `<p class="cat-h">${esc(c.name)}</p><div class="pass-books">${list.filter(b => b.cat === c.id).map(b => `<button type="button" data-pass-book="${b.id}" class="${b.id === curB ? "on" : ""}"><span>${esc(b.name)}</span><small>${b.chapters}</small></button>`).join("")}</div>`).join("")
     : `<p class="muted">Nenhum livro com “${esc(PASS.filter)}”.</p>`;
   if (listOnly && $("#passList")) { $("#passList").innerHTML = html; return; }
-  $("#passBody").innerHTML = `<div class="pass-tools">${seg("pass-test", [["at", "Antigo Testamento"], ["nt", "Novo Testamento"]], PASS.t, "Testamento")}
+  const L0 = loadLast();
+  $("#passBody").innerHTML = (L0 ? `<a class="pass-cont" href="#/biblia/${L0.b.id}/${L0.c}">${icon("book")}<span><small>Continuar leitura</small><strong>${esc(L0.b.name)} ${L0.c}</strong></span>${icon("right")}</a>` : "") + `<div class="pass-tools">${seg("pass-test", [["at", "Antigo Testamento"], ["nt", "Novo Testamento"]], PASS.t, "Testamento")}
     <div class="field">${icon("search")}<input id="passFilter" type="search" placeholder="Filtrar livros" autocomplete="off" aria-label="Filtrar livros" value="${esc(PASS.filter)}"></div></div>
     <div id="passList">${html}</div>`;
   placeAll($("#passage"));
