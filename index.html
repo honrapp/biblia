@@ -1526,16 +1526,20 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top
 :root.focus .tale-tools,:root.focus .modnav{display:none}
 :root.focus .tale p{font-size:1.2rem}
 :root.focus .st-progress{top:var(--safe-top)}
-.letter{max-width:720px;margin:0 auto;padding:32px 34px;border-radius:20px}
+.pai-letter{color:var(--ink);font-size:1rem;border:0;max-width:720px;margin:0 auto;padding:32px 34px;border-radius:20px}
 .letter-open,.letter-close{font-family:var(--serif);font-size:1.4rem;font-style:italic;margin:0 0 18px}
 .letter-close{margin:24px 0 0;text-align:right}
 .letter-st+.letter-st{margin-top:22px;padding-top:22px;border-top:1px solid var(--line-2)}
 .letter-l{font-family:var(--serif);font-size:1.15rem;line-height:1.6;margin:0 0 10px}
-.letter-l a{font:600 .74rem var(--sans);white-space:nowrap;color:var(--gold);text-decoration:none;margin-left:4px}
+.letter-l{position:relative;padding-right:40px}
+.ll-r a{font:500 .78rem var(--sans);white-space:nowrap;margin-left:2px}
+.ll-share{position:absolute;right:0;top:0;width:34px;height:34px;opacity:.45}
+.letter-l:hover .ll-share,.ll-share:focus-visible{opacity:1}
+.letter-acts{margin:14px 0 0}
 .letter-head,.letter-note{max-width:720px;margin-left:auto;margin-right:auto}
 .letter-note{margin-top:14px}
 :root.focus .letter-head .tale-tools{display:none}
-@media (max-width:600px){.letter{padding:22px 18px}}
+@media (max-width:600px){.pai-letter{padding:22px 18px}}
 /* menu lateral: no celular vira painel de módulos; no computador mantém a lista compacta */
 .side-close{display:none}
 .nav-main .nm-ic{display:inline-flex}
@@ -1574,6 +1578,60 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top
 .crumbs{margin-bottom:14px}
 @media (max-width:600px){.page-head{margin-bottom:18px}.page-head .eyebrow{font-size:.68rem}}
 @media (max-width:520px){#settings .set-row{flex-wrap:wrap;row-gap:10px}#settings .set-row>.lbl,#settings .set-row>label{flex:1 1 100%}#settings .set-row>.switch{position:absolute;right:14px;top:14px}#settings .set-row:has(>.switch){position:relative;padding-right:64px}#settings .set-row:has(>.switch)>label{flex:1 1 auto}#settings .swatches{flex-wrap:wrap}}
+/* módulos do menu em sanfona */
+.nav-sec>summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.nav-sec>summary::-webkit-details-marker{display:none}
+.nav-sec>summary small{font:500 .66rem var(--sans);color:var(--ink-3);letter-spacing:0}
+.nav-sec>summary svg{width:13px;height:13px;margin-left:auto;transition:transform .2s;color:var(--ink-3)}
+.nav-sec[open]>summary svg{transform:rotate(90deg)}
+.nav-sec+.nav-sec>summary{border-top:1px solid var(--line);padding-top:12px}
+:root.drawer .nav-sec>summary{padding:12px 6px;margin:0;border-top:1px solid var(--line-2)!important}
+:root.drawer .nav-sec>summary span{font-size:.78rem;color:var(--ink)}
+:root.drawer .nav-sec[open]>summary span{color:var(--gold)}
+:root.drawer .nav-sec .nav-main{padding-bottom:10px}
+/* estudos */
+.st-sum{padding:20px 22px;border-radius:18px;margin:0 0 8px;max-width:760px}
+.st-sum p:last-child{font-family:var(--serif);font-size:1.12rem;line-height:1.65;margin:0}
+.study{max-width:760px}
+.st-part{padding:22px 0 4px;border-top:1px solid var(--line-2);margin-top:22px}
+.st-part h2{font-family:var(--serif);font-size:1.5rem;margin:0 0 12px}
+.study p{font-size:1.04rem;line-height:1.75;margin:0 0 1em}
+.st-diverge{padding:4px 18px;border-left:3px solid var(--accent);background:var(--glass);border-radius:0 12px 12px 0}
+.st-reflect{padding-left:1.2em;margin:0}
+.st-reflect li{font-family:var(--serif);font-size:1.08rem;line-height:1.6;margin:0 0 10px}
+.st-chips{display:flex;flex-wrap:wrap;gap:8px}
+.st-chips .chip svg{width:14px;height:14px;margin-right:4px}
+.study-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.uc-meta{margin-top:auto;padding-top:8px;color:var(--ink-3);font-size:.74rem}
+@media (max-width:600px){.study-grid{grid-template-columns:1fr 1fr}.study-grid .ucard>span:not(.hp-ic){font-size:.82rem}}
+/* Início */
+.home-h{font-family:var(--serif);font-size:1.5rem;font-weight:500;margin:0 0 6px}
+.home-hsub{margin:0 0 14px}
+.home-sec{margin-top:32px}
+.home-paths{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.home-mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.home-mod{padding:18px;border-radius:18px}
+.home-mod h3{font-family:var(--serif);font-size:1.22rem;font-weight:500;margin:0 0 4px}
+.home-mod>p{color:var(--muted);font-size:.9rem;line-height:1.45;margin:0 0 12px}
+.home-mod ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.home-mod a{display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.home-mod a:hover{background:var(--line-2)}
+.home-mod a>svg{width:17px;height:17px;flex:none;margin-top:2px;color:var(--accent)}
+.home-mod a span{display:flex;flex-direction:column}
+.home-mod a strong{font-weight:600;font-size:.92rem}
+.home-mod a small{color:var(--muted);font-size:.8rem;line-height:1.35}
+@media (max-width:600px){.home-paths{grid-template-columns:1fr 1fr;gap:10px}.home-path{padding:14px 14px 16px}.home-path>svg:last-child{display:none}.home-path strong{font-size:1.02rem}.home-path>span:not(.hp-ic){font-size:.82rem}}
+.ph-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ph-title h1{flex:1}
+.ph-focus{flex:none;margin-top:6px}
+:root.focus .ph-focus{display:none}
+.about-vals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.about-vals li{display:flex;gap:10px}
+.about-vals svg{width:20px;height:20px;flex:none;color:var(--accent);margin-top:2px}
+.about-vals span{display:flex;flex-direction:column;gap:2px;font-size:.92rem;line-height:1.45;color:var(--ink-2)}
+.about-vals strong{color:var(--ink);font-size:.98rem}
+#bottomNav a span,#bottomNav button span{white-space:nowrap;letter-spacing:-.01em}
+@media (max-width:400px){#bottomNav a span{font-size:.62rem}}
 </style>
 </head>
 <body>
@@ -4348,6 +4406,7 @@ DATA.story = [];
 DATA.people = [];
 DATA.narrative = [];
 DATA.verses = [];
+DATA.studies = [];
 /* Jesus em cada livro — Pentateuco e livros históricos (Gênesis a Ester)
    kind "citacao": o NT cita, alude claramente ou aplica o texto a Jesus.
    kind "leitura": leitura cristã/tipológica tradicional, sem aplicação explícita no NT. */
@@ -9834,6 +9893,1131 @@ DATA.letter = {
   ]]
 };
 
+DATA.studies.push({
+  id: "seguindo-jesus", group: "vida", title: "Seguindo Jesus", icon: "users",
+  lead: "O que significa ser discípulo de Jesus, viver em comunidade e caminhar junto com outros na fé.",
+  minutes: 8,
+  summary: "Seguir Jesus começa com um convite pessoal e continua num caminho feito em companhia. O Novo Testamento descreve o discipulado como aprender com Jesus, amar como ele amou e participar de uma comunidade que partilha a vida.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "Os evangelhos registram que Jesus chamou pessoas comuns, em meio ao trabalho do dia a dia, com uma palavra simples: sigam-me. Pescadores deixaram as redes à beira do mar da Galileia para acompanhá-lo ({{Mc 1:16-20}}), e um cobrador de impostos se levantou da mesa de coleta ({{Mt 9:9}}).",
+      "{{q:Mc 1:17}}",
+      "O convite não era só para ouvir um ensino, mas para viver perto de Jesus, aprender com ele e ser transformado no caminho. Em Lucas, ele deixa claro que esse seguimento envolve entrega diária, e não um momento isolado.",
+      "{{q:Lc 9:23}}",
+      "A marca principal de quem segue Jesus, segundo ele mesmo, não é um conhecimento especial nem um título, mas o amor mútuo. É assim que os outros reconheceriam os seus seguidores.",
+      "{{q:Jo 13:34-35}}"
+    ] },
+    { title: "Contexto", paragraphs: [
+      "No judaísmo do primeiro século, era comum que mestres reunissem discípulos. A palavra grega traduzida por {{g:discipulo|discípulo}} (mathētēs) significa aprendiz: alguém que aprende não só ideias, mas um modo de viver, observando o mestre de perto. Em geral, era o aluno que escolhia o mestre; nos evangelhos, é Jesus quem toma a iniciativa e chama.",
+      "Os primeiros discípulos eram um grupo variado. Entre os Doze havia pescadores como {{p:pedro|Pedro}}, {{p:andre|André}}, {{p:tiago|Tiago}} e {{p:joao|João}}, um cobrador de impostos ligado a Roma e um homem chamado Simão, o zelote ({{Lc 6:13-16}}). Mulheres como {{p:maria-betania|Maria}} e {{p:marta|Marta}} também aparecem como próximas de Jesus, e Lucas menciona mulheres que acompanhavam o grupo e o sustentavam com seus bens ({{Lc 8:1-3}}).",
+      "Seguir um mestre itinerante tinha custos reais: deixar a rotina, a segurança e, às vezes, a aprovação da família. Jesus fala desse custo com franqueza, usando a imagem de quem calcula antes de construir uma torre ({{Lc 14:27-28}})."
+    ] },
+    { title: "Aprender com Jesus", paragraphs: [
+      "Discipulado é, antes de tudo, relação. Jesus convida os cansados a tomarem o seu jugo e aprenderem dele, descrevendo-se como manso e humilde de coração ({{Mt 11:28-30}}). O jugo era uma imagem conhecida: a peça de madeira que unia dois animais para o trabalho, e também uma metáfora usada para o ensino de um mestre.",
+      "O ensino de Jesus está reunido em vários trechos, como o Sermão do Monte ({{Mt 5:1-12}} e seguintes). Ele mesmo encerra esse sermão dizendo que o sábio não é quem apenas ouve, mas quem pratica ({{Mt 7:24}}). Para aprofundar os temas do que Jesus ensinou, veja o estudo {{e:ensinamentos-de-jesus|Ensinamentos de Jesus}} e a tela da História de Jesus.",
+      "Os evangelhos também mostram que os discípulos erravam bastante: discutiam quem era o maior, não entendiam as parábolas e, na hora da prisão de Jesus, fugiram. Pedro chegou a negá-lo três vezes. Ainda assim, Jesus os restaurou e confiou a eles a continuação da missão ({{Jo 21:15-17}}). O caminho do discípulo, segundo esses relatos, inclui tropeços e recomeços."
+    ] },
+    { title: "Uma comunidade que partilha a vida", paragraphs: [
+      "Depois da ressurreição, Jesus envia os discípulos a fazer novos discípulos, prometendo estar com eles sempre ({{Mt 28:19-20}}). O livro de Atos descreve como os primeiros cristãos em Jerusalém passaram a viver essa fé juntos.",
+      "{{q:At 2:42-47}}",
+      "O texto destaca quatro práticas: o ensino dos apóstolos, a comunhão (em grego, koinōnia, que inclui partilha concreta), o partir do pão e as orações. Os estudiosos discutem se esse retrato descreve um ideal a ser imitado em todos os detalhes, como a partilha de bens, ou um momento particular da igreja nascente. Em ambos os casos, o texto mostra uma fé vivida em conjunto, e não isoladamente.",
+      "Paulo usa a imagem do corpo para descrever a {{g:igreja|igreja}}: muitos membros, funções diferentes, uma só vida ({{1Co 12:12-14}}). Ninguém é dispensável, e ninguém precisa ser tudo. A carta aos Hebreus acrescenta um motivo prático para estar junto: o encorajamento mútuo.",
+      "{{q:Hb 10:24-25}}"
+    ] },
+    { title: "Unidade na diversidade", paragraphs: [
+      "Na oração registrada em {{Jo 17}}, Jesus pede pela unidade dos que creriam por meio da mensagem dos apóstolos, para que o mundo creia ({{Jo 17:20-21}}). A unidade, nesse texto, não aparece como uniformidade, mas como reflexo da relação entre o Pai e o Filho.",
+      "As cartas do Novo Testamento mostram que as primeiras comunidades tinham conflitos reais: entre judeus e não judeus, ricos e pobres, grupos que preferiam líderes diferentes ({{1Co 1:10-13}}). As orientações apostólicas insistem em paciência, perdão e verdade dita com amor ({{Ef 4:15-16}}). Hoje os cristãos se reúnem em muitas tradições e formas de igreja; o chamado à unidade continua sendo um desafio e um convite. Veja também o tema {{t:igreja|Igreja}}."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "Seguir Jesus hoje pode começar de forma simples: ler os evangelhos com calma, perguntando o que ele fazia, como tratava as pessoas e o que ensinava. A trilha de leitura e a História de Jesus no app podem ajudar nesse caminho.",
+      "O discipulado também se aprende com outras pessoas. Um pequeno grupo, uma amizade de fé ou uma comunidade local podem ser lugares de ensino, oração, refeições partilhadas e cuidado mútuo, como em Atos.",
+      "E há espaço para o recomeço. A história de Pedro lembra que errar não encerra o caminho. O convite de Jesus continua sendo pessoal e diário: venha, aprenda, siga.",
+      "Também vale lembrar que o discipulado inclui servir. Na última ceia, Jesus lavou os pés dos discípulos, tarefa normalmente reservada a servos, e disse que eles deveriam fazer o mesmo uns pelos outros ({{Jo 13:12-15}}). Seguir Jesus, nesse sentido, aparece menos como status e mais como disposição para cuidar.",
+      "Por fim, o discipulado se estende ao mundo. Os seguidores de Jesus são chamados de sal da terra e luz do mundo ({{Mt 5:13-16}}): presença que dá sabor e clareia, no trabalho, na família, no bairro. A fé que se aprende em comunidade se torna visível no cotidiano, em gestos de honestidade, hospitalidade e justiça."
+    ] }
+  ],
+  reflect: [
+    "Que aspecto da forma como Jesus tratava as pessoas mais chama a sua atenção?",
+    "Das práticas descritas em Atos 2 (ensino, comunhão, partir do pão, orações), qual está mais presente e qual faz mais falta na sua vida?",
+    "Com quem você caminha na fé hoje, e como poderiam se encorajar mutuamente?"
+  ],
+  links: { people: ["pedro", "andre", "tiago", "joao", "maria-betania", "marta", "jesus"], books: ["marcos", "lucas", "atos", "1corintios", "hebreus"], verses: ["quem-e-jesus", "proximo"], pages: ["historia-de-jesus", "jesus", "trilhas", "personagens"], studies: ["ensinamentos-de-jesus", "fruto-do-espirito", "oracao-e-jejum"] }
+}, {
+  id: "oracao-e-jejum", group: "vida", title: "Oração e Jejum", icon: "pray",
+  lead: "Como a Bíblia apresenta a oração e o jejum: conversa com Deus, humildade e cuidado com o próximo.",
+  minutes: 8,
+  summary: "Na Bíblia, a oração é conversa sincera com Deus, em todas as situações da vida. O jejum aparece ligado à humildade, ao arrependimento e à busca de direção, e os profetas o associam à justiça e ao cuidado com quem sofre.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "A {{g:oracao|oração}} atravessa a Bíblia inteira. {{p:abraao|Abraão}} intercede por Sodoma ({{Gn 18:22-33}}), {{p:moises|Moisés}} fala com Deus em favor do povo, Ana derrama a alma no santuário ({{1Sm 1:10-18}}), e os Salmos dão voz a louvor, lamento, gratidão e até raiva diante de Deus.",
+      "Nos evangelhos, Jesus é apresentado orando com frequência, muitas vezes em lugares afastados. Foi ao vê-lo orar que um discípulo pediu que ele os ensinasse ({{Lc 11:1}}). No Sermão do Monte, Jesus orienta sobre a atitude interior da oração.",
+      "{{q:Mt 6:5-8}}",
+      "Paulo, escrevendo aos filipenses, liga a oração à ansiedade do dia a dia e à paz que vem de Deus.",
+      "{{q:Fp 4:6-7}}"
+    ] },
+    { title: "Contexto", paragraphs: [
+      "No judaísmo do tempo de Jesus, havia horários habituais de oração, a recitação do {{g:shema|Shemá}} e a oração comunitária na {{g:sinagoga|sinagoga}} e no {{g:templo|templo}}. Atos menciona Pedro e João subindo ao templo na hora da oração ({{At 3:1}}).",
+      "O jejum também fazia parte da vida religiosa. A Lei prescrevia um dia anual de humilhação, ligado ao {{g:dia-da-expiacao|Dia da Expiação}} ({{Lv 16:29-31}}), e outros jejuns surgiram em momentos de luto ou de crise nacional ({{Zc 8:19}}). Lucas registra um fariseu que dizia jejuar duas vezes por semana ({{Lc 18:12}}).",
+      "Jejuar, na Bíblia, geralmente significa abster-se de comida por um período, às vezes também de bebida. Vinha acompanhado de oração, pano de saco, cinzas ou choro, sinais de humildade diante de Deus."
+    ] },
+    { title: "Aprender a orar", paragraphs: [
+      "Em resposta ao pedido dos discípulos, Jesus ensinou a oração conhecida como Pai Nosso ({{Mt 6:9-13}}; {{Lc 11:2-4}}). Ela começa com Deus (seu nome, seu Reino, sua vontade) e depois passa às necessidades de cada dia: pão, perdão e proteção. As orações da Bíblia, incluindo o Pai Nosso, estão reunidas na tela Orações do app.",
+      "Jesus também contou parábolas para encorajar a perseverança ({{Lc 18:1}}). A ideia não é convencer um Deus relutante, mas manter a confiança mesmo quando a resposta demora.",
+      "Para os momentos em que faltam palavras, Paulo oferece um consolo: o Espírito ajuda na fraqueza.",
+      "{{q:Rm 8:26}}",
+      "A oração bíblica não exige linguagem especial. Os Salmos mostram pessoas que perguntam até quando, que confessam medo e que, às vezes, terminam sem resposta clara ({{Sl 13:1-6}}; {{Sl 88}}). Essa honestidade também é oração."
+    ] },
+    { title: "O jejum na Bíblia", paragraphs: [
+      "O jejum aparece em momentos decisivos. {{p:ester|Ester}} pede que o povo jejue antes de ela se apresentar ao rei ({{Et 4:16}}). Esdras proclama jejum antes de uma viagem arriscada ({{Ed 8:21-23}}). {{p:neemias|Neemias}} jejua e ora ao saber da situação de Jerusalém ({{Ne 1:4}}). Em Nínive, depois da pregação de {{p:jonas|Jonas}}, o povo jejua em sinal de arrependimento ({{Jn 3:5-10}}).",
+      "Os profetas, porém, alertam contra o jejum que vira ritual vazio. Joel convida a rasgar o coração, e não as vestes ({{Jl 2:12-13}}). Isaías vai mais longe e liga o jejum verdadeiro à justiça concreta.",
+      "{{q:Is 58:6-7}}",
+      "Jesus jejuou quarenta dias no deserto antes de iniciar o seu ministério ({{Mt 4:1-2}}). Ao ensinar sobre o tema, ele presume que os seus seguidores jejuariam, mas pede que isso seja feito diante de Deus, e não para ser visto.",
+      "{{q:Mt 6:16-18}}",
+      "Na igreja primitiva, o jejum acompanhava a oração em decisões importantes, como o envio de Barnabé e Saulo ({{At 13:2-3}})."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "A oração pode ser simples: alguns minutos de silêncio, um salmo lido devagar, um pedido feito com sinceridade, um agradecimento no fim do dia. Muitas pessoas acham útil ter um momento e um lugar habituais, como Jesus sugere com a imagem do quarto fechado.",
+      "Quem deseja jejuar pode começar com cautela. Pessoas com condições de saúde, gestantes, quem tem histórico de transtornos alimentares ou usa medicamentos devem conversar com um profissional de saúde antes. Há quem jejue de uma refeição, de certos alimentos ou de hábitos como o uso de telas, dedicando esse tempo à oração.",
+      "Seguindo Isaías, o jejum também pode se voltar para o próximo: o que se deixa de gastar ou consumir pode ser partilhado com quem precisa.",
+      "Vale lembrar que, segundo Jesus, oração e jejum não são formas de impressionar a Deus nem de ganhar mérito diante dos outros. O Pai vê em secreto. Nesse espírito, a prática pode ser vivida sem ansiedade de desempenho: um dia de oração curta continua sendo oração, e um jejum interrompido por necessidade não anula a busca sincera.",
+      "Muitas comunidades também oram juntas: em cultos, grupos pequenos, vigílias ou correntes de oração. Atos mostra a igreja reunida orando quando Pedro estava preso ({{At 12:5}}). Orar com outras pessoas e por elas é parte antiga da vida cristã."
+    ] }
+  ],
+  reflect: [
+    "Que tipo de oração é mais natural para você: louvor, pedido, lamento, gratidão ou silêncio?",
+    "O que a crítica de Isaías ao jejum vazio diz sobre a relação entre espiritualidade e justiça?",
+    "Que pequeno passo ajudaria você a orar com mais regularidade e sinceridade?"
+  ],
+  diverge: [
+    "As tradições cristãs vivem o jejum de modos diferentes. Igrejas católica e ortodoxa mantêm tempos litúrgicos de jejum e abstinência, como a Quaresma, com orientações próprias; muitas igrejas protestantes e evangélicas tratam o jejum como prática voluntária, às vezes convocada pela comunidade em ocasiões especiais. Há também diferença na compreensão do que conta como jejum: só a abstenção de alimento ou também de outros hábitos.",
+    "Sobre a oração, algumas tradições valorizam orações escritas e litúrgicas, rezadas em comum; outras dão preferência à oração espontânea. Há ainda tradições que incluem pedidos de intercessão aos santos, prática que outras não adotam. Todas reconhecem a oração como conversa com Deus."
+  ],
+  links: { people: ["jesus", "ester", "neemias", "jonas", "abraao", "moises"], books: ["salmos", "mateus", "isaias", "joel"], verses: ["oracao", "ansiedade"], pages: ["oracoes", "versiculos"], studies: ["salmos-e-louvores", "espirito-santo", "seguindo-jesus"] }
+}, {
+  id: "fruto-do-espirito", group: "vida", title: "Fruto do Espírito", icon: "seed",
+  lead: "Amor, alegria, paz e outras virtudes que, segundo Paulo, crescem na vida de quem anda pelo Espírito.",
+  minutes: 8,
+  summary: "Em Gálatas 5, Paulo descreve nove qualidades como um único fruto produzido pelo Espírito Santo. Elas não são uma lista de tarefas, mas o sinal de uma vida que cresce em relação com Deus e com o próximo.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "A expressão fruto do Espírito vem da carta de Paulo aos Gálatas. Depois de falar da liberdade cristã, ele contrasta dois modos de viver: segundo a carne e segundo o Espírito.",
+      "{{q:Gl 5:22-23}}",
+      "Antes dessa lista, Paulo descreve as obras da carne, que incluem não só pecados ligados ao corpo, mas também ódio, discórdia, ciúmes, egoísmo e facções ({{Gl 5:19-21}}). O contraste não é entre corpo e alma, mas entre uma vida centrada em si mesma e uma vida conduzida pelo Espírito.",
+      "{{q:Gl 5:16-17}}"
+    ] },
+    { title: "Contexto", paragraphs: [
+      "Paulo escreveu aos Gálatas para comunidades na região da Galácia, na atual Turquia, que discutiam se os cristãos não judeus precisavam adotar a {{g:circuncisao|circuncisão}} e outras práticas da Lei para pertencer ao povo de Deus. A resposta de Paulo é que a vida nova vem pela {{g:fe|fé}} e pelo Espírito ({{Gl 3:2-3}}).",
+      "Nesse contexto, ele precisava responder a uma preocupação: se não é a Lei que guia, a liberdade não viraria desordem? A resposta está em {{Gl 5:13-14}}: a liberdade é para servir em amor, e toda a Lei se resume em amar o próximo. O fruto do Espírito mostra como isso se torna real.",
+      "Vale notar um detalhe do grego: Paulo escreve fruto (karpos) no singular, enquanto fala de obras no plural. Muitos intérpretes veem aqui a ideia de que as nove qualidades formam um conjunto, crescendo juntas, e não uma coleção para escolher. Também chama atenção a frase final: contra essas coisas não há lei."
+    ] },
+    { title: "As nove qualidades", paragraphs: [
+      "Amor (em grego, {{g:agape|agápē}}) abre a lista e, para muitos intérpretes, resume as demais. Paulo descreve esse amor em detalhes em outra carta ({{1Co 13:4-7}}).",
+      "Alegria e paz não dependem de circunstâncias fáceis. Paulo escreve sobre alegria estando preso ({{Fp 4:4}}), e a paz bíblica ({{g:shalom|shalom}}, no hebraico) inclui inteireza e relações restauradas, não só ausência de conflito.",
+      "Paciência, amabilidade e bondade dizem respeito ao modo de tratar os outros: suportar com longanimidade, agir com gentileza e fazer o bem de forma concreta.",
+      "Fidelidade (pistis, a mesma palavra para fé) aponta para confiabilidade e lealdade. Mansidão não é fraqueza, mas força sob controle; Jesus usa o termo para descrever a si mesmo ({{Mt 11:29}}). Domínio próprio é a capacidade de governar os próprios impulsos, tema importante também na filosofia moral grega da época."
+    ] },
+    { title: "Permanecer para frutificar", paragraphs: [
+      "A imagem do fruto lembra que crescimento não se fabrica à força. Uma árvore não dá frutos por esforço de vontade, mas por estar ligada à raiz e receber o que precisa. Jesus usa uma imagem semelhante ao falar da videira e dos ramos.",
+      "{{q:Jo 15:4-5}}",
+      "Isso não significa passividade. Logo depois da lista, Paulo convida a andar no passo do Espírito ({{Gl 5:25}}), e em outras cartas fala de revestir-se de compaixão, bondade e paciência ({{Cl 3:12-14}}). A tradição cristã costuma ver aqui uma cooperação: o fruto é obra do Espírito, e a pessoa responde, cultiva hábitos e se abre a essa obra.",
+      "Jesus também ensinou que a árvore é reconhecida pelos frutos ({{Mt 7:16-17}}). O fruto do Espírito, nesse sentido, não é um sentimento escondido, mas algo que aparece nas relações. Para saber mais sobre quem é o Espírito Santo na Bíblia, veja {{e:espirito-santo|Espírito Santo}}."
+    ] },
+    { title: "Fruto e dons", paragraphs: [
+      "Às vezes se confunde fruto do Espírito com dons do Espírito. Paulo trata dos dons em outros textos ({{1Co 12:4-11}}; {{Rm 12:6-8}}): capacidades distribuídas de modo diferente a cada pessoa para servir a comunidade. O fruto, por outro lado, é descrito como algo esperado em todos. Em {{1Co 13:1-3}}, Paulo afirma que dons sem amor não têm valor.",
+      "Essa distinção ajuda a evitar comparações. Uma pessoa pode ter dons muito visíveis e ainda precisar crescer em paciência ou mansidão; outra pode ter dons discretos e um caráter que inspira todos ao redor. Para Paulo, o critério mais importante de maturidade é o amor."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "O fruto cresce no tempo, como em qualquer plantação. Pode ajudar observar onde ele já aparece: um gesto de paciência que antes não existia, uma resposta mais mansa, uma alegria que resistiu a um dia difícil.",
+      "Também é possível perceber onde falta espaço para o Espírito agir: pressa constante, ressentimentos guardados, rivalidades. A oração, a leitura das Escrituras e a vida em comunidade são, para muitos cristãos, maneiras de permanecer na videira.",
+      "Em vez de usar a lista para se cobrar, ela pode servir como retrato de quem Jesus foi, e de quem o Espírito está formando em cada pessoa.",
+      "Uma prática simples é escolher uma das qualidades por semana e observá-la nos evangelhos. Como Jesus demonstrou paciência com os discípulos? Como foi manso com quem era desprezado? Como manteve a paz em meio a conflitos? Olhar para ele costuma ser mais transformador do que olhar só para as próprias falhas.",
+      "Também ajuda lembrar que o fruto cresce em relações reais, inclusive nas difíceis. A paciência só aparece quando algo demora; a amabilidade, quando alguém não é fácil; o domínio próprio, quando há um impulso a conter. As situações que incomodam podem ser, justamente, o solo onde o fruto amadurece."
+    ] }
+  ],
+  reflect: [
+    "Qual das nove qualidades você percebe crescendo em você, e qual parece mais difícil hoje?",
+    "O que muda quando você pensa no fruto como algo que cresce, e não como uma meta a alcançar sozinho?",
+    "Em quais relações do seu dia a dia o fruto do Espírito poderia aparecer de forma concreta?"
+  ],
+  links: { people: ["paulo", "jesus"], books: ["galatas", "joao", "1corintios", "colossenses"], verses: ["amor", "fe"], pages: ["eu-sou/eusou", "glossario"], studies: ["espirito-santo", "seguindo-jesus", "armadura-de-deus"] }
+}, {
+  id: "armadura-de-deus", group: "vida", title: "Armadura de Deus", icon: "target",
+  lead: "A imagem que Paulo usa em Efésios 6 para falar de firmeza, verdade e fé nas lutas espirituais.",
+  minutes: 8,
+  summary: "Paulo encerra a carta aos Efésios com a imagem de um soldado armado. Cada peça representa um recurso que Deus dá ao seu povo, como verdade, justiça, fé, salvação e a palavra de Deus, com a oração ligando tudo.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "No fim da carta aos Efésios, depois de orientar sobre a vida em casa, no trabalho e na comunidade, Paulo amplia o horizonte e fala de uma luta que vai além do que se vê.",
+      "{{q:Ef 6:10-13}}",
+      "Em seguida, ele descreve as peças da armadura.",
+      "{{q:Ef 6:14-18}}",
+      "O verbo que se repete é ficar firme. O foco do texto não é atacar, mas resistir e permanecer de pé, apoiados na força do Senhor."
+    ] },
+    { title: "Contexto", paragraphs: [
+      "Paulo se apresenta nessa carta como prisioneiro ({{Ef 3:1}}; {{Ef 6:20}}), e muitos estudiosos pensam que ele escreveu sob custódia romana, possivelmente vigiado por soldados. A imagem da armadura seria, assim, algo que ele via de perto. A autoria e o local da escrita de Efésios são discutidos entre estudiosos, mas a imagem militar romana é clara.",
+      "Ao mesmo tempo, a armadura tem raízes no Antigo Testamento. Isaías descreve o próprio Deus vestindo justiça como couraça e o capacete da salvação para agir em favor do seu povo.",
+      "{{q:Is 59:17}}",
+      "Isaías também fala do Messias com a justiça como cinto ({{Is 11:5}}) e dos pés dos que anunciam boas notícias ({{Is 52:7}}). Assim, a armadura que Paulo descreve é, em certo sentido, a armadura do próprio Deus, oferecida ao seu povo. Paulo já tinha usado imagem parecida em outra carta ({{1Ts 5:8}})."
+    ] },
+    { title: "Contra quem é a luta", paragraphs: [
+      "Paulo afirma que a luta não é contra seres humanos. Isso tem uma consequência prática: as pessoas não são o inimigo. Mesmo quando há conflito, a carta orienta a falar a verdade com amor, perdoar e evitar a amargura ({{Ef 4:25-32}}).",
+      "Os termos poderes, autoridades e dominadores deste mundo de trevas fazem parte do vocabulário que Paulo usa para forças espirituais que se opõem a Deus ({{Ef 1:21}}; {{Cl 2:15}}). Ele não oferece uma descrição detalhada dessas forças; o centro do texto é que Cristo já está acima delas e que os seus podem permanecer firmes. Sobre {{g:satanas|Satanás}} e os seres espirituais na Bíblia, veja {{e:anjos-e-seres-espirituais|Anjos e Seres Espirituais}}.",
+      "Outros textos do Novo Testamento falam da mesma resistência com linguagem simples: submeter-se a Deus e resistir ao Diabo ({{Tg 4:7}}), estar alerta e firme na fé ({{1Pe 5:8-9}})."
+    ] },
+    { title: "As peças, uma a uma", paragraphs: [
+      "O cinto da verdade: o cinto do soldado prendia a túnica e dava firmeza para se mover. A verdade aqui pode ser entendida tanto como a verdade do evangelho quanto como integridade pessoal.",
+      "A couraça da justiça: protegia o peito e os órgãos vitais. Os intérpretes discutem se a justiça aqui é a que Deus concede pela fé ou a vida reta que dela decorre; muitos entendem que as duas coisas andam juntas.",
+      "Os pés calçados com a prontidão do evangelho da paz: as sandálias militares davam estabilidade. É curioso que a peça de quem luta esteja ligada à paz, ecoando Isaías.",
+      "O escudo da fé: o escudo romano grande (scutum) podia cobrir quase o corpo todo e, segundo relatos antigos, às vezes era molhado para apagar flechas incendiárias. A imagem sugere confiança em Deus diante de ataques como dúvida, acusação e medo.",
+      "O capacete da salvação: protegia a cabeça. A salvação dá segurança sobre a quem a pessoa pertence. A espada do Espírito, a palavra de Deus: é a única peça que pode ser usada para golpear, e Paulo a identifica com a palavra de Deus. Jesus respondeu às tentações no deserto citando as Escrituras ({{Mt 4:1-11}})."
+    ] },
+    { title: "A oração que sustenta tudo", paragraphs: [
+      "Depois das peças, Paulo não menciona mais nenhuma arma, mas pede oração em todas as ocasiões, por todos os santos e por ele mesmo ({{Ef 6:18-20}}). A armadura não é para um soldado isolado: as instruções estão no plural e se dirigem à comunidade. Os cristãos se protegem também cuidando uns dos outros em oração."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "Para muitos leitores, a armadura ajuda a nomear lutas reais: pensamentos de acusação, desânimo, tentações, ambientes de mentira. A resposta proposta não é medo, mas firmeza baseada no que Deus já deu.",
+      "Pode ser útil perguntar, peça por peça: onde preciso de verdade? Onde preciso me lembrar de que sou aceito por Deus? Onde a palavra de Deus pode orientar uma decisão? E com quem posso orar?",
+      "O texto também lembra que as pessoas com quem temos conflitos não são os inimigos. A firmeza espiritual pode andar junto com mansidão e paz.",
+      "Outra leitura útil é perceber que várias peças já estavam em outros trechos de Efésios. A verdade aparece em {{Ef 4:25}}, a justiça e a santidade em {{Ef 4:24}}, a paz em {{Ef 2:14-17}}, a salvação pela graça em {{Ef 2:8-9}}. A armadura funciona como um resumo da carta: aquilo que Deus fez em Cristo se torna proteção no dia a dia.",
+      "Por isso, vestir a armadura não precisa ser entendido como um ritual mágico, mas como uma forma de viver: escolher a verdade, praticar a justiça, buscar a paz, confiar em Deus, lembrar da salvação recebida, conhecer as Escrituras e orar em comunidade."
+    ] }
+  ],
+  reflect: [
+    "Qual peça da armadura você sente mais necessidade de vestir neste momento?",
+    "Como a afirmação de que a luta não é contra seres humanos pode mudar a forma de lidar com conflitos?",
+    "Por quem você poderia orar, como Paulo pede no fim do texto?"
+  ],
+  diverge: [
+    "As tradições cristãs dão ênfases diferentes à batalha espiritual. Algumas, especialmente em contextos pentecostais e carismáticos, valorizam práticas específicas de oração de libertação e confronto com forças espirituais; outras leem o texto sobretudo em termos de vida ética, perseverança e confiança em Cristo, sem práticas especiais. Igrejas católica e ortodoxa mantêm ritos próprios, como o exorcismo, reservados a ministros autorizados. Todas afirmam a vitória de Cristo sobre o mal."
+  ],
+  links: { people: ["paulo", "isaias", "jesus"], books: ["efesios", "isaias", "1tessalonicenses"], verses: ["medo", "fe"], pages: ["glossario"], studies: ["provacoes-e-tentacoes", "anjos-e-seres-espirituais", "oracao-e-jejum"] }
+}, {
+  id: "provacoes-e-tentacoes", group: "vida", title: "Provações e Tentações", icon: "alert",
+  lead: "A diferença entre provação e tentação, e o que a Bíblia oferece a quem enfrenta tempos difíceis.",
+  minutes: 9,
+  summary: "A Bíblia distingue provações, que testam e amadurecem a fé, de tentações, que puxam para o mal. Ela não promete uma vida sem dificuldades, mas a presença fiel de Deus, a compaixão de Jesus e um caminho para suportar.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "A carta de Tiago começa com uma afirmação surpreendente sobre as dificuldades da vida.",
+      "{{q:Tg 1:2-4}}",
+      "Poucos versículos depois, o mesmo autor separa com cuidado provação e tentação, deixando claro que Deus não empurra ninguém para o mal.",
+      "{{q:Tg 1:13-15}}",
+      "Paulo, escrevendo aos coríntios, acrescenta uma promessa de fidelidade para os momentos de tentação.",
+      "{{q:1Co 10:13}}"
+    ] },
+    { title: "Contexto", paragraphs: [
+      "Em grego, a mesma família de palavras (peirasmos) pode significar tanto prova quanto tentação. Por isso, as traduções escolhem o termo conforme o contexto. A diferença está na direção: a provação é como o fogo que purifica o metal, enquanto a tentação é o convite a abandonar o bem.",
+      "Os destinatários de Tiago e de 1Pedro eram comunidades que enfrentavam pobreza, discriminação e, em alguns casos, perseguição ({{Tg 2:6}}; {{1Pe 4:12-14}}). As palavras sobre alegria na provação não foram escritas a partir de uma vida confortável, mas para pessoas sob pressão real.",
+      "Pedro usa a imagem do ouro refinado para falar do valor da fé provada.",
+      "{{q:1Pe 1:6-7}}",
+      "No Antigo Testamento, a ideia de que Deus prova o seu povo aparece em vários textos, como na história de Abraão diante do pedido sobre Isaque ({{Gn 22:1}}) e na caminhada de Israel pelo deserto ({{Dt 8:2}}). Nesses relatos, a prova revela o que está no coração e aprofunda a confiança. Já a tentação, nas Escrituras, costuma ser atribuída ao próprio desejo humano ou ao tentador, nunca a Deus como autor do mal. Essa distinção ajuda a não confundir a dificuldade com castigo nem com abandono."
+    ] },
+    { title: "Jesus também foi tentado", paragraphs: [
+      "Os evangelhos contam que, antes de iniciar o seu ministério, Jesus foi levado ao deserto e tentado ({{Mt 4:1-11}}; {{Lc 4:1-13}}). As tentações tocavam em necessidades reais (fome), na busca de prova espetacular e no atalho para o poder. Em cada uma, Jesus respondeu com as Escrituras.",
+      "{{q:Mt 4:1-4}}",
+      "O relato ecoa a história de Israel no deserto, onde o povo foi provado durante quarenta anos ({{Dt 8:2-3}}); a resposta de Jesus cita justamente esse trecho. Muitos intérpretes veem Jesus como aquele que permanece fiel onde o povo tinha vacilado.",
+      "Para a carta aos Hebreus, isso tem um efeito consolador: Jesus entende quem é tentado.",
+      "{{q:Hb 4:15}}",
+      "No Getsêmani, Jesus também orientou os discípulos a vigiar e orar, reconhecendo que o espírito está pronto, mas a carne é fraca ({{Mt 26:41}}). Na oração do Pai Nosso, pedimos não ser levados à tentação ({{Mt 6:13}})."
+    ] },
+    { title: "O que as provações podem produzir", paragraphs: [
+      "Paulo descreve uma corrente de crescimento que começa na dificuldade.",
+      "{{q:Rm 5:3-5}}",
+      "Isso não significa que o sofrimento seja bom em si, nem que toda dor tenha uma explicação simples. A Bíblia também guarda o livro de {{p:jo|Jó}}, cujos amigos erraram ao tentar explicar tudo ({{Jó 42:7}}), e salmos de lamento que perguntam sem receber resposta imediata. Sobre essas questões, veja também {{e:perguntas-dificeis|Perguntas Difíceis}} e o tema {{t:sofrimento|Sofrimento}}.",
+      "O que os textos afirmam é que Deus pode agir mesmo dentro da dor, formando perseverança, caráter e esperança. Paulo, falando de uma fraqueza que não foi retirada, registra a resposta que recebeu: a graça de Deus é suficiente ({{2Co 12:9-10}})."
+    ] },
+    { title: "Exemplos na Bíblia", paragraphs: [
+      "{{p:jose-egito|José}} foi vendido pelos irmãos, enfrentou falsas acusações e prisão, e anos depois disse que Deus transformou em bem o que outros planejaram para o mal ({{Gn 50:20}}). Diante da tentação na casa de Potifar, ele fugiu ({{Gn 39:7-12}}).",
+      "{{p:davi|Davi}} passou anos fugindo de Saul, e também falhou gravemente ao ceder à tentação com Bate-Seba ({{2Sm 11}}); o {{Sl 51}} é associado ao seu arrependimento. {{p:pedro|Pedro}} prometeu fidelidade e negou Jesus, mas foi restaurado. Essas histórias mostram pessoas reais, com vitórias e quedas.",
+      "Também há exemplos de provação suportada com confiança. {{p:daniel|Daniel}} manteve o hábito de orar mesmo sob ameaça ({{Dn 6:10}}). {{p:paulo|Paulo}} enfrentou prisões, naufrágios e oposição, e ainda assim escreveu que aprendeu a adaptar-se a toda e qualquer circunstância ({{Fp 4:11-13}}). Esses relatos não negam a dor, mas mostram que ela não teve a última palavra.",
+      "Os Salmos acompanham essa experiência com uma oração de confiança que muitos repetem em tempos de crise.",
+      "{{q:Sl 46:1-2}}"
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "Diante da tentação, a Bíblia sugere passos práticos: reconhecer o próprio desejo antes que ele cresça (Tiago), buscar a saída que Deus providencia (Paulo), fugir quando necessário (José), vigiar e orar (Jesus) e contar com outras pessoas.",
+      "Diante da provação, não é preciso fingir alegria nem esconder a dor. Os textos convidam a levar tudo a Deus, a buscar apoio na comunidade e a lembrar que a história não termina no momento difícil ({{2Co 4:16-18}}).",
+      "Se a dificuldade envolve sofrimento emocional intenso, também é sábio procurar ajuda profissional e pessoas de confiança. Buscar cuidado não é falta de fé.",
+      "Também ajuda lembrar que cair não encerra a história. A Bíblia oferece o caminho do arrependimento e do perdão ({{1Jo 1:9}}). Quem cedeu à tentação pode voltar, assumir a responsabilidade, reparar o que for possível e recomeçar, como Davi e Pedro recomeçaram.",
+      "Por fim, Hebreus convida a correr com perseverança, com os olhos fitos em Jesus ({{Hb 12:1-2}}). A imagem é de uma corrida longa, feita com outros, em que o foco não está nas próprias forças, mas naquele que já percorreu o caminho e permanece ao lado de quem corre."
+    ] }
+  ],
+  reflect: [
+    "Em que situação recente você percebeu a diferença entre uma provação e uma tentação?",
+    "O que significa para você saber que Jesus foi tentado e compreende as fraquezas humanas?",
+    "Quem poderia caminhar com você em um momento difícil, e para quem você poderia ser esse apoio?"
+  ],
+  links: { people: ["jesus", "jose-egito", "davi", "pedro", "jo", "paulo"], books: ["tiago", "1pedro", "jo", "romanos"], verses: ["sofrimento", "esperanca", "medo"], pages: ["historia-de-jesus", "personagens"], studies: ["armadura-de-deus", "perguntas-dificeis", "oracao-e-jejum"] }
+}, {
+  id: "sabedoria-para-o-dia-a-dia", group: "vida", title: "Sabedoria para o dia a dia", icon: "compass",
+  lead: "Provérbios e ensinamentos práticos da Bíblia sobre palavras, trabalho, amizades, dinheiro e decisões.",
+  minutes: 9,
+  summary: "Para a Bíblia, sabedoria é mais que inteligência: é a arte de viver bem diante de Deus e das pessoas. Provérbios, Eclesiastes, Tiago e o ensino de Jesus oferecem orientações práticas para a vida comum.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "O livro de Provérbios apresenta logo no início o ponto de partida de toda a sabedoria.",
+      "{{q:Pv 1:7}}",
+      "O temor do Senhor não é pavor, mas reverência e confiança: reconhecer que Deus é Deus e que a vida faz mais sentido quando se vive diante dele. Daí nasce um dos conselhos mais conhecidos do livro.",
+      "{{q:Pv 3:5-6}}",
+      "No Novo Testamento, Tiago lembra que a sabedoria é dom e pode ser pedida.",
+      "{{q:Tg 1:5}}"
+    ] },
+    { title: "Contexto", paragraphs: [
+      "Provérbios, Jó e Eclesiastes, junto com alguns salmos, costumam ser chamados de literatura de {{g:sabedoria|sabedoria}}. Outros povos do antigo Oriente Próximo, como o Egito e a Mesopotâmia, também tinham coleções de conselhos práticos, e os estudiosos notam semelhanças entre trechos de Provérbios e textos egípcios. A Bíblia, porém, ancora essa sabedoria na relação com o Senhor.",
+      "Provérbios é associado a {{p:salomao|Salomão}} ({{Pv 1:1}}; {{1Rs 4:29-34}}), mas o próprio livro menciona outras coleções e autores, como os homens de Ezequias, Agur e o rei Lemuel ({{Pv 25:1}}; {{Pv 30:1}}; {{Pv 31:1}}). O livro foi reunido ao longo do tempo.",
+      "A palavra hebraica para sabedoria (chokmah) pode descrever também a habilidade de um artesão ({{Êx 31:3}}). Ser sábio é saber viver com habilidade. Em Provérbios, a sabedoria chega a ser personificada como uma mulher que chama nas praças e convida para um banquete ({{Pv 8:1-11}}; {{Pv 9:1-6}}), em contraste com a insensatez, que também chama, mas leva a caminhos de morte.",
+      "Um cuidado de leitura: provérbios são observações gerais sobre como a vida costuma funcionar, e não promessas automáticas para todos os casos. O próprio livro coloca lado a lado conselhos que parecem opostos ({{Pv 26:4-5}}), pedindo discernimento para saber qual se aplica. Jó e Eclesiastes lembram que nem sempre o justo prospera de imediato."
+    ] },
+    { title: "Palavras e coração", paragraphs: [
+      "Provérbios dá muita atenção ao modo de falar. Palavras podem ferir ou curar ({{Pv 12:18}}), e o silêncio na hora certa também é sabedoria ({{Pv 17:28}}).",
+      "{{q:Pv 15:1}}",
+      "Por trás das palavras está o coração, que na linguagem bíblica é o centro das decisões e dos afetos. Tiago dedica um capítulo inteiro ao poder da língua ({{Tg 3:1-12}}), e Jesus ensinou que a boca fala do que o coração está cheio ({{Lc 6:45}}).",
+      "{{q:Pv 4:23}}"
+    ] },
+    { title: "Trabalho, dinheiro e humildade", paragraphs: [
+      "O livro valoriza o trabalho diligente e usa até a formiga como exemplo de previdência ({{Pv 6:6-8}}). Ao mesmo tempo, alerta contra a ganância e o ganho desonesto ({{Pv 11:1}}; {{Pv 23:4-5}}) e pede generosidade com o pobre ({{Pv 19:17}}). Uma oração de Agur pede nem pobreza nem riqueza, só o necessário ({{Pv 30:8-9}}).",
+      "O orgulho é visto como caminho de queda, e a humildade como lugar da sabedoria ({{Pv 11:2}}). Planejar é bom, mas sem perder de vista que a vida não está toda nas próprias mãos.",
+      "{{q:Pv 16:9}}"
+    ] },
+    { title: "Amizades e conselhos", paragraphs: [
+      "Os sábios bíblicos valorizam o conselho de muitos ({{Pv 15:22}}) e a amizade que melhora a pessoa, mesmo quando confronta com sinceridade ({{Pv 27:6}}).",
+      "{{q:Pv 27:17}}",
+      "Eclesiastes acrescenta que a companhia é melhor do que a solidão, porque quando um cai o outro ajuda a levantar ({{Ec 4:9-10}}). O mesmo livro lembra que há um tempo para cada coisa ({{Ec 3:1-8}}), o que também é parte da sabedoria: perceber o momento certo."
+    ] },
+    { title: "Jesus e a sabedoria", paragraphs: [
+      "Jesus falava com frequência no estilo dos sábios: imagens do cotidiano, parábolas, contrastes. Ele encerrou o Sermão do Monte comparando quem pratica as suas palavras a alguém que constrói a casa sobre a rocha ({{Mt 7:24-27}}). Para o Novo Testamento, o próprio Cristo é apresentado como sabedoria de Deus ({{1Co 1:24}}; {{Cl 2:3}}). As parábolas têm tela própria no app.",
+      "Tiago descreve a sabedoria que vem do alto como pura, pacífica, amável, cheia de misericórdia e de bons frutos ({{Tg 3:17}}). É uma sabedoria que se reconhece mais pelo modo de viver do que pelo quanto se sabe."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "Uma forma simples de aproveitar Provérbios é ler um capítulo por dia; como o livro tem 31 capítulos, muitas pessoas o leem ao longo de um mês. Vale escolher um versículo e observar como ele se aplica a uma conversa, uma decisão ou um hábito.",
+      "Diante de escolhas importantes, a Bíblia sugere pedir sabedoria a Deus, ouvir conselhos de pessoas confiáveis, examinar as próprias motivações e dar tempo ao discernimento. Os versículos para a vida do app reúnem textos sobre decisões e sabedoria.",
+      "A sabedoria bíblica também aparece no ritmo do dia: começar com oração, tratar bem quem está perto, falar menos quando a irritação cresce, cumprir o que foi prometido, descansar e reconhecer limites. Não são grandes feitos, mas escolhas pequenas que, repetidas, formam o caráter.",
+      "Por último, Miqueias resume em poucas palavras o que Deus espera: praticar a justiça, amar a fidelidade e andar humildemente com Deus ({{Mq 6:8}}). Esse versículo pode servir como bússola quando os detalhes ficam confusos. A sabedoria, no fim, é menos acumular respostas e mais caminhar perto de Deus e com cuidado pelos outros.",
+      "Como lembra o {{Sl 1}}, quem se alimenta da palavra de Deus é como árvore plantada junto às águas: cresce devagar, mas firme, e dá fruto no tempo certo."
+    ] }
+  ],
+  reflect: [
+    "Qual provérbio ou conselho deste estudo mais se aplica à sua vida agora?",
+    "Por que é importante ler os provérbios como observações gerais, e não como promessas automáticas?",
+    "Quem são as pessoas que afiam você como o ferro afia o ferro, e para quem você faz isso?"
+  ],
+  links: { people: ["salomao", "jesus", "jo"], books: ["proverbios", "eclesiastes", "tiago", "jo"], verses: ["sabedoria", "decisoes"], pages: ["eu-sou/parabolas", "versiculos", "livros"], studies: ["ensinamentos-de-jesus", "seguindo-jesus", "fruto-do-espirito"] }
+});
+
+DATA.studies.push({
+  id: "nomes-de-deus", group: "conhecimento", title: "Nomes de Deus", icon: "tag",
+  lead: "Os nomes e títulos com que Deus se revela na Bíblia e o que cada um conta sobre quem ele é.",
+  minutes: 11,
+  summary: "Na Bíblia, um nome diz quem a pessoa é. Por isso os nomes de Deus funcionam como pequenas janelas: cada um nasce de uma história concreta e mostra um aspecto do seu caráter.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "A Bíblia não apresenta Deus por meio de uma definição, mas por meio de encontros. Pessoas em situações reais — uma escrava fugitiva no deserto, um pai a caminho do monte, um pastor diante de uma sarça — recebem uma revelação e dão a Deus um nome que guarda aquela experiência. O conjunto desses nomes forma um retrato rico, que nenhum título sozinho esgota.",
+      "O momento central é a conversa de {{p:moises|Moisés}} com Deus no monte Horebe. Moisés pergunta como deve responder quando o povo quiser saber o nome de quem o enviou, e a resposta se torna a base de todo o restante.",
+      "{{q:Êx 3:13-15}}",
+      "Esse nome é revelado no contexto de uma promessa de libertação ({{Êx 3:7-10}}). Deus não se apresenta como uma ideia distante, mas como aquele que viu a aflição do seu povo e desceu para agir."
+    ]},
+    { title: "Contexto", paragraphs: [
+      "No mundo antigo, o nome não era só um rótulo: expressava identidade, reputação e autoridade. Mudar o nome de alguém, como aconteceu com Abrão e Jacó ({{Gn 17:5}}; {{Gn 32:28}}), marcava uma nova etapa de vida. Invocar o nome de Deus era apelar para quem ele é e para o que ele prometeu. Veja também o termo {{g:nomes-divinos|nomes divinos}} no glossário.",
+      "O Antigo Testamento foi escrito em hebraico, e muitos nomes de Deus são compostos. Por respeito ao nome sagrado, a tradição judaica passou a não pronunciá-lo em voz alta, lendo no lugar Adonai, que significa Senhor. Muitas traduções em português, como a NVI, seguem esse costume e escrevem SENHOR, em letras maiúsculas, onde o hebraico traz o nome próprio de Deus. Quando aparece Senhor, só com a inicial maiúscula, normalmente o original é Adonai.",
+      "A pronúncia exata do nome, formado pelas quatro consoantes YHWH, não é conhecida com certeza, porque o hebraico antigo era escrito sem vogais. Estudiosos costumam reconstruí-la como Yahweh (Javé, em português); a forma Jeová surgiu muito depois, combinando as consoantes do nome com as vogais de Adonai."
+    ]},
+    { title: "Elohim — Deus", paragraphs: [
+      "É a primeira palavra usada para Deus na Bíblia: {{q:Gn 1:1}}",
+      "Elohim tem forma plural no hebraico, mas aparece com verbos no singular quando se refere ao Deus de Israel. A explicação mais aceita entre estudiosos da língua é que se trata de um plural de majestade ou de plenitude, que indica grandeza. Alguns leitores cristãos viram ali também um eco da {{g:trindade|Trindade}}; outros consideram que isso vai além do que a gramática permite afirmar. O nome destaca Deus como Criador, poderoso e acima de tudo."
+    ]},
+    { title: "SENHOR (YHWH) — Eu Sou", paragraphs: [
+      "É o nome próprio de Deus, o mais frequente do Antigo Testamento. Está ligado ao verbo ser, como a própria resposta de {{Êx 3:14}} sugere. O sentido pode ser lido como aquele que existe por si mesmo, ou como aquele que estará presente, que se mostrará fiel. As duas ideias se completam.",
+      "Mais tarde, no mesmo livro, Deus proclama diante de Moisés o significado prático do seu nome. Esse texto é repetido em vários lugares da Bíblia ({{Nm 14:18}}; {{Sl 103:8}}; {{Jn 4:2}}).",
+      "{{q:Êx 34:6-7}}",
+      "No Novo Testamento, os evangelhos registram Jesus usando a expressão Eu Sou de forma marcante ({{Jo 8:58}}). O app tem uma tela própria sobre as declarações Eu Sou de Jesus."
+    ]},
+    { title: "El Shaddai — Deus Todo-poderoso", paragraphs: [
+      "É o nome com que Deus se apresenta a {{p:abraao|Abraão}} quando a promessa de um filho parecia impossível. Veja {{g:el-shaddai|El Shaddai}} no glossário.",
+      "{{q:Gn 17:1}}",
+      "O significado exato de Shaddai é discutido: as propostas incluem montanha, que sugere força e estabilidade, e outras ligações com a ideia de suficiência. As traduções antigas o entenderam como Todo-poderoso, e é assim que ele aparece na NVI."
+    ]},
+    { title: "El Elyon — Deus Altíssimo", paragraphs: [
+      "Aparece quando Melquisedeque abençoa Abrão: {{q:Gn 14:19}}",
+      "O título afirma que Deus está acima de todo poder, de todos os povos e de todos os supostos deuses. É frequente nos Salmos ({{Sl 91:1}}) e no livro de Daniel ({{Dn 4:34}}), muitas vezes em contextos em que reis humanos precisam reconhecer seus limites."
+    ]},
+    { title: "El Roi — o Deus que me vê", paragraphs: [
+      "Este nome foi dado por Hagar, uma escrava estrangeira que fugia para o deserto. É o único caso no Antigo Testamento em que uma pessoa dá um nome a Deus, e quem faz isso é alguém à margem da história principal.",
+      "{{q:Gn 16:13}}",
+      "O nome lembra que ninguém é invisível para Deus, nem mesmo quem foi esquecido ou maltratado pelos outros."
+    ]},
+    { title: "Nomes compostos com SENHOR", paragraphs: [
+      "Vários nomes ligam o nome próprio de Deus a uma experiência. Alguns são nomes de lugares ou de altares, não títulos formais, mas expressam o que as pessoas aprenderam sobre ele.",
+      "O SENHOR Proverá (YHWH Yireh), dito por Abraão no monte Moriá, depois que Deus providenciou um cordeiro no lugar de Isaque: {{q:Gn 22:14}}",
+      "O SENHOR que cura (YHWH Rapha), dito logo depois da saída do Egito, quando as águas amargas de Mara foram tornadas doces ({{Êx 15:22-26}}). O SENHOR é minha bandeira (YHWH Nissi), nome do altar erguido depois da vitória sobre os amalequitas ({{Êx 17:15}}).",
+      "O SENHOR é Paz (YHWH Shalom), nome do altar construído por Gideão quando ele teve medo de morrer depois de ver o anjo do SENHOR: {{q:Jz 6:24}}",
+      "O SENHOR é a Nossa Justiça (YHWH Tsidkenu), nome dado por Jeremias ao rei justo que viria da linhagem de Davi ({{Jr 23:5-6}}). E O SENHOR está aqui (YHWH Shammah), o nome da cidade restaurada que encerra o livro de Ezequiel ({{Ez 48:35}})."
+    ]},
+    { title: "SENHOR dos Exércitos", paragraphs: [
+      "Este título (YHWH Tsebaot) aparece centenas de vezes, sobretudo nos profetas e nos Salmos. Os exércitos podem se referir às hostes celestiais, aos astros ou aos exércitos de Israel; o ponto é que Deus governa todas as forças. Veja {{g:senhor-dos-exercitos|Senhor dos Exércitos}} no glossário.",
+      "{{q:Sl 46:7}}",
+      "É curioso notar que, no Salmo 46, o título de poder vem junto com uma promessa de proximidade: o Deus dos exércitos está conosco."
+    ]},
+    { title: "Pastor, Rocha, Pai", paragraphs: [
+      "Além dos nomes formais, a Bíblia usa imagens para falar de Deus. Ele é Rocha ({{Dt 32:4}}; {{Sl 18:2}}), refúgio e fortaleza ({{Sl 46:1}}), Rei ({{Sl 47:7}}) e Pastor ({{Sl 23:1}}). Cada imagem vem do cotidiano de Israel e dá ao leitor uma forma concreta de confiar.",
+      "A imagem de Deus como Pai já aparece no Antigo Testamento ({{Is 63:16}}; {{Os 11:1-4}}), mas ganha centralidade no ensino de Jesus, que ensina os discípulos a orar dizendo Pai nosso ({{Mt 6:9}}). Paulo afirma que o Espírito permite aos cristãos chamar Deus com a mesma palavra aramaica de intimidade usada por Jesus ({{Mc 14:36}}). Veja {{g:abba|Aba}} no glossário.",
+      "{{q:Rm 8:15}}"
+    ]},
+    { title: "Nomes no Novo Testamento", paragraphs: [
+      "O Novo Testamento, escrito em grego, usa Theos (Deus) e Kyrios (Senhor). Kyrios já era a palavra usada pela {{g:septuaginta|Septuaginta}}, a tradução grega do Antigo Testamento, para o nome divino. Quando os primeiros cristãos chamam Jesus de Senhor, muitos estudiosos veem nisso uma afirmação de grande peso ({{Fp 2:9-11}}).",
+      "Os títulos de Jesus também são revelação: {{g:emanuel|Emanuel}}, Deus conosco ({{Mt 1:23}}), e os nomes anunciados por Isaías para o menino prometido: {{q:Is 9:6}}",
+      "No fim da Bíblia, Deus se apresenta como o Alfa e o Ômega, a primeira e a última letra do alfabeto grego ({{Ap 1:8}}): aquele que está no início e no fim de toda a história."
+    ]},
+    { title: "Na vida de hoje", paragraphs: [
+      "Os nomes de Deus não são fórmulas para obter resultados. Na Bíblia, eles surgem depois de experiências reais e ajudam a lembrar quem Deus mostrou ser. Muitas pessoas descobrem que um nome específico fala à sua situação: quem se sente invisível pode se lembrar do Deus que vê; quem está ansioso pelo futuro pode se lembrar do Deus que provê.",
+      "Ler os Salmos prestando atenção nos nomes e imagens usados para Deus é uma forma simples de oração. Outra é perceber como cada nome nasceu de uma história e perguntar como ele se relaciona com a sua."
+    ]}
+  ],
+  reflect: [
+    "Qual desses nomes de Deus mais chama sua atenção neste momento, e por quê?",
+    "O que muda em sua forma de orar ao saber que Hagar, uma pessoa à margem, foi quem chamou Deus de o Deus que me vê?",
+    "Que experiência de sua vida você descreveria com um nome dado a Deus?"
+  ],
+  links: { people: ["moises", "abraao", "jesus"], books: ["genesis", "exodo", "salmos", "isaias"], verses: ["quem-e-deus"], pages: ["eu-sou/eusou", "glossario", "carta-do-pai"], studies: ["aliancas-de-deus", "salmos-e-louvores", "espirito-santo"] }
+}, {
+  id: "espirito-santo", group: "conhecimento", title: "Espírito Santo", icon: "sparkle",
+  lead: "Quem é o Espírito Santo, como ele age do Gênesis a Atos e o que significa viver guiado por ele.",
+  minutes: 9,
+  summary: "A Bíblia apresenta o Espírito de Deus agindo na criação, nos profetas, em Jesus e na igreja. Ele dá vida, consola, ensina, transforma o caráter e capacita para servir.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "O Espírito de Deus aparece logo no segundo versículo da Bíblia, presente na criação antes que houvesse luz ou forma: {{q:Gn 1:2}}",
+      "Ao longo das Escrituras, ele é descrito como o sopro que dá vida ({{Jó 33:4}}), a presença de Deus da qual ninguém escapa ({{Sl 139:7}}), a força que capacita líderes e profetas e, no Novo Testamento, aquele que Jesus promete enviar para estar com os discípulos para sempre.",
+      "{{q:Jo 14:16-17}}",
+      "A Bíblia fala do Espírito com linguagem pessoal: ele ensina ({{Jo 14:26}}), guia ({{Jo 16:13}}), intercede ({{Rm 8:26}}) e pode ser entristecido ({{Ef 4:30}}). Por isso a fé cristã, de modo geral, o entende não como uma força impessoal, mas como pessoa divina, junto com o Pai e o Filho. Veja {{g:trindade|Trindade}} e {{g:espirito-santo|Espírito Santo}} no glossário e o tema {{t:espirito|Espírito}}."
+    ]},
+    { title: "Contexto", paragraphs: [
+      "Em hebraico, a palavra para espírito é ruach; em grego, pneuma. As duas também significam vento e fôlego. Jesus aproveita esse duplo sentido na conversa com Nicodemos: {{q:Jo 3:8}}",
+      "Essa riqueza de sentido ajuda a entender várias cenas: Deus sopra o fôlego de vida no ser humano ({{Gn 2:7}}), o vento sopra sobre os ossos secos no vale de Ezequiel ({{Ez 37:9-10}}) e Jesus ressuscitado sopra sobre os discípulos ao dizer que recebam o Espírito ({{Jo 20:22}}).",
+      "No Antigo Testamento, o Espírito vinha sobre pessoas específicas para tarefas específicas: artesãos do tabernáculo ({{Êx 31:1-5}}), juízes como Gideão ({{Jz 6:34}}), reis como Davi ({{1Sm 16:13}}) e profetas. Em alguns casos, como no de Saul, o texto diz que o Espírito se retirou ({{1Sm 16:14}})."
+    ]},
+    { title: "A promessa dos profetas", paragraphs: [
+      "Os profetas anunciaram um tempo em que o Espírito não ficaria restrito a alguns líderes, mas seria derramado sobre todo o povo e transformaria o coração por dentro.",
+      "{{q:Ez 36:26-27}}",
+      "{{q:Jl 2:28}}",
+      "Essa esperança está ligada à nova aliança anunciada por Jeremias ({{Jr 31:31-34}}). Veja o estudo {{e:aliancas-de-deus|Alianças de Deus}}."
+    ]},
+    { title: "O Espírito na vida de Jesus", paragraphs: [
+      "Os evangelhos mostram o Espírito presente em cada etapa da vida de Jesus: na concepção ({{Lc 1:35}}), no batismo, quando desce como pomba ({{Mt 3:16}}), no deserto ({{Lc 4:1}}) e no início do ministério, quando Jesus lê em Nazaré o texto de Isaías sobre o Espírito do Senhor estar sobre ele ({{Lc 4:18-19}}).",
+      "Na última ceia, segundo João, Jesus fala longamente do Espírito, chamado em grego de Parákletos — palavra traduzida como Conselheiro na NVI e, em outras versões, como Consolador, Advogado ou Ajudador. A ideia é de alguém chamado para estar ao lado ({{Jo 14:26}}; {{Jo 15:26}}; {{Jo 16:7-15}})."
+    ]},
+    { title: "Pentecostes e a igreja", paragraphs: [
+      "Cinquenta dias depois da Páscoa, durante a festa judaica de {{g:pentecostes|Pentecostes}}, a promessa se cumpre de forma visível em Jerusalém.",
+      "{{q:At 2:1-4}}",
+      "{{p:pedro|Pedro}} explica o acontecimento citando o profeta Joel ({{At 2:16-18}}). A partir daí, o livro de Atos mostra o Espírito impulsionando a missão para além de Jerusalém, conforme Jesus havia dito ({{At 1:8}}), alcançando samaritanos ({{At 8:14-17}}) e gentios ({{At 10:44-48}})."
+    ]},
+    { title: "O que o Espírito faz", paragraphs: [
+      "As cartas do Novo Testamento descrevem a obra do Espírito de várias maneiras. Ele dá nova vida e testemunha que os cristãos são filhos de Deus ({{Rm 8:14-16}}). Ajuda na oração quando faltam palavras: {{q:Rm 8:26}}",
+      "Ele transforma o caráter, produzindo o fruto descrito em {{Gl 5:22-23}} — tema do estudo {{e:fruto-do-espirito|Fruto do Espírito}}. E distribui dons diversos para o bem de toda a comunidade:",
+      "{{q:1Co 12:4-7}}",
+      "Paulo também fala do Espírito como selo e garantia da esperança futura ({{Ef 1:13-14}}) e como aquele que une pessoas diferentes num só corpo ({{1Co 12:13}})."
+    ]},
+    { title: "Na vida de hoje", paragraphs: [
+      "Para muitos cristãos, a vida com o Espírito se percebe em coisas simples: uma consciência que desperta, um consolo que chega no momento difícil, a capacidade de perdoar que não parecia possível, uma comunidade em que cada um contribui com o que recebeu.",
+      "Paulo usa a imagem de caminhar ({{Gl 5:25}}): seguir o ritmo do Espírito no dia a dia, e não apenas buscar experiências marcantes. A oração, a leitura da Bíblia e a vida em comunidade são, nas mais diversas tradições, os espaços onde essa caminhada acontece."
+    ]}
+  ],
+  reflect: [
+    "Que imagem do Espírito — vento, fôlego, fogo, pomba, conselheiro — mais ajuda você a entendê-lo?",
+    "Em que momentos você percebeu uma ajuda que não vinha de suas próprias forças?",
+    "Que dom ou capacidade você tem que poderia servir ao bem comum?"
+  ],
+  diverge: [
+    "Batismo no Espírito: tradições pentecostais e carismáticas costumam entender o batismo no Espírito Santo como uma experiência posterior à conversão, frequentemente associada ao falar em línguas. Outras tradições evangélicas, católica e ortodoxa tendem a entender que o Espírito é recebido na conversão, no batismo ou na confirmação (crisma), e que pode haver depois novos enchimentos e renovações.",
+    "Dons espirituais: alguns grupos entendem que todos os dons descritos em {{1Co 12:8-10}}, inclusive línguas, profecia e curas, continuam plenamente ativos hoje. Outros, chamados cessacionistas, entendem que certos dons tiveram função especial na fundação da igreja. Há ainda muitas posições intermediárias.",
+    "Procedência do Espírito: as igrejas do Ocidente acrescentaram ao Credo Niceno que o Espírito procede do Pai e do Filho (a cláusula filioque); as igrejas ortodoxas mantêm a forma original, que diz que ele procede do Pai. A questão é técnica, mas foi um dos pontos da separação entre Oriente e Ocidente."
+  ],
+  links: { people: ["jesus", "pedro", "paulo", "joao"], books: ["joao", "atos", "romanos", "galatas", "1corintios"], verses: ["fe", "oracao"], pages: ["temas", "glossario", "historia-de-jesus"], studies: ["fruto-do-espirito", "seguindo-jesus", "aliancas-de-deus", "oracao-e-jejum"] }
+}, {
+  id: "anjos-e-seres-espirituais", group: "conhecimento", title: "Anjos e Seres Espirituais", icon: "sparkle",
+  lead: "O que a Bíblia diz, e o que não diz, sobre anjos, querubins, serafins, o Diabo e os demônios.",
+  minutes: 10,
+  summary: "A Bíblia fala de seres espirituais com sobriedade: os anjos são mensageiros e servos de Deus, nunca objeto de culto. Também reconhece a existência do mal espiritual, sempre subordinado a Deus e vencido por Cristo.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "Tanto a palavra hebraica mal'ak quanto a grega angelos significam mensageiro. O nome descreve uma função antes de descrever uma natureza: anjos são enviados por Deus para comunicar, proteger, servir e executar sua vontade. A carta aos Hebreus resume essa ideia: {{q:Hb 1:14}}",
+      "A Bíblia afirma que os seres espirituais também foram criados por Deus. Paulo diz que todas as coisas, as visíveis e as invisíveis, foram criadas por meio de Cristo e para ele, incluindo tronos, soberanias e poderes: {{q:Cl 1:16}}",
+      "Um ponto aparece com clareza: anjos não devem ser adorados. Quando João se prostra diante de um anjo no Apocalipse, é imediatamente corrigido: {{q:Ap 22:8-9}}",
+      "Veja também {{g:anjos|anjos}} no glossário."
+    ]},
+    { title: "Contexto", paragraphs: [
+      "A Bíblia não oferece uma descrição sistemática do mundo espiritual. As informações aparecem espalhadas em narrativas, visões e poemas, muitas vezes em linguagem simbólica. Por isso é preciso cuidado para não transformar imagens de visões em descrições literais, nem preencher lacunas com imaginação.",
+      "Muito do que a cultura popular pensa sobre anjos não vem da Bíblia: a ideia de que pessoas falecidas se tornam anjos, por exemplo, não tem base nos textos. Também nada nas Escrituras descreve anjos como bebês com asas, imagem que vem da arte europeia. Entre os anjos, a Bíblia dá nome a apenas dois: Gabriel ({{Dn 8:16}}; {{Lc 1:19}}) e Miguel ({{Dn 10:13}}; {{Jd 1:9}}). Rafael aparece no livro de Tobias, que faz parte do cânon católico e ortodoxo, mas não do protestante (veja {{g:deuterocanonicos|deuterocanônicos}}).",
+      "Em vários textos do Antigo Testamento aparece o anjo do SENHOR, uma figura que às vezes fala como se fosse o próprio Deus ({{Gn 16:7-13}}; {{Êx 3:2-6}}; {{Jz 6:11-24}}). Intérpretes discutem se se trata de um anjo que representa Deus de forma especial ou de uma manifestação do próprio Deus; muitos cristãos antigos viram ali uma aparição do Filho antes da encarnação."
+    ]},
+    { title: "Querubins, serafins e seres viventes", paragraphs: [
+      "Os {{g:querubins|querubins}} aparecem guardando o caminho da árvore da vida ({{Gn 3:24}}) e representados em ouro sobre a {{g:arca-da-alianca|arca da aliança}} ({{Êx 25:18-22}}). Estão associados à presença santa de Deus.",
+      "Os serafins aparecem apenas na visão de Isaías no templo. O nome está ligado à ideia de queimar ou arder.",
+      "{{q:Is 6:1-3}}",
+      "Ezequiel descreve seres viventes com quatro rostos e quatro asas ({{Ez 1:5-14}}), mais tarde identificados por ele como querubins ({{Ez 10:20}}). O Apocalipse retoma imagens parecidas ao descrever o trono de Deus ({{Ap 4:6-8}}). São visões cheias de símbolos que comunicam a santidade e a glória de Deus, não um catálogo de anatomia."
+    ]},
+    { title: "Anjos na história bíblica", paragraphs: [
+      "Os anjos aparecem em momentos decisivos: visitam Abraão ({{Gn 18:1-10}}), protegem Ló ({{Gn 19:15-16}}), sobem e descem na escada do sonho de {{p:jaco|Jacó}} ({{Gn 28:12}}), fecham a boca dos leões para {{p:daniel|Daniel}} ({{Dn 6:22}}) e fortalecem {{p:elias|Elias}} no deserto ({{1Rs 19:5-8}}).",
+      "No Novo Testamento, um anjo anuncia o nascimento de João Batista e depois o de Jesus.",
+      "{{q:Lc 1:26-30}}",
+      "Uma multidão de anjos louva a Deus no nascimento de Jesus ({{Lc 2:13-14}}), anjos o servem depois da tentação ({{Mt 4:11}}) e anunciam a ressurreição às mulheres no túmulo ({{Mt 28:5-7}}). Jesus diz que há alegria entre os anjos quando alguém se arrepende ({{Lc 15:10}})."
+    ]},
+    { title: "O Diabo e os demônios", paragraphs: [
+      "A Bíblia também fala de seres espirituais que se opõem a Deus. {{g:satanas|Satanás}} significa adversário ou acusador; Diabo, do grego, significa caluniador. Ele aparece como acusador no livro de Jó ({{Jó 1:6-12}}), tenta Jesus no deserto ({{Mt 4:1-11}}) e é chamado por Jesus de pai da mentira ({{Jo 8:44}}).",
+      "O Apocalipse usa linguagem simbólica para descrever sua derrota, ligando-o à serpente do Éden: {{q:Ap 12:7-9}}",
+      "A origem do Diabo não é narrada de forma direta. Alguns textos, como {{Is 14:12-15}} e {{Ez 28:12-17}}, foram lidos por muitos intérpretes cristãos como alusões à sua queda, mas no contexto original falam dos reis da Babilônia e de Tiro; estudiosos debatem se há ali um segundo nível de sentido. Os evangelhos relatam muitas libertações de pessoas oprimidas por {{g:demonios|demônios}} ({{Mc 1:23-27}}; {{Mc 5:1-20}}), sempre mostrando a autoridade de Jesus sobre eles.",
+      "A Bíblia nunca apresenta o mal como uma força igual e oposta a Deus. Ele é criatura, tem limites e já foi derrotado por Cristo ({{Cl 2:15}}; {{1Jo 3:8}}). Ainda assim, o Novo Testamento pede vigilância: {{q:1Pe 5:8}}"
+    ]},
+    { title: "Na vida de hoje", paragraphs: [
+      "A Bíblia convida a um equilíbrio. De um lado, ela não trata o mundo espiritual como superstição: Paulo diz que a luta dos cristãos é contra forças espirituais do mal ({{Ef 6:12}}), tema do estudo {{e:armadura-de-deus|Armadura de Deus}}. De outro, nunca estimula curiosidade excessiva, medo ou fascínio pelo assunto. O foco está sempre em Deus e em Cristo.",
+      "Talvez a aplicação mais concreta esteja numa frase simples de Hebreus, que convida à hospitalidade lembrando que alguns acolheram anjos sem saber ({{Hb 13:2}}). Em vez de procurar sinais extraordinários, o texto aponta para o cuidado com quem bate à porta."
+    ]}
+  ],
+  reflect: [
+    "O que você aprendeu sobre anjos com a cultura popular que não encontra apoio nos textos bíblicos?",
+    "Por que você acha que a Bíblia insiste tanto que anjos não devem ser adorados?",
+    "Como manter a consciência de que existe mal no mundo sem viver com medo?"
+  ],
+  diverge: [
+    "Anjos da guarda: a tradição católica e a ortodoxa ensinam que cada pessoa tem um anjo da guarda, com base em textos como {{Mt 18:10}} e {{Sl 91:11}}. Muitas tradições protestantes afirmam a proteção angelical em geral, mas não veem nos textos base suficiente para um anjo designado a cada pessoa.",
+    "Hierarquias e veneração: com base em textos de Paulo e em autores antigos, parte da tradição cristã organizou os anjos em ordens ou coros, e as igrejas católica e ortodoxa celebram os arcanjos e pedem sua intercessão. Igrejas protestantes, em geral, não adotam essas classificações e evitam qualquer forma de oração dirigida a anjos.",
+    "Atuação de demônios hoje: há grupos que dão grande ênfase à libertação espiritual e outros que preferem cautela, atentos para não atribuir a causas espirituais o que pode ter origem médica ou psicológica. Muitos cristãos procuram manter as duas preocupações."
+  ],
+  links: { people: ["daniel", "elias", "jaco", "maria", "jesus"], books: ["daniel", "isaias", "ezequiel", "hebreus", "apocalipse"], verses: ["medo"], pages: ["glossario", "historia-de-jesus"], studies: ["armadura-de-deus", "provacoes-e-tentacoes", "perguntas-dificeis"] }
+}, {
+  id: "simbolos-e-significados", group: "conhecimento", title: "Símbolos e Significados", icon: "layers",
+  lead: "Luz, água, pão, cordeiro, pomba, números e cores: imagens que atravessam a Bíblia e o que elas comunicam.",
+  minutes: 12,
+  summary: "A Bíblia fala muito por meio de imagens do cotidiano. Reconhecer esses símbolos ajuda a perceber ligações entre textos distantes, desde que se leia cada um em seu contexto, sem transformar tudo em código secreto.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "Desde o início, a Bíblia usa elementos simples — luz, água, pão, sangue, árvore — para falar de realidades profundas. Jesus fez isso constantemente: falou de sementes, ovelhas, sal e fermento. Ele mesmo se descreveu por meio de imagens, como na frase: {{q:Jo 8:12}}",
+      "Muitos símbolos começam no Antigo Testamento e ganham novo sentido no Novo. A {{g:pascoa|Páscoa}}, o {{g:mana|maná}}, o templo e o cordeiro são exemplos de imagens que os autores do Novo Testamento relacionam com Jesus."
+    ]},
+    { title: "Contexto: como ler símbolos", paragraphs: [
+      "Um símbolo bíblico não tem sempre o mesmo sentido em todo lugar. O fermento, por exemplo, representa algo negativo quando Jesus fala do fermento dos fariseus ({{Mt 16:6}}) e algo positivo quando ele compara o Reino a um fermento que se espalha ({{Mt 13:33}}). O leão pode representar Cristo ({{Ap 5:5}}) ou o Diabo ({{1Pe 5:8}}).",
+      "Por isso, a regra mais segura é deixar o próprio texto indicar o sentido. Livros como Daniel, Zacarias e Apocalipse usam muitos símbolos e frequentemente explicam alguns deles ({{Ap 1:20}}). Quando o texto não explica, as interpretações devem ser oferecidas com humildade."
+    ]},
+    { title: "Luz e trevas", paragraphs: [
+      "A primeira palavra criadora de Deus faz surgir a luz ({{Gn 1:3}}). Na Bíblia, a luz está ligada à presença de Deus, à verdade e à vida; as trevas, ao caos, à ignorância e ao mal. O salmista vê a Palavra de Deus como luz para o caminho: {{q:Sl 119:105}}",
+      "João abre seu evangelho falando da luz que brilha nas trevas ({{Jo 1:5}}). Jesus se chama luz do mundo e, de forma surpreendente, diz o mesmo de seus seguidores: {{q:Mt 5:14}}"
+    ]},
+    { title: "Água", paragraphs: [
+      "A água aparece como caos na criação ({{Gn 1:2}}) e no dilúvio, mas também como libertação na travessia do mar ({{Êx 14:21-22}}) e como vida no deserto ({{Êx 17:6}}). Os profetas falam de rios que nascem do templo e trazem vida por onde passam ({{Ez 47:1-12}}).",
+      "Jesus oferece à mulher samaritana uma água viva ({{Jo 4:10-14}}), e o batismo usa a água para expressar morte para a vida antiga e início de uma nova: {{q:Rm 6:4}}"
+    ]},
+    { title: "Pão e vinho", paragraphs: [
+      "O pão é o alimento básico e, por isso, imagem do sustento que vem de Deus: o maná no deserto ({{Êx 16:4}}), o pão nosso de cada dia na oração ({{Mt 6:11}}). Depois de multiplicar pães, Jesus afirma: {{q:Jo 6:35}}",
+      "Na última ceia, durante a refeição pascal, Jesus usa pão e vinho para falar de seu corpo e de seu sangue. Essa cena deu origem à {{g:ceia-do-senhor|Ceia do Senhor}}, celebrada pelas igrejas até hoje.",
+      "{{q:Mt 26:26-28}}"
+    ]},
+    { title: "O cordeiro e o sangue", paragraphs: [
+      "Na noite da saída do Egito, o sangue de um cordeiro nas portas marcou as casas dos israelitas ({{Êx 12:3-13}}). No sistema de {{g:sacrificios|sacrifícios}}, o sangue representava a vida ({{Lv 17:11}}). Isaías fala de um servo levado como cordeiro ao matadouro ({{Is 53:7}}).",
+      "O Novo Testamento reúne essas imagens em Jesus. João Batista o apresenta assim: {{q:Jo 1:29}}",
+      "No Apocalipse, o Cordeiro que foi morto é também aquele que está no trono ({{Ap 5:6-12}})."
+    ]},
+    { title: "A pomba, o fogo e o óleo", paragraphs: [
+      "A pomba trouxe a Noé um ramo de oliveira, sinal de que as águas baixavam ({{Gn 8:11}}). No batismo de Jesus, o Espírito desce como pomba ({{Mt 3:16}}). O fogo indica a presença santa de Deus na sarça ({{Êx 3:2}}), na coluna de fogo ({{Êx 13:21}}) e em Pentecostes ({{At 2:3}}).",
+      "O óleo era usado para ungir sacerdotes e reis, separando-os para uma missão ({{1Sm 16:13}}). A palavra Messias, em hebraico, e Cristo, em grego, significam ungido. Veja {{g:uncao|unção}} e {{g:messias|Messias}} no glossário e o estudo {{e:espirito-santo|Espírito Santo}}."
+    ]},
+    { title: "Videira, árvore e semente", paragraphs: [
+      "Israel é comparado a uma vinha plantada por Deus ({{Is 5:1-7}}). Jesus retoma a imagem e se apresenta como a videira: {{q:Jo 15:5}}",
+      "A árvore da vida aparece no Éden ({{Gn 2:9}}) e volta no fim da Bíblia, na cidade restaurada ({{Ap 22:2}}). A semente aparece nas parábolas de Jesus como imagem do Reino que cresce de forma discreta ({{Mc 4:30-32}})."
+    ]},
+    { title: "O arco-íris e outros sinais de aliança", paragraphs: [
+      "Depois do dilúvio, Deus estabelece uma aliança com toda a terra e escolhe um sinal visível: {{q:Gn 9:13}}",
+      "Outras alianças também têm sinais: a circuncisão para Abraão ({{Gn 17:11}}), o sábado para Israel ({{Êx 31:16-17}}) e o cálice da nova aliança na ceia ({{Lc 22:20}}). Veja o estudo {{e:aliancas-de-deus|Alianças de Deus}}."
+    ]},
+    { title: "Números", paragraphs: [
+      "Alguns números têm peso simbólico claro nos textos. O sete aparece ligado à ideia de completude, a partir dos sete dias da criação ({{Gn 2:2-3}}), e se repete no Apocalipse em igrejas, selos e trombetas. O doze evoca o povo de Deus: as doze tribos de Israel e os doze apóstolos ({{Mt 10:1-4}}). O quarenta marca períodos de prova e preparação: o dilúvio ({{Gn 7:12}}), os anos no deserto ({{Nm 14:33-34}}) e os dias de Jesus no deserto ({{Mt 4:2}}).",
+      "É preciso cuidado: nem todo número na Bíblia é simbólico, e cálculos complexos para extrair mensagens ocultas não têm apoio no texto. O número 666 ({{Ap 13:18}}), por exemplo, recebeu muitas interpretações ao longo da história, e estudiosos continuam discordando sobre seu sentido."
+    ]},
+    { title: "Cores", paragraphs: [
+      "Algumas cores têm sentido indicado pelo próprio texto. O branco aparece ligado à pureza e à vitória ({{Ap 7:9-14}}). O vermelho e o escarlate, ao pecado que Deus promete purificar: {{q:Is 1:18}}",
+      "A púrpura era corante caro e por isso ligada à realeza e à riqueza ({{Jz 8:26}}; {{Mc 15:17}}). Fora de indicações assim, atribuir significados fixos a cada cor é mais tradição posterior do que ensino bíblico."
+    ]},
+    { title: "Na vida de hoje", paragraphs: [
+      "Os símbolos bíblicos foram escolhidos do cotidiano para que qualquer pessoa pudesse entendê-los. Pão, água, luz e semente continuam presentes no dia a dia, e podem servir como lembretes simples de verdades da fé.",
+      "Ao ler, vale perguntar: o que este elemento significava para os primeiros leitores? O próprio texto explica o símbolo? Onde mais ele aparece na Bíblia? Essas perguntas ajudam a perceber a unidade das Escrituras sem forçar sentidos que não estão lá."
+    ]}
+  ],
+  reflect: [
+    "Qual símbolo bíblico mais fala com você hoje, e por quê?",
+    "Que elemento do seu cotidiano poderia lembrá-lo de uma verdade da fé?",
+    "Como equilibrar a riqueza dos símbolos com o cuidado de não ver mensagens ocultas em tudo?"
+  ],
+  diverge: [
+    "Ceia do Senhor: a tradição católica e a ortodoxa entendem que Cristo está real e substancialmente presente no pão e no vinho consagrados; luteranos afirmam a presença real de Cristo com os elementos; a tradição reformada fala de uma presença espiritual recebida pela fé; outras tradições evangélicas entendem a ceia sobretudo como memorial. Todas a celebram como obediência ao pedido de Jesus.",
+    "Batismo: algumas tradições batizam crianças, entendendo o batismo como sinal da aliança e da graça que precede a resposta humana; outras batizam apenas quem professa a fé, entendendo-o como testemunho público dessa fé. Também há diferenças quanto à forma, por imersão, aspersão ou efusão."
+  ],
+  links: { people: ["noe", "joao-batista", "jesus"], books: ["genesis", "exodo", "joao", "apocalipse"], verses: ["quem-e-jesus"], pages: ["eu-sou/eusou", "eu-sou/parabolas", "glossario"], studies: ["aliancas-de-deus", "espirito-santo", "curiosidades-biblicas"] }
+}, {
+  id: "leis-e-mandamentos", group: "conhecimento", title: "Leis e Mandamentos", icon: "scroll",
+  lead: "Os Dez Mandamentos, a Lei de Moisés e como Jesus e os apóstolos a leram à luz do amor.",
+  minutes: 9,
+  summary: "A Lei foi dada a um povo já libertado, como forma de viver em aliança com Deus e com o próximo. Jesus a resumiu no amor a Deus e ao próximo e disse que veio para cumpri-la, não para aboli-la.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "Os Dez Mandamentos aparecem em {{Êx 20:1-17}} e são repetidos, com pequenas diferenças, em {{Dt 5:6-21}}. Um detalhe muitas vezes esquecido é como eles começam: antes de qualquer ordem, Deus lembra o que já fez.",
+      "{{q:Êx 20:1-3}}",
+      "A ordem é importante. A Lei não foi dada para que o povo conquistasse a libertação, mas para mostrar como viver como povo libertado. A primeira parte dos mandamentos trata da relação com Deus; a segunda, da relação com o próximo: honrar pai e mãe, não matar, não adulterar, não roubar, não dar falso testemunho, não cobiçar.",
+      "Deuteronômio resume o coração da Lei numa oração que o povo judeu recita até hoje, conhecida como {{g:shema|Shemá}}: {{q:Dt 6:4-7}}"
+    ]},
+    { title: "Contexto", paragraphs: [
+      "A palavra hebraica {{g:tora|Torá}}, traduzida como lei, significa mais propriamente instrução ou ensino. Ela designa os cinco primeiros livros da Bíblia, o {{g:pentateuco|Pentateuco}}, que contêm não só leis, mas também as histórias de origem de Israel.",
+      "A tradição judaica contou 613 mandamentos na Torá, número que aparece em escritos rabínicos posteriores. Eles cobrem áreas muito diversas: culto e sacrifícios, alimentação, pureza ritual, festas, justiça, propriedade e cuidado com os pobres. Veja os termos {{g:sabado|sábado}}, {{g:pureza-ritual|pureza ritual}}, {{g:ano-sabatico|ano sabático}} e {{g:jubileu|jubileu}} no glossário.",
+      "Havia, no antigo Oriente Próximo, outros códigos de lei, como o de Hamurabi. Estudiosos notam semelhanças de forma com a Lei de Moisés, mas também diferenças marcantes, como a preocupação insistente com estrangeiros, órfãos e viúvas e a ligação de toda a Lei com a aliança com Deus."
+    ]},
+    { title: "Uma lei com rosto humano", paragraphs: [
+      "Muitas leis do Antigo Testamento protegem os mais vulneráveis. Os agricultores deveriam deixar parte da colheita para quem não tinha terra ({{Dt 24:19}}). O descanso semanal valia também para servos, estrangeiros e animais ({{Êx 23:12}}). O estrangeiro deveria ser amado, e a razão dada é a memória do próprio povo:",
+      "{{q:Lv 19:33-34}}",
+      "É também em Levítico, um livro muitas vezes visto como só ritual, que aparece o mandamento de amar o próximo como a si mesmo: {{q:Lv 19:18}}"
+    ]},
+    { title: "A Lei nos Salmos e nos Profetas", paragraphs: [
+      "Os Salmos falam da Lei com alegria, não como peso. O Salmo 119, o mais longo da Bíblia, é inteiro uma meditação sobre a Palavra de Deus. O Salmo 19 diz: {{q:Sl 19:7-8}}",
+      "Os profetas, por sua vez, denunciavam quando o povo cumpria os rituais e esquecia a justiça ({{Is 1:11-17}}; {{Am 5:21-24}}). Miqueias resume o que Deus espera: {{q:Mq 6:8}}",
+      "Jeremias anuncia uma nova aliança em que a Lei seria escrita no coração ({{Jr 31:33}}). Veja os estudos {{e:profetas-e-suas-mensagens|Profetas e suas Mensagens}} e {{e:aliancas-de-deus|Alianças de Deus}}."
+    ]},
+    { title: "Jesus e a Lei", paragraphs: [
+      "Jesus cresceu numa família judaica que observava a Lei ({{Lc 2:21-24}}; {{Lc 2:41-42}}). No Sermão do Monte, ele afirma: {{q:Mt 5:17-18}}",
+      "Logo depois, Jesus aprofunda alguns mandamentos, mostrando que eles alcançam também a raiva, o desejo e a forma de tratar os inimigos ({{Mt 5:21-48}}). Ao mesmo tempo, discorda de interpretações que transformavam a Lei em fardo, como na discussão sobre o sábado ({{Mc 2:27}}).",
+      "Quando perguntado sobre o maior mandamento, Jesus une o Shemá de Deuteronômio ao mandamento de Levítico: {{q:Mt 22:37-40}}",
+      "Na última ceia, ele dá aos discípulos um novo mandamento, que tem como medida o seu próprio amor ({{Jo 13:34}}). Veja o estudo {{e:ensinamentos-de-jesus|Ensinamentos de Jesus}}."
+    ]},
+    { title: "A Lei nas cartas de Paulo", paragraphs: [
+      "Paulo escreve num momento em que a igreja recebia muitos não judeus, e uma questão urgente era se eles precisavam seguir toda a Lei de Moisés, como a circuncisão e as regras alimentares. O concílio de Jerusalém tratou desse assunto ({{At 15:1-29}}).",
+      "Paulo insiste que ninguém é justificado diante de Deus pelo cumprimento da Lei, mas pela fé ({{Gl 2:16}}). Ele compara a Lei a um tutor que conduzia até Cristo ({{Gl 3:24}}). Ainda assim, afirma que a Lei em si é boa: {{q:Rm 7:12}}",
+      "E, como Jesus, resume os mandamentos no amor: {{q:Rm 13:10}}"
+    ]},
+    { title: "Na vida de hoje", paragraphs: [
+      "Os mandamentos continuam lembrando que a fé tem consequências práticas: na forma de falar, de usar o dinheiro, de tratar a família, de descansar e de acolher quem é de fora. Lidos à luz de Jesus, eles não aparecem como uma lista para medir quem é melhor, mas como um retrato de uma vida orientada pelo amor.",
+      "Uma forma simples de ler as leis do Antigo Testamento é perguntar: que preocupação de Deus está por trás desta regra? Muitas vezes a resposta — proteger o pobre, preservar a família, lembrar a libertação, reconhecer a santidade de Deus — continua falando hoje, mesmo quando a forma concreta pertence a outra cultura."
+    ]}
+  ],
+  reflect: [
+    "O que muda ao perceber que os Dez Mandamentos começam lembrando uma libertação já realizada?",
+    "Qual lei do Antigo Testamento sobre o cuidado com o próximo mais surpreendeu você?",
+    "Como o resumo de Jesus — amar a Deus e ao próximo — ajuda você a tomar decisões práticas?"
+  ],
+  diverge: [
+    "Continuidade da Lei: muitas tradições distinguem leis morais, cerimoniais e civis, entendendo que as morais continuam valendo e as demais se cumpriram em Cristo ou pertenciam ao Israel antigo. Outras correntes preferem ler a Lei como um todo cumprido em Cristo, com o ensino moral retomado no Novo Testamento.",
+    "Dia de descanso: a maioria das igrejas guarda o domingo, dia da ressurreição, como dia do Senhor; algumas, como os adventistas do sétimo dia e os batistas do sétimo dia, guardam o sábado. Há também quem entenda o mandamento sobretudo como um princípio de descanso regular.",
+    "Numeração dos mandamentos: católicos e luteranos, seguindo Agostinho, unem as proibições de ter outros deuses e de fazer imagens e dividem o mandamento sobre a cobiça em dois. Ortodoxos e a maioria dos protestantes, seguindo tradição judaica e patrística antiga, contam as imagens como segundo mandamento. A tradição judaica, por sua vez, considera {{Êx 20:2}} a primeira das Dez Palavras."
+  ],
+  links: { people: ["moises", "jesus", "paulo"], books: ["exodo", "levitico", "deuteronomio", "mateus", "romanos", "galatas"], verses: ["proximo", "decisoes"], pages: ["temas", "glossario", "linha-do-tempo"], studies: ["aliancas-de-deus", "ensinamentos-de-jesus", "profetas-e-suas-mensagens", "seguindo-jesus"] }
+}, {
+  id: "curiosidades-biblicas", group: "conhecimento", title: "Curiosidades Bíblicas", icon: "info",
+  lead: "Fatos verificáveis sobre a Bíblia: idiomas, divisões, o versículo mais curto, livros sem a palavra Deus e mais.",
+  minutes: 10,
+  summary: "Algumas curiosidades ajudam a conhecer melhor como a Bíblia foi escrita e organizada. Aqui ficam apenas fatos que podem ser conferidos no próprio texto ou que têm amplo consenso entre estudiosos.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "A própria Bíblia incentiva quem a lê a investigar com atenção. Lucas conta que pesquisou cuidadosamente antes de escrever seu evangelho: {{q:Lc 1:1-3}}",
+      "E os moradores de Bereia são elogiados por conferirem nas Escrituras o que ouviam ({{At 17:11}}). Este estudo segue esse espírito: as curiosidades abaixo foram escolhidas porque podem ser verificadas. Os números de versículos e capítulos foram conferidos no texto da NVI usado pelo app; outras traduções e edições podem variar um pouco."
+    ]},
+    { title: "Contexto: uma biblioteca", paragraphs: [
+      "A palavra Bíblia vem do grego biblía, que significa livros, no plural. Na versão protestante, que é a usada no app, são 66 livros: 39 no Antigo Testamento e 27 no Novo. As Bíblias católicas e ortodoxas incluem também livros chamados {{g:deuterocanonicos|deuterocanônicos}}, como Tobias, Judite e os livros dos Macabeus. Veja {{g:canon|cânon}} no glossário.",
+      "Os livros foram escritos por muitos autores, em épocas e lugares diferentes, ao longo de muitos séculos. As datas exatas e a autoria de vários livros são discutidas entre estudiosos, e por isso números muito precisos sobre quantidade de autores e anos devem ser vistos com cautela."
+    ]},
+    { title: "Três idiomas", paragraphs: [
+      "O Antigo Testamento foi escrito quase todo em hebraico. Alguns trechos estão em aramaico, língua usada no império persa: {{Ed 4:8-6:18}}, {{Ed 7:12-26}}, {{Dn 2:4-7:28}} e {{Jr 10:11}}. O Novo Testamento foi escrito em grego, a língua comum do mundo mediterrâneo na época.",
+      "Os evangelhos preservam algumas palavras de Jesus em aramaico, como Talita cumi ({{Mc 5:41}}), Efatá ({{Mc 7:34}}) e Aba ({{Mc 14:36}}). Também em aramaico ficou registrado o clamor na cruz ({{Mc 15:34}})."
+    ]},
+    { title: "Capítulos e versículos não são originais", paragraphs: [
+      "Os autores bíblicos não dividiram seus textos em capítulos e versículos. A divisão em capítulos usada hoje é atribuída, de forma amplamente aceita, a Stephen Langton, arcebispo de Cantuária, no início do século 13. A numeração de versículos do Novo Testamento foi introduzida pelo impressor Robert Estienne em edições de meados do século 16.",
+      "Por isso, às vezes um capítulo corta uma ideia ao meio, e vale a pena ler um pouco antes e depois de um versículo. No texto da NVI usado no app há 1.189 capítulos e 31.105 versículos."
+    ]},
+    { title: "O versículo mais curto", paragraphs: [
+      "O versículo mais curto mais lembrado é {{Jo 11:35}}, que tem apenas duas palavras e registra a reação de Jesus diante da morte do amigo Lázaro: {{q:Jo 11:35}}",
+      "Contando apenas letras, há na NVI versículos ainda menores, mas eles são pedaços de frase criados pela numeração, como {{Is 37:15}} e {{Jó 3:2}}, que apenas introduzem uma fala. Por isso Jo 11:35 é lembrado como o menor versículo com sentido completo. Veja o personagem {{p:lazaro|Lázaro}}."
+    ]},
+    { title: "O versículo e os capítulos mais longos", paragraphs: [
+      "O Salmo 119 é o capítulo mais longo da Bíblia, com 176 versículos. É também um acróstico: está dividido em 22 estrofes de 8 versículos, uma para cada letra do alfabeto hebraico, e em cada estrofe os versos começam com a mesma letra no original. Algumas Bíblias trazem o nome das letras hebraicas como títulos das estrofes.",
+      "Logo antes dele está o capítulo mais curto, o Salmo 117, com apenas dois versículos: {{q:Sl 117:1-2}}",
+      "Na NVI, o versículo mais longo da Bíblia é {{Et 8:9}}, que descreve com detalhes o decreto do rei enviado às províncias do império."
+    ]},
+    { title: "Livros sem a palavra Deus", paragraphs: [
+      "No texto da NVI, a palavra Deus não aparece no livro de {{p:ester|Ester}}. Isso é conhecido também no original hebraico. Mesmo assim, a história é lida por judeus e cristãos como um relato da providência de Deus agindo de forma discreta, como sugere a conhecida pergunta de Mardoqueu: {{q:Et 4:14}}",
+      "Cântico dos Cânticos também não usa a palavra Deus. Há uma única expressão discutida em {{Ct 8:6}}, que a NVI traduz como labaredas do Senhor; no hebraico, é uma forma abreviada do nome divino em uma palavra composta, e estudiosos debatem se ela deve ser lida como menção a Deus ou como um superlativo, algo como chama intensa."
+    ]},
+    { title: "Livros pequenos", paragraphs: [
+      "Obadias é o livro mais curto do Antigo Testamento, com um único capítulo de 21 versículos. No Novo Testamento, quatro livros têm um só capítulo: Filemom, 2 João, 3 João e Judas. Na NVI, 2 João é o que tem menos versículos, apenas 13.",
+      "Por terem um capítulo só, esses livros costumam ser citados apenas pelo número do versículo, como em Judas 9. No app, as referências usam a forma completa, por exemplo {{Jd 1:9}}."
+    ]},
+    { title: "Textos que se repetem", paragraphs: [
+      "Alguns trechos aparecem duas vezes na Bíblia, quase com as mesmas palavras. O Salmo 14 e o Salmo 53 são praticamente iguais; uma diferença notável é que um usa o nome SENHOR e o outro usa Deus ({{Sl 14:2}}; {{Sl 53:2}}). A história do cerco de Jerusalém no tempo de Ezequias aparece em {{2Rs 18:13-20:19}} e em {{Is 36:1-39:8}}.",
+      "Os livros de Crônicas recontam boa parte da história narrada em Samuel e Reis, com outro enfoque. E os três primeiros evangelhos, chamados {{g:sinoticos|sinóticos}}, compartilham muitos relatos em comum."
+    ]},
+    { title: "Poemas em ordem alfabética", paragraphs: [
+      "Além do Salmo 119, vários textos do Antigo Testamento são acrósticos no hebraico, com versos ou estrofes que seguem a ordem do alfabeto: entre eles os Salmos 25, 34, 111, 112 e 145, o poema sobre a mulher virtuosa em {{Pv 31:10-31}} e quatro dos cinco capítulos de Lamentações. Esse recurso se perde na tradução, mas mostra o cuidado poético dos autores e talvez ajudasse na memorização."
+    ]},
+    { title: "A pessoa mais longeva", paragraphs: [
+      "Segundo a genealogia de Gênesis, Matusalém é a pessoa de vida mais longa registrada na Bíblia: {{q:Gn 5:27}}",
+      "As idades muito altas das genealogias antigas são lidas de formas diferentes: alguns as entendem literalmente, outros veem nelas recursos próprios das listas genealógicas do antigo Oriente Próximo, com sentido honorífico ou simbólico. O texto em si apenas registra os números."
+    ]},
+    { title: "Na vida de hoje", paragraphs: [
+      "Curiosidades podem ser uma porta de entrada para a leitura. Conferir um dado, abrir o capítulo e ler o contexto é uma forma de conhecer a Bíblia por conta própria, em vez de depender de frases que circulam sem fonte.",
+      "O final do evangelho de João lembra que nenhum livro conseguiria registrar tudo ({{Jo 21:25}}). Os números e detalhes ajudam a entender o texto, mas o centro continua sendo a mensagem que ele transmite."
+    ]}
+  ],
+  reflect: [
+    "Qual dessas curiosidades mudou a forma como você imaginava a Bíblia?",
+    "Por que é importante conferir uma informação sobre a Bíblia antes de compartilhá-la?",
+    "O que o silêncio sobre Deus no livro de Ester pode ensinar sobre perceber Deus no cotidiano?"
+  ],
+  links: { people: ["ester", "lazaro", "jesus"], books: ["ester", "salmos", "obadias", "joao", "2joao"], verses: ["principais"], pages: ["biblia", "livros", "visao-geral", "glossario"], studies: ["salmos-e-louvores", "vida-no-tempo-da-biblia", "simbolos-e-significados"] }
+});
+
+DATA.studies.push({
+  id: "ensinamentos-de-jesus", group: "jesus", title: "Ensinamentos de Jesus", icon: "book",
+  lead: "Os grandes temas do que Jesus ensinou: Reino, amor, perdão, dinheiro, oração e humildade.",
+  minutes: 10,
+  summary: "Jesus ensinou com parábolas, perguntas, gestos e frases curtas que ficavam na memória. Este estudo organiza seus ensinamentos por temas, para ajudar a ver o fio que une tudo: o Reino de Deus que chega e transforma a vida por dentro.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "Os Evangelhos resumem a mensagem de Jesus numa frase logo no início do seu ministério na Galileia. Tudo o que ele ensinou depois pode ser lido como desdobramento desse anúncio. {{q:Mc 1:15}}",
+      "Jesus ensinava em sinagogas, em casas, à beira do lago, nas estradas e no templo. Os ouvintes notavam algo diferente: ele não apenas repetia os mestres anteriores, mas falava com autoridade própria ({{Mt 7:28-29}}). Os grandes blocos de ensino incluem o Sermão do Monte ({{Mt 5:1-12}} a {{Mt 7:29}}), o Sermão da Planície ({{Lc 6:17-49}}), os discursos de Mateus sobre a missão, as parábolas e a comunidade, e as longas conversas do Evangelho de João, como a da última ceia ({{Jo 13:31-35}}).",
+      "Este estudo não repete as parábolas, os milagres nem as declarações \"Eu sou\", que têm telas próprias no app. Aqui o foco são os temas que atravessam todo o ensino de Jesus."
+    ] },
+    { title: "Contexto", paragraphs: [
+      "Jesus foi um mestre judeu do século 1, chamado de rabi por discípulos e adversários ({{Jo 1:38}}). Ele ensinava a partir das Escrituras de Israel, citando a Lei, os Profetas e os Salmos. Muitos de seus ensinamentos dialogam com debates da época entre {{g:fariseus|fariseus}}, {{g:saduceus|saduceus}} e {{g:escribas|escribas}}: o que é permitido no {{g:sabado|sábado}}, o que torna alguém puro ou impuro, quem é o próximo.",
+      "A forma também importa. Jesus usava recursos comuns no ensino oral: contrastes fortes (\"vocês ouviram o que foi dito... mas eu digo\"), exageros intencionais (a trave no olho, o camelo e a agulha), perguntas que devolviam o problema ao ouvinte e imagens do dia a dia — sementes, moedas, pães, ovelhas. Entender isso ajuda a não ler literalmente o que era hipérbole, e também a não suavizar o que era exigência real.",
+      "Os Evangelhos {{g:sinoticos|sinóticos}} (Mateus, Marcos e Lucas) trazem muitos ensinamentos em comum, às vezes em ordens e contextos diferentes. Estudiosos explicam isso de modos variados; para a leitura devocional, basta saber que cada evangelista organizou o material com ênfases próprias."
+    ] },
+    { title: "O Reino de Deus", paragraphs: [
+      "O {{g:reino-de-deus|Reino de Deus}} (em Mateus, quase sempre \"Reino dos céus\") é o centro do ensino de Jesus. Não se trata de um território, mas do governo de Deus que começa a se manifestar: os doentes são curados, os pecadores são acolhidos, os pobres recebem boas notícias ({{Lc 4:16-21}}).",
+      "Jesus fala do Reino como algo já presente e, ao mesmo tempo, ainda por vir em plenitude. Ele está \"no meio de vocês\", mas os discípulos ainda devem orar \"venha o teu Reino\". {{q:Lc 17:20-21}}",
+      "Entrar no Reino exige uma mudança de direção (arrependimento) e confiança como a de uma criança ({{Mc 10:15}}). Os valores do Reino invertem expectativas: os últimos serão os primeiros, os humildes são exaltados, os que choram são consolados ({{Mt 5:3-10}}). Veja também o tema {{t:reino|Reino}}."
+    ] },
+    { title: "Amor a Deus e ao próximo", paragraphs: [
+      "Quando perguntaram qual era o maior mandamento, Jesus juntou dois textos da Lei ({{Dt 6:5}} e {{Lv 19:18}}) e disse que todo o resto depende deles. {{q:Mt 22:37-40}}",
+      "Ele ampliou o alcance do amor de duas maneiras. Primeiro, o próximo não é só quem pertence ao meu grupo: a parábola do bom samaritano responde à pergunta \"quem é o meu próximo?\" com um estrangeiro desprezado ({{Lc 10:25-37}}). Segundo, o amor inclui os inimigos, porque é assim que o próprio Deus age. {{q:Mt 5:43-45}}",
+      "No Evangelho de João, Jesus dá um \"novo mandamento\": que os discípulos se amem como ele os amou, e diz que esse amor seria o sinal visível de quem o segue ({{Jo 13:34-35}}). O amor, no ensino de Jesus, é menos um sentimento e mais um modo concreto de tratar as pessoas. Veja o tema {{t:amor|Amor}}."
+    ] },
+    { title: "Perdão", paragraphs: [
+      "Jesus anunciou o perdão de Deus de modo surpreendente: perdoou pecados diretamente ({{Mc 2:5}}), comeu com publicanos e pecadores ({{Lc 15:1-2}}) e, na cruz, orou por quem o crucificava ({{Lc 23:34}}).",
+      "Ao mesmo tempo, ligou o perdão recebido ao perdão oferecido. Logo depois de ensinar o Pai-nosso, ele destaca justamente essa parte. {{q:Mt 6:14-15}}",
+      "Quando Pedro perguntou se bastava perdoar sete vezes, Jesus respondeu com um número que indica perdão sem contagem ({{Mt 18:21-22}}). Isso não significa fingir que o mal não aconteceu nem permanecer em situações de abuso; Jesus também ensinou a confrontar o erro com cuidado ({{Mt 18:15}}). Perdoar é abrir mão da vingança e entregar a justiça a Deus. Veja o tema {{t:perdao|Perdão}}."
+    ] },
+    { title: "Dinheiro e bens", paragraphs: [
+      "Jesus falou de dinheiro com frequência. Ele não condenou o trabalho nem a posse em si, mas alertou para o poder que as riquezas têm de tomar o lugar de Deus. {{q:Mt 6:24}}",
+      "O critério é o coração: aquilo que mais valorizamos acaba dirigindo a vida. {{q:Mt 6:19-21}}",
+      "Outros ensinamentos tocam o mesmo ponto: o jovem rico que não conseguiu se desprender ({{Mc 10:17-27}}), o alerta contra a ganância ({{Lc 12:15}}), o elogio à oferta da viúva pobre ({{Mc 12:41-44}}) e a lembrança de que o cuidado com quem passa necessidade é feito ao próprio Jesus ({{Mt 25:34-40}}). Junto com o alerta vem um convite à confiança: o Pai sabe do que precisamos, por isso não é preciso viver ansioso ({{Mt 6:25-34}})."
+    ] },
+    { title: "Oração", paragraphs: [
+      "Jesus orava com frequência, muitas vezes sozinho e de madrugada ({{Mc 1:35}}). Seus discípulos pediram que ele os ensinasse a orar ({{Lc 11:1}}), e ele lhes deu um modelo curto, que começa pela intimidade com Deus como Pai. {{q:Mt 6:9-13}}",
+      "Ele também ensinou como não orar: para ser visto, ou com muitas palavras repetidas como se Deus precisasse ser convencido ({{Mt 6:5-8}}). E incentivou a perseverança, contando histórias de quem insiste e é atendido ({{Lc 11:5-13}}; {{Lc 18:1-8}}). As orações completas estão na tela {{e:oracao-e-jejum|Oração e Jejum}} e na página de Orações."
+    ] },
+    { title: "Humildade e serviço", paragraphs: [
+      "Os discípulos discutiam quem seria o maior. Jesus respondeu redefinindo a grandeza: no Reino, ser grande é servir, e ele mesmo era o exemplo. {{q:Mc 10:43-45}}",
+      "Na última ceia, lavou os pés dos discípulos — tarefa de servo — e pediu que fizessem o mesmo uns pelos outros ({{Jo 13:12-15}}). Contou a história do fariseu e do publicano para mostrar que Deus acolhe quem reconhece sua necessidade. {{q:Lc 18:13-14}}",
+      "Humildade, no ensino de Jesus, não é desprezar a si mesmo, mas não precisar de lugar de honra ({{Lc 14:7-11}}) e estar livre para colocar os outros em primeiro lugar."
+    ] },
+    { title: "Ouvir e praticar", paragraphs: [
+      "Jesus terminou o Sermão do Monte com uma imagem sobre a diferença entre apenas ouvir e realmente viver o que se ouviu. {{q:Mt 7:24-25}}",
+      "Outros temas importantes aparecem ao longo dos Evangelhos: a pureza que vem do coração e não de regras externas ({{Mc 7:14-23}}), a sinceridade no falar ({{Mt 5:37}}), o cuidado com o julgamento dos outros ({{Mt 7:1-5}}), o custo de segui-lo ({{Lc 9:23-24}}) e a promessa do Espírito ({{Jo 14:16-17}}). O estudo {{e:seguindo-jesus|Seguindo Jesus}} aprofunda o discipulado."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "Os ensinamentos de Jesus podem parecer altos demais: amar inimigos, perdoar sem contar, não se prender ao dinheiro. Mas eles não foram dados como uma lista para conquistar o favor de Deus. Vêm depois do anúncio de que o Reino chegou e de que Deus é um Pai que acolhe. A prática nasce da relação, não o contrário.",
+      "Uma forma simples de começar é escolher um tema por semana — perdão, oração, dinheiro — e ler os textos indicados devagar, perguntando: o que isso revela sobre Deus? E o que muda no meu jeito de tratar as pessoas hoje?"
+    ] }
+  ],
+  reflect: [
+    "Qual dos temas deste estudo parece mais distante da sua vida hoje, e por quê?",
+    "O que muda quando você lê os mandamentos de Jesus como resposta ao amor de Deus, e não como condição para recebê-lo?",
+    "Em que situação concreta você poderia praticar esta semana o serviço ou o perdão que Jesus ensinou?"
+  ],
+  links: { people: ["jesus", "pedro", "joao"], books: ["mateus", "marcos", "lucas", "joao"], verses: ["quem-e-jesus", "amor", "perdao", "oracao"], pages: ["jesus", "historia-de-jesus", "eu-sou/parabolas", "eu-sou/milagres", "eu-sou/eusou", "oracoes"], studies: ["seguindo-jesus", "oracao-e-jejum", "leis-e-mandamentos"] }
+}, {
+  id: "profetas-e-suas-mensagens", group: "estudar", title: "Profetas e suas Mensagens", icon: "scroll",
+  lead: "Quem foram os profetas de Israel, quando falaram e qual a mensagem central de cada um.",
+  minutes: 14,
+  summary: "Os profetas eram porta-vozes de Deus para o seu tempo. Denunciaram a injustiça e a idolatria, chamaram o povo de volta à aliança e anunciaram esperança além do juízo. Este estudo apresenta os principais profetas e o que cada um enfatizou.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "Na Bíblia, {{g:profeta|profeta}} é alguém chamado por Deus para transmitir sua palavra. A Lei já descrevia essa função como alguém que fala em nome de Deus ao povo ({{Dt 18:18}}). Por isso as profecias costumam começar com fórmulas como \"assim diz o SENHOR\" ou \"veio a mim a palavra do SENHOR\".",
+      "Profetizar não era principalmente prever o futuro. Era, antes de tudo, chamar o povo a viver a aliança no presente. Um resumo famoso aparece em Miqueias. {{q:Mq 6:8}}",
+      "O Antigo Testamento registra profetas que não deixaram livros, como {{p:samuel|Samuel}}, Natã, {{p:elias|Elias}} e {{p:eliseu|Eliseu}}, e profetas cujas mensagens foram reunidas em livros: os chamados \"profetas maiores\" (Isaías, Jeremias, Ezequiel e Daniel; Lamentações acompanha Jeremias) e os doze \"profetas menores\". \"Maior\" e \"menor\" se referem ao tamanho dos livros, não à importância."
+    ] },
+    { title: "Contexto", paragraphs: [
+      "A maior parte dos profetas escritores atuou entre os séculos 8 e 5 a.C., em torno de três grandes crises: a ameaça da {{g:assiria|Assíria}}, que destruiu o reino do norte (Israel) em 722 a.C.; a ascensão da {{g:babilonia|Babilônia}}, que destruiu Jerusalém e o templo em 586 a.C. e levou o povo ao {{g:exilio|exílio}}; e o retorno e a reconstrução sob o domínio persa.",
+      "Saber em que momento cada profeta falou ajuda muito a entender o tom: antes do exílio predomina a denúncia e o chamado ao arrependimento; durante o exílio, a consolação; depois do retorno, o incentivo a reconstruir. As datas de alguns livros, como Joel e Obadias, são discutidas entre estudiosos, e há debates sobre a formação de livros como Isaías e Daniel. Aqui seguimos a apresentação do próprio texto.",
+      "Os profetas usavam poesia, visões, cânticos, lamentos e até ações simbólicas — como Jeremias quebrando um vaso ({{Jr 19:10-11}}) ou Ezequiel deitado ao lado de uma maquete da cidade ({{Ez 4:1-4}}). Na linha do tempo do app é possível situar cada um."
+    ] },
+    { title: "Elias e Eliseu", paragraphs: [
+      "No século 9 a.C., no reino do norte, {{p:elias|Elias}} enfrentou o culto a Baal promovido pelo rei Acabe e pela rainha Jezabel. O confronto no monte Carmelo ({{1Rs 18:20-39}}) resume sua mensagem: só o SENHOR é Deus. Depois, cansado e com medo, Elias encontrou Deus não no vento nem no fogo, mas num murmúrio suave ({{1Rs 19:11-13}}).",
+      "{{p:eliseu|Eliseu}}, seu sucessor, teve um ministério marcado por atos de cuidado com pessoas comuns: uma viúva endividada, uma família sem filhos, um general estrangeiro curado ({{2Rs 4:1-7}}; {{2Rs 5:1-14}})."
+    ] },
+    { title: "Amós e Oseias", paragraphs: [
+      "Amós era um pastor de Judá enviado ao próspero reino do norte no século 8 a.C. ({{Am 7:14-15}}). Denunciou quem enriquecia explorando os pobres e mantinha uma religião cheia de festas, mas vazia de justiça. {{q:Am 5:24}}",
+      "Oseias, na mesma época, usou o próprio casamento difícil como imagem da infidelidade do povo e do amor persistente de Deus ({{Os 3:1}}). Seu livro tem algumas das imagens mais ternas de Deus em toda a Bíblia. {{q:Os 11:1-4}}"
+    ] },
+    { title: "Isaías", paragraphs: [
+      "{{p:isaias|Isaías}} atuou em Jerusalém no século 8 a.C. Começa com uma visão da santidade de Deus ({{Is 6:1-8}}) e denuncia a confiança em alianças políticas em vez de em Deus. O livro também traz grandes promessas: um menino chamado {{g:emanuel|Emanuel}} ({{Is 7:14}}), um rei da linhagem de Davi ({{Is 9:6-7}}; {{Is 11:1-9}}) e, na segunda parte, consolação para os exilados ({{Is 40:1-5}}).",
+      "Os cânticos do \"Servo do SENHOR\" descrevem alguém que sofre pelos outros. A leitura judaica costuma identificar o servo com Israel ou um remanescente fiel; o Novo Testamento aplica esses textos a Jesus ({{At 8:32-35}}). {{q:Is 53:4-6}}"
+    ] },
+    { title: "Miqueias, Naum, Habacuque e Sofonias", paragraphs: [
+      "Miqueias, contemporâneo de Isaías, denunciou líderes corruptos e anunciou que de Belém viria um governante ({{Mq 5:2}}). Naum anunciou a queda de Nínive, capital da Assíria ({{Na 1:1}}).",
+      "Habacuque é diferente: em vez de falar ao povo em nome de Deus, ele questiona Deus diante da injustiça ({{Hc 1:2-4}}) e termina com uma confiança que não depende das circunstâncias ({{Hc 3:17-18}}). Sofonias anunciou o {{g:dia-do-senhor|Dia do SENHOR}}, mas também um Deus que se alegra com seu povo ({{Sf 3:17}})."
+    ] },
+    { title: "Jeremias e Lamentações", paragraphs: [
+      "{{p:jeremias|Jeremias}} profetizou durante as décadas que levaram à destruição de Jerusalém. Chamado ainda jovem ({{Jr 1:4-8}}), foi rejeitado, preso e acusado de traição por anunciar que a cidade cairia. Seu livro mostra a dor do profeta, que lamenta abertamente diante de Deus ({{Jr 20:7-9}}).",
+      "Mesmo no pior momento, Jeremias anunciou esperança: uma nova aliança, escrita no coração. {{q:Jr 31:31-34}}",
+      "Lamentações, tradicionalmente associado a Jeremias, é uma série de poemas de luto pela cidade destruída — e ali, no meio da dor, aparece a lembrança de que as misericórdias de Deus se renovam a cada manhã ({{Lm 3:22-23}})."
+    ] },
+    { title: "Ezequiel e Daniel", paragraphs: [
+      "Ezequiel era sacerdote e foi levado para a Babilônia. Suas visões mostram a glória de Deus deixando o templo ({{Ez 10:18}}) e, depois, a promessa de renovação: o vale de ossos secos que voltam à vida ({{Ez 37:1-14}}) e um coração novo. {{q:Ez 36:26-27}}",
+      "{{p:daniel|Daniel}} viveu na corte babilônica e persa. Seu livro combina histórias de fidelidade sob pressão ({{Dn 6:10}}) com visões {{g:apocaliptico|apocalípticas}} sobre impérios que passam e um Reino que não passa ({{Dn 2:44}}; {{Dn 7:13-14}}). Na Bíblia hebraica, Daniel está entre os \"Escritos\", não entre os Profetas."
+    ] },
+    { title: "Jonas, Joel e Obadias", paragraphs: [
+      "{{p:jonas|Jonas}} é um profeta relutante enviado justamente a Nínive, inimiga de Israel. O livro termina com uma pergunta de Deus sobre sua compaixão pelos povos ({{Jn 4:10-11}}).",
+      "Joel parte de uma praga de gafanhotos para chamar o povo ao arrependimento e anuncia o derramamento do Espírito sobre todos, que Pedro cita em Pentecostes ({{At 2:16-18}}). {{q:Jl 2:28-29}}",
+      "Obadias, o menor livro do Antigo Testamento, é uma mensagem contra Edom, que se aproveitou da queda de Jerusalém ({{Ob 1:10-12}})."
+    ] },
+    { title: "Ageu, Zacarias e Malaquias", paragraphs: [
+      "Depois do retorno do exílio, Ageu e Zacarias incentivaram o povo a reconstruir o templo ({{Ag 1:7-8}}; {{Ed 5:1}}). Zacarias tem visões simbólicas e a imagem de um rei humilde montado num jumento ({{Zc 9:9}}), que os Evangelhos ligam à entrada de Jesus em Jerusalém ({{Mt 21:4-5}}).",
+      "Malaquias, o último livro do Antigo Testamento na ordem cristã, confronta um culto descuidado e termina anunciando o envio de um mensageiro como Elias ({{Ml 4:5-6}}), que os Evangelhos relacionam a {{p:joao-batista|João Batista}} ({{Mt 11:13-14}})."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "Os profetas lembram que fé e justiça andam juntas: não há culto agradável a Deus que ignore o pobre, o estrangeiro e o oprimido. Lembram também que Deus fala no meio das crises e que o juízo nunca é a última palavra — depois dele vem a promessa de restauração.",
+      "Ao ler um livro profético, ajuda perguntar: para quem ele falou primeiro? Que crise viviam? O que isso revela sobre o caráter de Deus? Só depois pergunte o que essa mensagem diz à sua vida e à sua comunidade."
+    ] }
+  ],
+  reflect: [
+    "Qual profeta deste estudo mais chamou sua atenção, e por quê?",
+    "Onde você vê hoje a separação entre religião e justiça que os profetas denunciavam?",
+    "Como a esperança anunciada no meio do exílio pode falar a quem vive um tempo de perda?"
+  ],
+  diverge: [
+    "Cristãos leem as profecias sobre Israel e o futuro de formas diferentes. Alguns entendem que muitas promessas se cumprem em Cristo e na igreja; outros esperam ainda um cumprimento literal para a nação de Israel no fim dos tempos; outros combinam as duas leituras. Também há diferença sobre o quanto livros como Daniel descrevem eventos já passados ou ainda futuros."
+  ],
+  links: { people: ["samuel", "elias", "eliseu", "isaias", "jeremias", "daniel", "jonas", "joao-batista"], books: ["isaias", "jeremias", "lamentacoes", "ezequiel", "daniel", "oseias", "joel", "amos", "obadias", "jonas", "miqueias", "naum", "habacuque", "sofonias", "ageu", "zacarias", "malaquias"], verses: ["esperanca"], pages: ["linha-do-tempo", "livros", "personagens", "atlas"], studies: ["aliancas-de-deus", "grandes-acontecimentos"] }
+}, {
+  id: "aliancas-de-deus", group: "estudar", title: "Alianças de Deus", icon: "layers",
+  lead: "Noé, Abraão, Sinai, Davi e a nova aliança: o fio que costura toda a história bíblica.",
+  minutes: 11,
+  summary: "Uma aliança é um compromisso solene que cria uma relação. Ao longo da Bíblia, Deus se compromete com a humanidade e com seu povo por meio de alianças sucessivas, que apontam para a nova aliança anunciada pelos profetas e celebrada por Jesus.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "A palavra hebraica traduzida por {{g:alianca|aliança}} é berit. Ela descreve um compromisso solene entre duas partes, com promessas, obrigações e, muitas vezes, um sinal visível. Na Bíblia, a iniciativa das grandes alianças é sempre de Deus: ele se compromete primeiro.",
+      "As principais alianças do Antigo Testamento são feitas com Noé, com Abraão, com Israel no Sinai e com Davi. Os profetas anunciam ainda uma nova aliança, e o Novo Testamento afirma que ela foi inaugurada por Jesus. {{q:Lc 22:20}}",
+      "Ler a Bíblia por meio das alianças ajuda a ver a unidade da história: o mesmo Deus que promete a Noé, a Abraão e a Davi é o que cumpre suas promessas em Cristo. Veja também o tema {{t:alianca|Aliança}}."
+    ] },
+    { title: "Contexto", paragraphs: [
+      "No antigo Oriente Próximo, reis e povos faziam tratados formais. Estudiosos notam semelhanças entre alguns textos bíblicos, como Deuteronômio, e esses tratados: apresentação de quem faz o pacto, lembrança da história, obrigações, bênçãos e maldições, testemunhas. O grau dessas semelhanças é discutido, mas a comparação ajuda a perceber que \"aliança\" era uma linguagem conhecida de compromisso público.",
+      "Em hebraico, se dizia \"cortar\" uma aliança, porque muitas eram seladas com animais divididos. Em {{Gn 15:9-18}}, quem passa entre as partes é apenas uma tocha de fogo que representa Deus — sinal de que ele assume sozinho o compromisso.",
+      "A palavra \"testamento\" vem do latim e traduz o termo grego para aliança. Por isso \"Antigo\" e \"Novo Testamento\" significam, na origem, \"antiga\" e \"nova aliança\" ({{g:testamento|testamento}})."
+    ] },
+    { title: "A aliança com Noé", paragraphs: [
+      "Depois do dilúvio, Deus faz uma aliança não só com {{p:noe|Noé}} e sua família, mas com todos os seres vivos e com a própria terra. O sinal é o arco nas nuvens. {{q:Gn 9:11-13}}",
+      "É uma aliança universal e incondicional: Deus se compromete a sustentar a vida apesar da maldade humana ({{Gn 8:21-22}}). Ela mostra que o cuidado de Deus alcança toda a criação."
+    ] },
+    { title: "A aliança com Abraão", paragraphs: [
+      "Deus chama {{p:abraao|Abraão}} (então Abrão) a deixar sua terra e promete descendência, terra e bênção — não só para ele, mas para todos os povos. {{q:Gn 12:1-3}}",
+      "A aliança é formalizada em {{Gn 15}} e confirmada em {{Gn 17}}, com o sinal da {{g:circuncisao|circuncisão}}. No centro está a confiança de Abraão na promessa. {{q:Gn 15:5-6}}",
+      "Paulo retoma esse texto para mostrar que Deus sempre se relacionou com as pessoas pela fé, e que a bênção prometida a Abraão alcança os gentios em Cristo ({{Rm 4:1-3}}; {{Gl 3:6-9}})."
+    ] },
+    { title: "A aliança do Sinai", paragraphs: [
+      "Depois de libertar Israel do Egito, Deus propõe uma aliança no monte Sinai por meio de {{p:moises|Moisés}}. A ordem importa: primeiro vem a libertação, depois a lei. Israel não obedece para ser salvo; obedece porque foi salvo ({{Êx 20:2}}). {{q:Êx 19:5-6}}",
+      "Essa aliança inclui os Dez Mandamentos e as demais leis da {{g:tora|Torá}}, e foi selada com sangue ({{Êx 24:7-8}}). Ela tem um caráter condicional: a fidelidade traz bênção e a infidelidade traz consequências ({{Dt 30:15-20}}). A história de Israel nos livros seguintes mostra repetidas quebras dessa aliança e a paciência de Deus. O estudo {{e:leis-e-mandamentos|Leis e Mandamentos}} aprofunda esse tema."
+    ] },
+    { title: "A aliança com Davi", paragraphs: [
+      "Quando {{p:davi|Davi}} quis construir uma casa (templo) para Deus, recebeu de Natã uma promessa inversa: Deus construiria uma \"casa\", isto é, uma dinastia, para Davi. {{q:2Sm 7:12-16}}",
+      "Embora a palavra aliança não apareça nesse capítulo, outros textos a chamam assim ({{Sl 89:3-4}}). Quando a monarquia caiu, essa promessa alimentou a esperança de um {{g:messias|Messias}}, descendente de Davi. O Novo Testamento apresenta Jesus como esse Filho de Davi ({{Lc 1:31-33}})."
+    ] },
+    { title: "A nova aliança", paragraphs: [
+      "No tempo do exílio, Jeremias anunciou uma nova aliança, diferente da do Sinai: a lei estaria escrita no coração, todos conheceriam a Deus e os pecados seriam perdoados ({{Jr 31:31-34}}). Ezequiel falou de um coração novo e do Espírito de Deus dentro do povo ({{Ez 36:26-27}}).",
+      "Na última ceia, Jesus tomou o cálice e o chamou de \"nova aliança no meu sangue\". A carta aos Hebreus desenvolve isso, apresentando Jesus como mediador de uma aliança superior. {{q:Hb 8:6}}",
+      "Paulo se descreve como ministro dessa nova aliança, \"não da letra, mas do Espírito\" ({{2Co 3:6}}). A {{g:ceia-do-senhor|Ceia do Senhor}} é, para os cristãos, a celebração regular dessa aliança."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "As alianças mostram um Deus que se compromete, cumpre o que promete e não desiste do seu povo mesmo quando ele falha. Isso dá segurança: a relação com Deus não depende de humor ou desempenho, mas da fidelidade dele ({{t:fidelidade-de-deus|Fidelidade de Deus}}).",
+      "Mostram também que a resposta a Deus é concreta: confiar como Abraão, obedecer como povo libertado, esperar como os profetas. E inspiram a forma como vivemos nossos próprios compromissos — com palavra dada, fidelidade e perdão."
+    ] }
+  ],
+  reflect: [
+    "O que muda ao perceber que Deus toma a iniciativa em todas as alianças?",
+    "Por que você acha que a libertação do Egito vem antes da lei no Sinai?",
+    "Como a promessa de uma lei \"escrita no coração\" se relaciona com a sua experiência de fé?"
+  ],
+  diverge: [
+    "Tradições cristãs organizam as alianças de modos diferentes. A teologia da aliança (comum em igrejas reformadas e presbiterianas) vê uma única aliança da graça que se desenvolve ao longo da história, com forte continuidade entre Israel e a igreja. O dispensacionalismo (comum em muitas igrejas evangélicas) enfatiza etapas distintas e mantém promessas específicas para Israel. Outras tradições, como a católica, a ortodoxa e a luterana, leem as alianças com ênfases próprias, especialmente ligadas aos sacramentos. Também se discute como o batismo se relaciona com a circuncisão."
+  ],
+  links: { people: ["noe", "abraao", "moises", "davi", "jeremias", "jesus"], books: ["genesis", "exodo", "deuteronomio", "2samuel", "jeremias", "hebreus"], verses: ["fe"], pages: ["linha-do-tempo", "visao-geral", "temas"], studies: ["leis-e-mandamentos", "profetas-e-suas-mensagens", "grandes-acontecimentos"] }
+}, {
+  id: "perguntas-dificeis", group: "estudar", title: "Perguntas Difíceis", icon: "info",
+  lead: "Sofrimento, violência no AT, ciência, morte e outras perguntas sérias, com honestidade e equilíbrio.",
+  minutes: 18,
+  summary: "Fazer perguntas difíceis não é falta de fé: a própria Bíblia está cheia delas. Este estudo apresenta nove perguntas frequentes, o que o texto bíblico diz, o contexto e as principais respostas cristãs, sem esconder onde há divergência.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "A Bíblia não esconde as perguntas difíceis. Os salmistas perguntam a Deus \"até quando?\", Jó questiona o próprio sofrimento, Habacuque pergunta por que Deus tolera a injustiça e o próprio Jesus clama na cruz \"por que me abandonaste?\" ({{Mt 27:46}}). {{q:Sl 13:1-2}}",
+      "Também incentiva a fé que pensa: os cristãos são chamados a dar razão da sua esperança, \"com mansidão e respeito\" ({{1Pe 3:15}}). As respostas abaixo não pretendem encerrar os assuntos, mas mostrar o que o texto diz e como os cristãos têm pensado sobre ele."
+    ] },
+    { title: "Contexto: como ler este estudo", paragraphs: [
+      "Para cada pergunta, separamos três coisas: o que a Bíblia efetivamente diz, o contexto histórico e cultural, e as interpretações cristãs. Quando cristãos sérios discordam, mostramos as principais posições sem escolher uma. Nenhuma resposta substitui a conversa com uma comunidade de fé, a oração e, quando for o caso, o acompanhamento pastoral ou profissional."
+    ] },
+    { title: "1. Por que Deus permite o sofrimento?", paragraphs: [
+      "A Bíblia não dá uma explicação única. Ela afirma ao mesmo tempo que Deus é bom e soberano e que o sofrimento é real e muitas vezes injusto. Jó, que perde tudo, recebe de Deus não uma explicação, mas uma série de perguntas sobre a criação que o levam a confiar ({{Jó 42:1-6}}). {{q:Jó 38:1-4}}",
+      "Jesus rejeitou a ideia de que toda tragédia é castigo por um pecado específico ({{Jo 9:1-3}}). {{q:Lc 13:1-5}}",
+      "Entre as respostas cristãs mais comuns estão: o mal é consequência de uma criação marcada pelo pecado e pela liberdade real das criaturas ({{Rm 8:20-22}}); Deus pode tirar bem do mal sem chamar o mal de bom ({{Gn 50:20}}; {{Rm 8:28}}); e, no centro, Deus não fica distante — em Jesus ele entra no sofrimento e promete um fim para ele ({{Ap 21:3-4}}). Muitos cristãos reconhecem que permanece um mistério, e a Bíblia autoriza o lamento honesto. Veja o tema {{t:sofrimento|Sofrimento}} e o estudo {{e:provacoes-e-tentacoes|Provações e Tentações}}."
+    ] },
+    { title: "2. Jesus existiu historicamente?", paragraphs: [
+      "Entre historiadores da Antiguidade, inclusive não cristãos, há amplo consenso de que Jesus de Nazaré existiu, foi um pregador judeu na Galileia e foi crucificado sob Pôncio Pilatos. As fontes principais são os Evangelhos e as cartas de Paulo, escritas poucas décadas depois. Fora do Novo Testamento, há menções breves no historiador judeu Flávio Josefo e no historiador romano Tácito; a autenticidade de parte do trecho de Josefo é debatida, mas a maioria dos estudiosos aceita que ele mencionou Jesus.",
+      "Uma das fontes mais antigas é um resumo que Paulo diz ter recebido e transmitido, geralmente datado pelos estudiosos de poucos anos após a crucificação. {{q:1Co 15:3-8}}",
+      "Que Jesus existiu é uma questão histórica com resposta bastante firme. Quem ele é — Messias, Filho de Deus, ressuscitado — é uma questão de fé, à qual os Evangelhos convidam ({{Jo 20:30-31}}). A tela História de Jesus apresenta sua vida."
+    ] },
+    { title: "3. E a violência no Antigo Testamento?", paragraphs: [
+      "Textos como a conquista de Canaã ({{Js 6:21}}) e ordens de destruição total ({{Dt 20:16-18}}) estão entre os mais perturbadores da Bíblia. É honesto reconhecer esse incômodo.",
+      "O próprio texto apresenta a conquista como juízo sobre práticas como sacrifício de crianças ({{Dt 12:31}}), e não como prova de superioridade de Israel. {{q:Dt 9:5}}",
+      "Os cristãos têm lido esses textos de formas diferentes: alguns os entendem como juízo específico e único de Deus, limitado àquele momento e não como modelo; outros apontam que a linguagem de \"destruir totalmente\" era um exagero comum nos relatos de guerra antigos, já que o próprio texto depois menciona os mesmos povos ainda presentes ({{Jz 1:21}}); outros leem a revelação como progressiva, culminando em Jesus, que ensina a amar os inimigos ({{Mt 5:43-45}}). Quase todos concordam que esses textos não autorizam nenhuma violência hoje."
+    ] },
+    { title: "4. Ciência e Gênesis se contradizem?", paragraphs: [
+      "Gênesis começa afirmando quem criou e por quê: um só Deus, que cria tudo com ordem e chama a criação de boa ({{Gn 1:31}}). {{q:Gn 1:1}}",
+      "O contexto ajuda: Gênesis foi escrito num mundo de mitos em que deuses lutavam e criavam humanos como escravos. Em contraste, o texto mostra o sol e a lua como simples criaturas e o ser humano como {{g:imagem|imagem de Deus}} ({{Gn 1:26-27}}). Muitos estudiosos observam que o foco do texto é teológico, não técnico.",
+      "Há várias posições cristãs: o criacionismo de terra jovem lê os dias como 24 horas e entende a terra como recente; o criacionismo de terra antiga entende os dias como eras longas; outros veem o capítulo 1 como uma estrutura literária ou como a inauguração de um \"templo cósmico\"; e o criacionismo evolutivo aceita a evolução como o modo pelo qual Deus criou. Muitos cientistas foram e são cristãos, e várias tradições afirmam que Deus é autor tanto da Escritura quanto da natureza ({{Sl 19:1-4}})."
+    ] },
+    { title: "5. O que acontece depois da morte?", paragraphs: [
+      "O Antigo Testamento fala do {{g:sheol|Sheol}}, o lugar dos mortos, com pouca descrição, e aos poucos surge a esperança da ressurreição ({{Dn 12:2}}). O Novo Testamento afirma que a morte não separa o cristão de Cristo. {{q:Fp 1:21-23}}",
+      "Paulo fala de estar \"com o Senhor\" após a morte ({{2Co 5:8}}), mas a grande esperança bíblica não é só a alma no céu, e sim a {{g:ressurreicao|ressurreição}} do corpo e a nova criação ({{1Co 15:42-44}}; {{Ap 21:1-4}}). Jesus prometeu ao criminoso arrependido: \"hoje você estará comigo no paraíso\" ({{Lc 23:43}}).",
+      "Há diferenças entre cristãos sobre o estado intermediário (entre a morte e a ressurreição), sobre o purgatório (afirmado pela Igreja Católica) e sobre a natureza do juízo final e do inferno — punição consciente eterna, aniquilação dos perdidos ou, numa posição minoritária, esperança de reconciliação final. Veja o tema {{t:ressurreicao|Ressurreição}}."
+    ] },
+    { title: "6. E quem nunca ouviu falar de Jesus?", paragraphs: [
+      "A Bíblia afirma que Jesus é o caminho até o Pai ({{Jo 14:6}}; {{At 4:12}}). Afirma também que Deus é justo, deseja que todos sejam salvos ({{1Tm 2:3-4}}) e se revela na criação e na consciência. {{q:Rm 2:14-16}}",
+      "Paulo, em Atenas, diz que Deus colocou os povos no mundo para que o buscassem. {{q:At 17:26-27}}",
+      "Há três posições principais: o exclusivismo entende que é preciso conhecer e crer em Jesus de forma explícita, o que motiva fortemente a missão; o inclusivismo entende que toda salvação vem por Cristo, mas que Deus pode aplicá-la a quem respondeu com sinceridade à luz que recebeu, mesmo sem conhecer o nome de Jesus; e alguns preferem não definir, confiando no juízo justo de Deus ({{Gn 18:25}}). O pluralismo, que vê todos os caminhos como iguais, é em geral rejeitado pelas tradições cristãs históricas."
+    ] },
+    { title: "7. Se Deus é amor, por que existe o inferno?", paragraphs: [
+      "Jesus falou da {{g:geena|Geena}} com imagens fortes de fogo e trevas ({{Mc 9:43-48}}; {{Mt 25:41-46}}). A Bíblia também afirma que Deus não tem prazer na morte do ímpio ({{Ez 33:11}}) e é paciente, não querendo que ninguém pereça ({{2Pe 3:9}}).",
+      "Muitos cristãos entendem o juízo como a confirmação final da escolha de viver sem Deus, e não como algo contrário ao amor: um amor que não leva o mal a sério não seria justo. Como dito acima, há divergência sobre a natureza e a duração do castigo. Veja o tema {{t:juizo|Juízo}}."
+    ] },
+    { title: "8. A Bíblia é confiável?", paragraphs: [
+      "A Bíblia foi copiada à mão por séculos. Existem milhares de manuscritos antigos, especialmente do Novo Testamento, e os Manuscritos do Mar Morto mostraram grande estabilidade no texto hebraico de livros como Isaías. Há variações entre cópias, e as boas traduções indicam as mais relevantes em notas; a maioria são pequenas e não altera nenhuma doutrina central, segundo estudiosos de diferentes posições.",
+      "A própria Escritura se apresenta como inspirada e útil ({{2Tm 3:16-17}}). Cristãos divergem sobre como entender essa inspiração — por exemplo, se ela garante precisão em todos os detalhes históricos e científicos ou principalmente no que diz respeito à fé e à vida. Para saber mais, veja os termos {{g:canon|cânon}} e {{g:texto-massoretico|texto massorético}}."
+    ] },
+    { title: "9. Por que tantas igrejas diferentes?", paragraphs: [
+      "Jesus orou pela unidade dos seus seguidores ({{Jo 17:20-21}}), e desde o início houve tensões ({{1Co 1:10-13}}). Ao longo da história, grandes divisões ocorreram (entre Oriente e Ocidente em 1054; a Reforma no século 16) e muitas outras se seguiram, por diferenças de doutrina, de prática, de cultura e às vezes de política.",
+      "Apesar disso, a maioria das tradições cristãs compartilha o núcleo dos credos antigos: um Deus em {{g:trindade|Trindade}}, a encarnação, morte e ressurreição de Jesus, e a esperança da vida eterna. Muitas igrejas procuram hoje caminhos de diálogo e cooperação."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "Perguntas difíceis podem ser um caminho para uma fé mais madura, e não uma ameaça a ela. A Bíblia mostra pessoas que perguntaram, lamentaram e duvidaram, e que continuaram em relação com Deus. Não é preciso ter todas as respostas para seguir confiando.",
+      "Se uma dessas perguntas pesa sobre você hoje, vale conversar com alguém de confiança, ler os textos indicados com calma e lembrar que a fé cristã se apoia, no fim, numa pessoa — Jesus — mais do que num sistema completo de explicações."
+    ] }
+  ],
+  reflect: [
+    "Qual destas perguntas mais mexe com você, e o que a torna tão importante?",
+    "O que você aprende com o fato de a própria Bíblia incluir lamentos e perguntas a Deus?",
+    "Como é possível manter a fé mesmo quando algumas perguntas ficam sem resposta completa?"
+  ],
+  diverge: [
+    "Sobre o sofrimento, tradições reformadas enfatizam a soberania de Deus sobre todos os acontecimentos, enquanto tradições arminianas, wesleyanas e muitas outras enfatizam a liberdade real das criaturas como origem de grande parte do mal.",
+    "Sobre a criação, há cristãos que defendem uma terra jovem, outros uma terra antiga e outros aceitam a evolução como meio usado por Deus; todos afirmam que Deus é o Criador.",
+    "Sobre o destino final, a Igreja Católica ensina o purgatório, que a maioria dos protestantes não aceita; e entre protestantes há quem defenda o castigo eterno consciente e quem defenda a aniquilação dos perdidos.",
+    "Sobre quem nunca ouviu falar de Jesus, há posições exclusivistas e inclusivistas em várias tradições, e a Igreja Católica, desde o Concílio Vaticano II, admite a possibilidade de salvação para quem, sem culpa, não conhece o evangelho."
+  ],
+  links: { people: ["jo", "jesus", "paulo", "abraao"], books: ["jo", "genesis", "josue", "romanos", "1corintios", "apocalipse"], verses: ["sofrimento", "esperanca", "luto"], pages: ["historia-de-jesus", "temas", "glossario"], studies: ["provacoes-e-tentacoes", "profetas-e-suas-mensagens", "aliancas-de-deus"] }
+});
+
+DATA.studies.push({
+  id: "salmos-e-louvores", group: "biblia", title: "Salmos e Louvores", icon: "pray",
+  lead: "Os tipos de salmo, como eles funcionam e como ler e orar com o livro de orações da Bíblia.",
+  minutes: 9,
+  summary: "Os Salmos são 150 orações e cânticos que dão palavras a toda a vida diante de Deus: alegria, choro, gratidão, dúvida e esperança. Conhecer os tipos de salmo ajuda a lê-los com mais clareza e a usá-los como oração.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "O livro de Salmos reúne orações dirigidas a Deus e cânticos sobre Deus. Diferente da maior parte da Bíblia, em que Deus fala ao seu povo, aqui é o povo que fala a Deus. Ao incluir essas palavras humanas nas Escrituras, a Bíblia ensina também a orar.",
+      "Os salmos abrangem tudo: o louvor exuberante, a queixa honesta, o pedido de perdão, o agradecimento depois do livramento. O livro termina com um convite que alcança toda a criação:",
+      "{{q:Sl 150:6}}",
+      "Ao mesmo tempo, há salmos que começam em angústia e só no fim encontram descanso, como o Salmo 13. Essa variedade não é descuido: ela mostra que todas as emoções podem ser levadas a Deus."
+    ] },
+    { title: "Contexto", paragraphs: [
+      "Os Salmos foram compostos ao longo de vários séculos. Muitos títulos mencionam {{p:davi|Davi}}; outros citam Asafe, os filhos de Corá, {{p:moises|Moisés}} ({{Sl 90:1}}) e {{p:salomao|Salomão}}. Estudiosos discutem o sentido exato desses títulos: a expressão hebraica pode indicar autoria, dedicação ou pertencimento a uma coleção. Também não há consenso sobre quando os títulos foram acrescentados.",
+      "O livro está organizado em cinco partes (Sl 1–41, 42–72, 73–89, 90–106, 107–150), cada uma encerrada por uma bênção, como {{Sl 41:13}} e {{Sl 72:19}}. Muitos veem nisso um eco dos cinco livros do {{g:pentateuco|Pentateuco}}, mas essa leitura é uma interpretação, não algo que o texto declare.",
+      "Os salmos eram cantados no {{g:templo|templo}} e, mais tarde, usados nas {{g:sinagoga|sinagogas}} e nas casas. Palavras como \"Pausa\" (em hebraico, selá) aparecem no meio de alguns salmos; seu significado exato é incerto, talvez uma indicação musical. A poesia hebraica não se apoia em rima, mas em paralelismo: uma linha repete, amplia ou contrasta a anterior ({{Sl 19:1}}).",
+      "Os primeiros cristãos oraram e leram os Salmos à luz de Jesus. No Novo Testamento, eles estão entre os livros mais citados, e o próprio Jesus orou com eles na cruz ({{Mt 27:46}}, citando {{Sl 22:1}})."
+    ] },
+    { title: "Os tipos de salmo", paragraphs: [
+      "Estudiosos costumam agrupar os salmos por tipo. As categorias não são rígidas: um mesmo salmo pode misturar lamento e louvor. Ainda assim, elas ajudam a perceber o que cada oração está fazendo.",
+      "Louvor (hinos). Celebram quem Deus é e o que ele fez na criação e na história. Costumam começar com um convite e seguir com os motivos do louvor ({{Sl 100:1-5}}, {{Sl 145:1-3}}). O Salmo 103 é um exemplo de alguém que convoca a própria alma a louvar:",
+      "{{q:Sl 103:1-5}}",
+      "Lamento. É o tipo mais numeroso no livro. O salmista apresenta uma dor, pede socorro, às vezes reclama e quase sempre termina em confiança. Há lamentos pessoais e comunitários ({{Sl 44:23-26}}). O Salmo 13 começa com uma pergunta repetida:",
+      "{{q:Sl 13:1-2}}",
+      "E, sem que a situação tenha mudado, termina assim:",
+      "{{q:Sl 13:5-6}}",
+      "Gratidão (ação de graças). Contam um livramento já vivido e agradecem publicamente. São como o outro lado do lamento ({{Sl 30:1-5}}, {{Sl 116:1-9}}).",
+      "{{q:Sl 30:11-12}}",
+      "Sabedoria. Refletem sobre os dois caminhos, a justiça, a brevidade da vida e o valor da {{g:tora|lei}} de Deus, com tom próximo ao de Provérbios ({{Sl 37:1-7}}, {{Sl 119:105}}). O livro abre com um deles:",
+      "{{q:Sl 1:1-3}}",
+      "Reais. Falam do rei de Israel: sua coroação, suas batalhas, sua responsabilidade de fazer justiça ({{Sl 2:6-7}}, {{Sl 72:1-4}}, {{Sl 110:1}}). Depois do fim da monarquia, judeus e cristãos passaram a lê-los com esperança no {{g:messias|Messias}}; o Novo Testamento aplica vários deles a Jesus ({{At 13:33}}, {{Hb 1:5}}).",
+      "Peregrinação. Os Salmos 120 a 134 trazem o título \"cântico de peregrinação\" (ou \"de romagem\", em outras traduções). Muitos entendem que eram cantados por quem subia a {{g:jerusalem|Jerusalém}} nas festas, mas a origem exata do título é discutida.",
+      "{{q:Sl 121:1-2}}"
+    ] },
+    { title: "Como ler um salmo", paragraphs: [
+      "Leia devagar, de preferência em voz alta: os salmos foram feitos para serem ouvidos e cantados. Observe as repetições e os paralelismos, porque é ali que está a ênfase.",
+      "Pergunte a quem o salmista fala (a Deus, a si mesmo, ao povo) e como o tom muda do início ao fim. Muitos salmos fazem uma virada, geralmente marcada por um \"mas\" ou \"porém\", como em {{Sl 13:5}} e {{Sl 73:16-17}}.",
+      "Lembre que é poesia. Imagens como \"rocha\", \"escudo\" e \"sombra das asas\" ({{Sl 18:2}}, {{Sl 91:1-4}}) expressam confiança, não descrições literais.",
+      "Alguns salmos pedem o castigo dos inimigos com palavras fortes ({{Sl 137:7-9}}). Eles costumam incomodar. Uma leitura frequente é que o salmista entrega a Deus sua raiva e seu pedido de justiça, em vez de vingar-se por conta própria. Tradições cristãs lidam com esses trechos de modos diferentes, e é honesto reconhecer que eles continuam difíceis."
+    ] },
+    { title: "Orar com os Salmos", paragraphs: [
+      "Desde cedo, o povo de Deus usou os Salmos como livro de orações. Para muitos cristãos, eles são uma escola de oração: ensinam a ser honesto diante de Deus sem perder a confiança.",
+      "{{q:Sl 62:8}}",
+      "Algumas formas simples de começar: ler um salmo por dia; escolher um versículo e repeti-lo ao longo do dia; reescrever um salmo com as próprias palavras; orar um salmo de lamento por alguém que está sofrendo, mesmo quando você não está.",
+      "Não é preciso sentir o que o salmo diz para orá-lo. Às vezes ele empresta palavras quando faltam as nossas. Davi, depois do pecado, pediu:",
+      "{{q:Sl 51:10}}",
+      "O app tem outras orações da Bíblia na tela de Orações, e versículos dos Salmos para momentos específicos em Versículos para a vida."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "Os Salmos mostram que a fé não exige uma alegria constante. Há espaço para o \"até quando?\" e para o \"aleluia\". Quem está cansado, de luto ou ansioso encontra ali companhia; quem está grato encontra palavras para celebrar.",
+      "Eles também lembram que louvor é comunitário. Muitos salmos foram cantados juntos, e a fé de um sustenta a fé do outro quando a voz falha.",
+      "{{q:Sl 122:1-2}}"
+    ] }
+  ],
+  reflect: [
+    "Qual tipo de salmo mais se aproxima do que você está vivendo agora?",
+    "O que muda em você ao perceber que a Bíblia acolhe a queixa e a dúvida dentro da oração?",
+    "Que salmo você poderia orar esta semana em favor de outra pessoa?"
+  ],
+  links: { people: ["davi", "salomao", "moises"], books: ["salmos", "proverbios"], verses: ["oracao", "gratidao", "ansiedade", "luto"], pages: ["oracoes", "versiculos", "livros"], studies: ["oracao-e-jejum", "sabedoria-para-o-dia-a-dia"] }
+}, {
+  id: "grandes-acontecimentos", group: "tempo", title: "Grandes Acontecimentos", icon: "clock",
+  lead: "Dez marcos da história bíblica e o que cada um revela sobre Deus e seu povo.",
+  minutes: 14,
+  summary: "A Bíblia conta uma grande história, da criação à nova criação. Este estudo percorre dez marcos decisivos, um por seção, e mostra como cada um prepara o seguinte. Para datas e a sequência completa, veja a Linha do Tempo.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "A Bíblia não é uma coleção solta de histórias: ela tem começo, meio e um fim anunciado. Os grandes acontecimentos funcionam como pilares dessa narrativa. Este estudo não repete a Linha do Tempo do app; ele se detém no sentido de cada marco.",
+      "Sobre datas: as mais antigas (criação, dilúvio, patriarcas, êxodo) são debatidas entre estudiosos, e por isso não as fixamos aqui. Quando um período é mais seguro, como o exílio na Babilônia, isso será indicado."
+    ] },
+    { title: "1. Criação e Queda", paragraphs: [
+      "{{q:Gn 1:1}}",
+      "Em {{Gn 1:1-31}} e {{Gn 2:4-25}}, Deus cria tudo pela sua palavra e vê que é bom. O ser humano recebe a {{g:imagem|imagem de Deus}} ({{Gn 1:27}}) e a tarefa de cuidar da terra. Cristãos divergem sobre como ler os dias da criação (literalmente ou de forma literária), mas concordam no essencial: o mundo é obra de um Deus bom. Veja o tema {{t:criacao|Criação}}.",
+      "Em {{Gn 3:1-24}}, {{p:adao-eva|Adão e Eva}} desconfiam de Deus e desobedecem. Surgem a vergonha, a culpa, a dor e a morte. Mesmo assim, Deus os procura e anuncia que o mal não terá a última palavra:",
+      "{{q:Gn 3:15}}",
+      "Muitas tradições cristãs leem esse versículo como o primeiro anúncio do evangelho, o {{g:protoevangelho|protoevangelho}}."
+    ] },
+    { title: "2. O Dilúvio", paragraphs: [
+      "A violência se espalha pela terra ({{Gn 6:11-13}}). Deus envia o dilúvio, mas preserva {{p:noe|Noé}}, sua família e os animais. Depois, faz uma {{g:alianca|aliança}} com toda a criação e promete não destruí-la de novo pelas águas ({{Gn 9:8-17}}).",
+      "{{q:Gn 9:13}}",
+      "Há debate sobre a extensão do dilúvio (global ou regional) e sobre relatos semelhantes em outros povos antigos. O texto bíblico destaca o juízo sobre o mal e a fidelidade de Deus em recomeçar."
+    ] },
+    { title: "3. O chamado de Abraão", paragraphs: [
+      "Depois de Babel ({{Gn 11:1-9}}), Deus chama um homem e sua família para começar algo novo. A promessa a {{p:abraao|Abraão}} tem alcance universal:",
+      "{{q:Gn 12:1-3}}",
+      "Terra, descendência e bênção para todos os povos: esses três fios atravessam o resto da Bíblia. Paulo verá na fé de Abraão o modelo da fé cristã ({{Rm 4:1-3}}, {{Gl 3:8}})."
+    ] },
+    { title: "4. Êxodo e Sinai", paragraphs: [
+      "Os descendentes de Abraão tornam-se escravos no {{g:egito|Egito}}. Deus ouve seu clamor ({{Êx 3:7-10}}), chama {{p:moises|Moisés}} e os liberta com sinais, culminando na {{g:pascoa|Páscoa}} ({{Êx 12:1-14}}) e na travessia do mar:",
+      "{{q:Êx 14:21-22}}",
+      "O êxodo se torna o grande modelo de salvação na Bíblia. Os profetas falam de um \"novo êxodo\", e o Novo Testamento liga a morte de Jesus à Páscoa ({{1Co 5:7}}). Veja {{t:exodo-redencao|Êxodo e redenção}}.",
+      "No {{g:monte-sinai|monte Sinai}}, Deus faz aliança com o povo libertado e lhe dá a lei. A ordem importa: primeiro a libertação, depois os mandamentos.",
+      "{{q:Êx 20:2-3}}",
+      "Ali também são dadas as instruções do {{g:tabernaculo|tabernáculo}}, sinal de que Deus quer habitar no meio do povo ({{Êx 25:8}}). O estudo {{e:leis-e-mandamentos|Leis e Mandamentos}} aprofunda esse ponto."
+    ] },
+    { title: "5. A entrada em Canaã", paragraphs: [
+      "Depois de quarenta anos no deserto, o povo entra na terra prometida sob a liderança de {{p:josue|Josué}} ({{Js 1:1-9}}, {{Js 3:14-17}}). O livro de Josué resume:",
+      "{{q:Js 21:45}}",
+      "As narrativas de conquista levantam perguntas morais e históricas sérias, discutidas tanto por estudiosos quanto por tradições cristãs; o estudo {{e:perguntas-dificeis|Perguntas Difíceis}} trata desse tipo de questão. O livro de Juízes mostra que a posse da terra não resolveu a infidelidade do povo ({{Jz 2:10-19}})."
+    ] },
+    { title: "6. O reino de Davi e sua divisão", paragraphs: [
+      "Israel pede um rei ({{1Sm 8:4-7}}). Depois de Saul, Deus escolhe {{p:davi|Davi}}, que faz de {{g:jerusalem|Jerusalém}} a capital. Deus lhe promete uma casa, isto é, uma dinastia:",
+      "{{q:2Sm 7:16}}",
+      "Essa promessa alimenta a esperança no {{g:messias|Messias}}, o \"filho de Davi\", título dado a Jesus nos evangelhos ({{Mt 1:1}}). Muitos historiadores situam Davi por volta do século 10 a.C., embora a extensão do seu reino seja discutida.",
+      "Depois de {{p:salomao|Salomão}}, seu filho Roboão endurece o governo, e as tribos do norte se separam:",
+      "{{q:1Rs 12:16}}",
+      "Surgem dois reinos: Israel, ao norte, com capital depois em {{g:samaria|Samaria}}, e {{g:juda|Judá}}, ao sul, com Jerusalém. O reino do norte cai diante da {{g:assiria|Assíria}} ({{2Rs 17:5-7}}). Nesse período atuam profetas como {{p:elias|Elias}}, {{p:eliseu|Eliseu}} e {{p:isaias|Isaías}}; veja {{e:profetas-e-suas-mensagens|Profetas e suas Mensagens}}."
+    ] },
+    { title: "7. O exílio e o retorno", paragraphs: [
+      "Judá também cai. A Babilônia destrói Jerusalém e o templo, e boa parte do povo é levada para o {{g:exilio|exílio}} ({{2Rs 25:8-11}}). Esse é um dos períodos mais bem documentados fora da Bíblia, situado no início do século 6 a.C. {{p:jeremias|Jeremias}} anuncia que haveria volta:",
+      "{{q:Jr 29:10}}",
+      "Com a Pérsia, os judeus podem retornar ({{Ed 1:1-4}}). O templo é reconstruído e, mais tarde, {{p:neemias|Neemias}} reergue os muros. O sentido exato dos \"setenta anos\" é discutido: pode ser número aproximado ou contado de marcos diferentes."
+    ] },
+    { title: "8. A encarnação", paragraphs: [
+      "Séculos depois, sob domínio romano, nasce {{p:jesus|Jesus}}, filho de {{p:maria|Maria}}. João resume o mistério da {{g:encarnacao|encarnação}}:",
+      "{{q:Jo 1:14}}",
+      "Os evangelhos apresentam Jesus como o cumprimento das promessas a Abraão e a Davi ({{Mt 1:1}}, {{Lc 1:31-33}}). A vida e o ministério de Jesus estão detalhados na tela História de Jesus."
+    ] },
+    { title: "9. A cruz e a ressurreição", paragraphs: [
+      "No centro da fé cristã estão a morte e a {{g:ressurreicao|ressurreição}} de Jesus. Paulo transmite o que já era o núcleo da mensagem:",
+      "{{q:1Co 15:3-4}}",
+      "A cruz é lida no Novo Testamento como sacrifício, reconciliação e vitória sobre o mal ({{Rm 5:8-11}}, {{Cl 2:13-15}}); a ressurreição, como o início da {{g:nova-criacao|nova criação}} ({{1Co 15:20-22}})."
+    ] },
+    { title: "10. Pentecostes", paragraphs: [
+      "Cinquenta dias depois da Páscoa, na festa de {{g:pentecostes|Pentecostes}}, o Espírito Santo é derramado sobre os discípulos:",
+      "{{q:At 2:1-4}}",
+      "{{p:pedro|Pedro}} explica o acontecimento como cumprimento de Joel ({{At 2:16-21}}), e a {{g:igreja|igreja}} começa a crescer e a se espalhar ({{At 1:8}}). Tradições cristãs leem de modos diferentes a relação entre Pentecostes e as experiências do Espírito hoje; veja {{e:espirito-santo|Espírito Santo}}."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "Ver os grandes acontecimentos em sequência ajuda a ler qualquer trecho bíblico no seu lugar dentro da história maior. A Bíblia ainda aponta para um marco futuro, a renovação de todas as coisas ({{Ap 21:1-5}}).",
+      "Para muitos leitores, perceber essa história dá sentido à própria caminhada: a fidelidade de Deus em cada etapa sustenta a esperança no presente."
+    ] }
+  ],
+  reflect: [
+    "Qual desses acontecimentos você conhecia menos, e o que ele acrescenta à sua compreensão da Bíblia?",
+    "Que padrões de Deus se repetem de um marco para outro?",
+    "Em que parte dessa grande história você sente que sua vida se encaixa hoje?"
+  ],
+  diverge: [
+    "Criação e dilúvio: alguns cristãos leem Gênesis 1 a 11 como relato histórico em sentido literal (incluindo dias de 24 horas e dilúvio global); outros o leem como narrativa teológica que usa formas literárias do mundo antigo, sem pretender descrever processos e datas. Ambos os grupos afirmam Deus como Criador.",
+    "Pentecostes hoje: tradições pentecostais e carismáticas esperam experiências semelhantes às de Atos 2, como falar em línguas; outras tradições entendem Pentecostes como evento único de fundação da igreja, com o Espírito atuando hoje de outras formas."
+  ],
+  links: { people: ["adao-eva", "noe", "abraao", "moises", "josue", "davi", "salomao", "jeremias", "neemias", "jesus", "pedro"], books: ["genesis", "exodo", "josue", "2samuel", "1reis", "jeremias", "esdras", "joao", "1corintios", "atos"], verses: [], pages: ["linha-do-tempo", "historia-de-jesus", "contando-a-historia", "visao-geral", "atlas"], studies: ["aliancas-de-deus", "profetas-e-suas-mensagens", "espirito-santo", "leis-e-mandamentos", "perguntas-dificeis"] }
+}, {
+  id: "vida-no-tempo-da-biblia", group: "tempo", title: "Vida no tempo da Bíblia", icon: "users",
+  lead: "Casa, comida, trabalho, festas, dinheiro e grupos sociais: o pano de fundo das histórias bíblicas.",
+  minutes: 10,
+  summary: "As histórias da Bíblia aconteceram em casas, campos, mercados e sinagogas reais. Conhecer um pouco desse cotidiano ajuda a entender detalhes que passam despercebidos. Como os textos cobrem muitos séculos, o que segue é contexto geral, com incertezas sinalizadas.",
+  sections: [
+    { title: "O que a Bíblia diz", paragraphs: [
+      "A Bíblia não descreve o cotidiano de propósito: ela o pressupõe. Fala de pão, poços, ovelhas, casamentos e moedas porque eram parte da vida dos leitores. Nós, distantes no tempo, precisamos reconstruir esse pano de fundo.",
+      "Um exemplo: a lei pedia que a palavra de Deus estivesse presente na casa, no caminho e na rotina diária:",
+      "{{q:Dt 6:6-9}}",
+      "Um cuidado importante: a história bíblica cobre mais de mil anos e vários impérios. A vida de Abraão, nômade com rebanhos, era muito diferente da vida de um pescador da {{g:galileia|Galileia}} no tempo de Jesus. O que vem a seguir são traços gerais; a arqueologia e os textos antigos ajudam, mas muitos detalhes continuam incertos."
+    ] },
+    { title: "Contexto: casa e família", paragraphs: [
+      "Em Israel, a família era ampla: pais, filhos, filhos casados com suas esposas, servos e, às vezes, parentes vulneráveis. A expressão \"casa do pai\" designava esse grupo. Escavações sugerem casas simples, de pedra ou barro, muitas vezes com um pátio comum e espaço para animais; o terraço plano servia para trabalhar, secar alimentos e até dormir ({{Js 2:6}}, {{At 10:9}}).",
+      "A família era a base da economia, da educação e da fé. Os pais ensinavam os filhos ({{Dt 6:7}}), e a herança da terra mantinha o sustento ao longo das gerações. Instituições como o {{g:goel|resgatador}} e o {{g:levirato|levirato}} protegiam famílias em risco, como se vê em {{p:rute|Rute}} ({{Rt 4:1-10}}).",
+      "A hospitalidade era um dever sagrado. Receber o estrangeiro, lavar seus pés e partilhar a refeição aparece desde Abraão ({{Gn 18:1-8}}) até as orientações às igrejas ({{Hb 13:2}})."
+    ] },
+    { title: "Comida e trabalho", paragraphs: [
+      "A dieta comum girava em torno de pão, azeite, vinho, legumes, frutas e laticínios. Carne era rara para a maioria, reservada a festas e sacrifícios. Por isso \"partir o pão\" significava comer junto, e pedir \"o pão de cada dia\" ({{Mt 6:11}}) tinha peso concreto.",
+      "A maioria trabalhava no campo: plantio e colheita de trigo e cevada, vinhas, oliveiras e criação de ovelhas e cabras. Na Galileia, a pesca no lago era importante ({{Mc 1:16-20}}). Havia também artesãos, oleiros, ferreiros e construtores; Jesus é chamado de carpinteiro ou artesão ({{Mc 6:3}}), termo grego que pode incluir trabalho em madeira ou pedra.",
+      "A lei protegia os pobres no trabalho: os cantos do campo deviam ficar para eles ({{Lv 19:9-10}}), e o salário do diarista devia ser pago no mesmo dia ({{Dt 24:14-15}}). Muitas parábolas de Jesus nascem desse mundo rural; veja a tela de Parábolas."
+    ] },
+    { title: "Casamento", paragraphs: [
+      "O {{g:casamento|casamento}} unia famílias, não apenas duas pessoas. Normalmente era combinado pelas famílias e envolvia um {{g:dote|pagamento ou presente}}. Havia o compromisso formal (noivado), que já tinha valor legal, e depois a festa, quando a noiva era levada à casa do noivo. Isso explica a situação de {{p:maria|Maria}} e {{p:jose|José}} ({{Mt 1:18-19}}).",
+      "As festas podiam durar vários dias; faltar vinho era vergonha para a família, o que ajuda a entender {{Jo 2:1-11}}. Detalhes variavam conforme a época e a região, e o que sabemos do século 1 vem em parte de fontes judaicas posteriores, o que pede cautela."
+    ] },
+    { title: "Templo, sinagoga e festas", paragraphs: [
+      "O {{g:templo|templo}} de Jerusalém era o lugar dos sacrifícios, conduzidos por {{g:sacerdote|sacerdotes}} e {{g:levitas|levitas}}. Três vezes por ano o povo era chamado a subir em peregrinação:",
+      "{{q:Dt 16:16}}",
+      "Essas festas eram a {{g:pascoa|Páscoa}} com os {{g:paes-asmos|pães sem fermento}}, a festa das semanas ({{g:pentecostes|Pentecostes}}) e a {{g:festa-dos-tabernaculos|festa das cabanas}}. Havia ainda o {{g:dia-da-expiacao|Dia da Expiação}} e, mais tarde, {{g:purim|Purim}} e a {{g:festa-da-dedicacao|festa da Dedicação}} ({{Jo 10:22}}). O {{g:sabado|sábado}} marcava o ritmo semanal.",
+      "A {{g:sinagoga|sinagoga}} era um lugar de reunião local para leitura das Escrituras, oração e ensino. Sua origem é discutida; muitos a ligam ao período do exílio, mas no tempo de Jesus ela já era comum:",
+      "{{q:Lc 4:16}}"
+    ] },
+    { title: "Dinheiro, pesos e medidas", paragraphs: [
+      "Por muito tempo, o comércio usou pesos de metal em vez de moedas: o {{g:siclo|siclo}} era, antes de tudo, um peso. Moedas cunhadas se espalham mais tarde, nos períodos persa e grego. No tempo de Jesus circulavam moedas romanas, gregas e locais, como o {{g:denario|denário}} e a {{g:dracma|dracma}}. Em {{Mt 20:2}}, o denário aparece como pagamento de um dia de trabalho, mas converter esses valores para hoje é sempre impreciso.",
+      "O {{g:talento|talento}} era uma grande unidade de peso e valor; o {{g:cubito|côvado}} media cerca de um antebraço, com variações; o {{g:efa|efa}} media grãos. A Bíblia insiste na honestidade nas trocas:",
+      "{{q:Lv 19:35-36}}"
+    ] },
+    { title: "Grupos no tempo de Jesus", paragraphs: [
+      "No século 1, a Judeia e a Galileia estavam sob domínio de Roma, governadas por reis da família de {{g:herodes|Herodes}} e por {{g:governador-romano|governadores romanos}}. Os impostos eram cobrados por {{g:publicanos|publicanos}}, vistos como colaboradores. Os {{g:gentios|gentios}} (não judeus) também estavam presentes na região, como o centurião de {{Lc 7:1-10}}.",
+      "Os {{g:fariseus|fariseus}} eram um movimento leigo dedicado a aplicar a lei à vida diária, com grande influência popular. Os {{g:saduceus|saduceus}} estavam ligados à elite sacerdotal do templo. Atos registra uma diferença entre eles:",
+      "{{q:At 23:8}}",
+      "Os {{g:samaritanos|samaritanos}} viviam entre a Judeia e a Galileia e tinham seu próprio lugar de culto. A tensão era antiga e profunda, o que torna marcante a conversa de Jesus com a mulher samaritana:",
+      "{{q:Jo 4:9}}",
+      "Havia ainda os {{g:escribas|escribas}}, os {{g:essenios|essênios}} e os {{g:zelotes|zelotes}}. Nossas informações sobre esses grupos vêm do Novo Testamento, de Josefo e de outros textos, e cada fonte tem seu ponto de vista; por isso, convém não reduzir os fariseus, por exemplo, a um retrato só negativo. Muitos deles eram sinceros, e Paulo se apresenta como fariseu ({{Fp 3:5}})."
+    ] },
+    { title: "Na vida de hoje", paragraphs: [
+      "Conhecer o cotidiano bíblico deixa os textos mais vivos: o poço, a lâmpada, a moeda perdida e a festa de casamento ganham cor. Também evita leituras apressadas, que projetam nossa cultura no passado.",
+      "Ao mesmo tempo, as pessoas daquela época se pareciam conosco: trabalhavam, celebravam, sofriam e esperavam. Para explorar os lugares citados, veja o Atlas; para os termos, o Glossário."
+    ] }
+  ],
+  reflect: [
+    "Que detalhe do cotidiano bíblico mudou sua forma de entender alguma passagem?",
+    "Como a hospitalidade e o cuidado com os pobres, tão presentes nessa cultura, podem inspirar suas relações hoje?",
+    "Que cuidados você pode ter para não ler a Bíblia apenas com os olhos da sua própria época?"
+  ],
+  links: { people: ["abraao", "rute", "maria", "jose", "jesus", "paulo"], books: ["deuteronomio", "levitico", "rute", "lucas", "joao", "atos"], verses: ["familia"], pages: ["atlas", "glossario", "eu-sou/parabolas", "historia-de-jesus"], studies: ["grandes-acontecimentos", "leis-e-mandamentos"] }
+});
+
 
 /* ---------- Introduções dos livros ---------- */
 DATA.bookIntros = {};
@@ -12939,10 +14123,11 @@ function refHTML(label) {
 function rich(t, para = true) {
   let h = esc(t);
   h = h.replace(/\{\{(.+?)\}\}/g, (all, inner) => {
-    const m = inner.match(/^([gtp]):([^|]+)\|(.+)$/);
+    const m = inner.match(/^([gtpe]):([^|]+)\|(.+)$/);
     if (m) {
       const [, k, id, label] = m;
       if (k === "g") { if (!GLOSS[id]) console.warn("Termo inexistente:", id); return `<a class="gl" href="#/glossario/${id}">${label}</a>`; }
+      if (k === "e") return `<a class="st-link" href="#/estudos/${id}">${label}</a>`;
       if (k === "t") { if (!THEME[id]) console.warn("Tema inexistente:", id); return `<a class="th" href="#/temas/${id}">${label}</a>`; }
       /* {{p:id|…}}: personagem quando o id é de uma biografia; senão, página do guia */
       return (DATA.people || []).some(x => x.id === id) && !["temas", "linha-do-tempo", "atlas", "glossario", "sobre"].includes(id) ? `<a href="#/personagens/${id}">${label}</a>` : `<a href="#/${id}">${label}</a>`;
@@ -13052,12 +14237,22 @@ function homeShowcase() {
     </div></div></section>`;
 }
 
+/* frase de cada módulo, usada no Início para explicar o app */
+const MOD_DESC = {
+  "Ler a Bíblia": "O texto da NVI e tudo o que ajuda a lê-lo: introduções, trilhas, versículos por situação, orações e salmos.",
+  "Conhecer Jesus": "A vida, as palavras e as obras de Jesus — em telas, como um livro e em cada parte da Escritura.",
+  "Pessoas, lugares e tempo": "Quem viveu a história, onde ela aconteceu, quando e como era a vida naquela época.",
+  "Vida com Deus": "Estudos práticos para o dia a dia da fé: oração, caráter, provações e sabedoria.",
+  "Estudar": "Panorama, temas, profetas, alianças, perguntas difíceis e conhecimento bíblico.",
+  "Sobre": "Como o app funciona, de onde vem o conteúdo e quem o fez."
+};
 V.home = () => {
   const L0 = loadLast();
   const paths = [
-    ["#/contando-a-historia", "scroll", "Comece pela história", "A vida de Jesus contada como um livro, do princípio à ressurreição, com os versículos no caminho."],
-    [L0 ? `#/biblia/${L0.b.id}/${L0.c}` : "#/trilhas", "book", L0 ? `Continue em ${L0.b.name} ${L0.c}` : "Leia a Bíblia", L0 ? "Volte exatamente de onde você parou." : "Escolha uma trilha curta e leia um capítulo por vez, no seu ritmo."],
-    ["#/personagens", "users", "Explore o mundo bíblico", "Pessoas, lugares e o tempo em que tudo aconteceu: personagens, atlas e linha do tempo."]
+    [L0 ? `#/biblia/${L0.b.id}/${L0.c}` : "#/biblia", "book", L0 ? `Continuar: ${L0.b.name} ${L0.c}` : "Ler a Bíblia", L0 ? "Volte exatamente de onde parou." : "Escolha um livro e um capítulo."],
+    ["#/contando-a-historia", "scroll", "Conhecer Jesus", "A vida de Jesus contada como um livro."],
+    ["#/versiculos", "heart", "Uma palavra para hoje", "Versículos para o que você está vivendo."],
+    ["#/vida-com-deus", "seed", "Crescer na fé", "Estudos práticos para o dia a dia."]
   ];
   return {
     title: "Início", crumbs: null,
@@ -13065,18 +14260,22 @@ V.home = () => {
     <section class="home-hero page-head">
       <p class="eyebrow">Bíblia Sagrada · NVI</p>
       <h1 tabindex="-1">Uma história antiga<br>que ainda <em>procura você</em>.</h1>
-      <p class="lede">Reis e pescadores, desertos e cidades, promessas feitas séculos antes de se cumprirem — tudo converge para um homem de Nazaré que mudou a história. Aqui você lê essa história por inteiro, entende o mundo em que ela aconteceu e descobre por que ela ainda fala com quem a lê hoje. Por onde você quer começar?</p>
+      <p class="lede">A Bíblia inteira conta uma só história, e ela converge para Jesus. O Raízes ajuda você a ler essa história, entender o seu contexto e levá-la para a vida.</p>
       <form role="search" data-search action="#" style="position:relative">
-        <label class="sr-only" for="homeQ">Buscar no guia</label>
-        <div class="field big">${icon("search")}<input id="homeQ" type="search" placeholder="Busque um livro, capítulo, pessoa ou palavra" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeSuggest"></div>
+        <label class="sr-only" for="homeQ">Buscar no app</label>
+        <div class="field big">${icon("search")}<input id="homeQ" type="search" placeholder="Busque um livro, capítulo, pessoa ou tema" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeSuggest"></div>
         <div class="suggest" id="homeSuggest" role="listbox" aria-label="Sugestões" hidden></div>
       </form>
     </section>
-    <section class="home-sec" aria-labelledby="h-start"><h2 id="h-start" class="sr-only">Por onde começar</h2>
+    <section class="home-sec" aria-labelledby="h-start"><h2 id="h-start" class="home-h">Por onde começar</h2>
       <div class="home-paths">${paths.map(([h, ic, t, d], i) => `<a class="home-path glass${i === 0 ? " primary" : ""}" href="${h}"><span class="hp-ic">${icon(ic)}</span><strong>${esc(t)}</strong><span>${esc(d)}</span>${icon("right")}</a>`).join("")}</div>
     </section>
     ${homeVerse()}
-    ${homeShowcase()}`
+    <section class="home-sec" aria-labelledby="h-map"><h2 id="h-map" class="home-h">O que você encontra aqui</h2>
+      <p class="muted home-hsub">O app é organizado em módulos. Toque em qualquer tela para abrir.</p>
+      <div class="home-mods">${NAVG.filter(g => g[0]).map(([g, items]) => `<article class="home-mod glass"><h3>${esc(g)}</h3><p>${esc(MOD_DESC[g] || "")}</p>
+        <ul>${items.map(([h, ic, l, k]) => `<li><a href="${h}">${icon(ic)}<span><strong>${esc(l)}</strong><small>${esc(NAV_DESC[k] || "")}</small></span></a></li>`).join("")}</ul></article>`).join("")}</div>
+    </section>`
   };
 };
 
@@ -13692,6 +14891,31 @@ function sourcesCatalog() {
         ${u.ppl.length ? `<p class="chips">${u.ppl.map(p => `<a class="chip" href="#/personagens/${p.id}?s=fontes">${esc(p.name)}</a>`).join("")}</p>` : ""}</details>` : `<p class="small muted">Obra de referência geral do guia.</p>`}</article>`; }).join("")}</section>`).join("") +
     `<p class="small muted">As obras foram usadas como referência de conhecimento geral; o guia não as cita literalmente.</p>`;
 }
+/* Sobre o Raízes: propósito, missão, valores, como usar, privacidade e autoria */
+V.aboutApp = () => {
+  const vals = [
+    ["book", "Fidelidade ao texto", "O texto bíblico é sempre o da NVI, exato e separado dos comentários."],
+    ["layers", "Clareza sobre o que é o quê", "Fato bíblico, contexto histórico e interpretação aparecem identificados."],
+    ["users", "Respeito às tradições", "Abordagem cristã sem presumir denominação; quando as leituras divergem, todas são apresentadas."],
+    ["check", "Honestidade", "Nenhuma citação, fonte ou data inventada; o que é incerto é dito como incerto."],
+    ["heart", "Leitura sem pressão", "Sem pontuações, metas ou sequências: a vontade de voltar vem do conteúdo."],
+    ["target", "Privacidade", "Sem contas e sem coleta de dados; preferências ficam só no seu aparelho."]
+  ];
+  return {
+    title: "Sobre o Raízes", crumbs: [["Início", "#/"], ["Sobre o Raízes"]],
+    toc: [["proposito", "Propósito"], ["missao", "Missão"], ["valores", "Valores"], ["oferece", "O que o app oferece"], ["conteudo", "Como o conteúdo é feito"], ["privacidade", "Privacidade"], ["autor", "Quem fez"]].map(([id, label]) => ({ id, label })),
+    html: `<header class="page-head"><p class="eyebrow">Sobre</p><h1 tabindex="-1">Sobre o Raízes</h1><p class="lede">Por que este app existe, no que ele acredita e quem o fez.</p></header>
+      <div class="board">
+      ${qcard("proposito", "Propósito", "sparkle", "<p>Ajudar qualquer pessoa — de quem nunca abriu a Bíblia a quem a lê há anos — a conhecer Jesus mais de perto, lendo a Escritura como uma única história que converge para Ele.</p>")}
+      ${qcard("missao", "Missão", "compass", "<p>Reunir, num só lugar, o texto da Bíblia e tudo o que ajuda a entendê-lo e vivê-lo: contexto, pessoas, lugares, tempo, estudos e reflexão — com linguagem clara, beleza e fidelidade.</p>")}
+      ${qcard("valores", "Valores", "heart", `<ul class="about-vals">${vals.map(([ic, t, d]) => `<li>${icon(ic)}<span><strong>${t}</strong>${d}</span></li>`).join("")}</ul>`, "wide")}
+      ${qcard("oferece", "O que o app oferece", "library", `<p>O Raízes é organizado em módulos:</p><ul class="bul">${NAVG.filter(g => g[0] && g[0] !== "Sobre").map(([g]) => `<li><strong>${esc(g)}:</strong> ${esc(MOD_DESC[g] || "")}</li>`).join("")}</ul><p>Funciona no navegador e pode ser instalado como aplicativo, com leitura offline.</p>`, "wide")}
+      ${qcard("conteudo", "Como o conteúdo é feito", "scroll", `<p>Introduções, estudos, narrativas e explicações são textos autorais, escritos com apoio de ferramentas de inteligência artificial e conferidos com validadores automáticos que checam cada referência no texto da NVI. As fontes consultadas estão em <a href="#/sobre?s=fontes">Guia e Fontes</a>.</p><p>Encontrou algo a corrigir? A revisão é contínua, e toda sugestão ajuda.</p>`)}
+      ${qcard("privacidade", "Privacidade", "target", "<p>O app não tem contas, anúncios nem rastreamento. Última leitura, ajustes e buscas recentes ficam guardados apenas no seu aparelho e podem ser apagados limpando os dados do navegador.</p>")}
+      ${qcard("autor", "Quem fez", "users", "<p>O Raízes foi idealizado e produzido por <strong>Marcos Vinícius Cuba</strong>.</p>", "wide")}
+      </div>`
+  };
+};
 V.about = () => {
   const KIND = { narrativa: "Resumo da narrativa", historia: "Informação histórica", teologia: "Interpretação teológica", leitura: "Orientação de leitura" };
   const S = [
@@ -14023,9 +15247,8 @@ V.tale = () => {
   return {
     title: "Contando a História", crumbs: [["Início", "#/"], ["Contando a História"]], keepFocus: true, after: () => setFocus(document.documentElement.classList.contains("focus")),
     toc: N.map((n, i) => ({ id: "cap-" + n.id, label: `${i + 1}. ${n.title}` })),
-    html: `<header class="page-head tale-head"><p class="eyebrow">A vida de Jesus · ${N.length} capítulos</p><h1 tabindex="-1">Contando a História</h1>
-      <p class="lede">A história de Jesus contada do começo ao fim, como um livro. As citações em destaque trazem o texto exato da NVI, e cada capítulo indica onde ler os episódios na Bíblia.</p>
-      <p class="tale-tools"><button type="button" class="btn sm" id="focusBtn" aria-pressed="false" aria-label="Modo foco">${icon("expand")}</button><span class="small muted">Modo foco: esconde os menus para ler como num livro.</span></p></header>
+    html: `<header class="page-head tale-head"><p class="eyebrow">A vida de Jesus · ${N.length} capítulos</p><div class="ph-title"><h1 tabindex="-1">Contando a História</h1><button type="button" class="icon-btn ph-focus" id="focusBtn" aria-pressed="false" aria-label="Modo foco" title="Modo foco">${icon("expand")}</button></div>
+      <p class="lede">A história de Jesus contada do começo ao fim, como um livro. As citações em destaque trazem o texto exato da NVI, e cada capítulo indica onde ler os episódios na Bíblia.</p></header>
       <div class="tale">${N.map((n, i) => `<section class="sec tale-ch" id="cap-${n.id}" aria-labelledby="h-cap-${n.id}"><p class="tale-n">Capítulo ${i + 1}</p><h2 id="h-cap-${n.id}">${esc(n.title)}</h2>${ST[n.id]?.subtitle ? `<p class="tale-sub">${esc(ST[n.id].subtitle)}</p>` : ""}${n.paragraphs.map(taleParagraph).join("")}<p class="tale-more"><a href="#/historia-de-jesus?s=cap-${n.id}">Ver este capítulo em telas →</a></p></section>`).join("")}</div>`
   };
 };
@@ -14075,13 +15298,53 @@ V.letter = () => {
   const L = DATA.letter; if (!L) return V.notFound();
   return {
     title: "Carta do Pai", crumbs: [["Início", "#/"], ["Carta do Pai"]], keepFocus: true, after: () => setFocus(document.documentElement.classList.contains("focus")),
-    html: `<header class="page-head letter-head"><p class="eyebrow">Palavras do Pai para você</p><h1 tabindex="-1">${esc(L.title)}</h1>
-      <p class="lede">Uma carta escrita com frases inspiradas em versículos de toda a Bíblia. Toque na referência ao lado de cada frase para ler o texto da NVI.</p>
-      <p class="tale-tools"><button type="button" class="btn sm" id="focusBtn" aria-pressed="false" aria-label="Modo foco">${icon("expand")}</button><span class="small muted">Modo foco: esconde os menus para ler com calma.</span></p></header>
-      <article class="letter glass"><p class="letter-open">${esc(L.opening)}</p>
-      ${L.stanzas.map(s => `<div class="letter-st">${s.map(([t, r]) => `<p class="letter-l"><span>${esc(t)}</span> ${inl("{{" + r + "}}")}</p>`).join("")}</div>`).join("")}
+    html: `<header class="page-head letter-head"><p class="eyebrow">Palavras do Pai para você</p><div class="ph-title"><h1 tabindex="-1">${esc(L.title)}</h1><button type="button" class="icon-btn ph-focus" id="focusBtn" aria-pressed="false" aria-label="Modo foco" title="Modo foco">${icon("expand")}</button></div>
+      <p class="lede">Uma carta escrita com frases inspiradas em versículos de toda a Bíblia. Toque na referência para ler o texto da NVI, ou compartilhe uma frase ou a carta inteira.</p>
+      <p class="letter-acts"><button type="button" class="btn sm" data-lshare="all">${icon("share")}Compartilhar a carta</button></p></header>
+      <article class="pai-letter glass"><p class="letter-open">${esc(L.opening)}</p>
+      ${L.stanzas.map((s, i) => `<div class="letter-st">${s.map(([t, r], j) => `<p class="letter-l"><span class="ll-t">${esc(t)}</span> <span class="ll-r">${inl("{{" + r + "}}")}</span><button type="button" class="icon-btn ll-share" data-lshare="${i}.${j}" aria-label="Compartilhar esta frase" title="Compartilhar esta frase">${icon("share")}</button></p>`).join("")}</div>`).join("")}
       <p class="letter-close">${esc(L.closing)}</p></article>
       <p class="small muted letter-note">As frases parafraseiam o sentido dos versículos indicados; o texto bíblico exato está em cada referência.</p>`
+  };
+};
+/* ---------- Estudos: formato único (resumo, seções, divergências, reflexão, ligações) ---------- */
+const STUDY_MOD = { biblia: "Ler a Bíblia", jesus: "Conhecer Jesus", tempo: "Pessoas, lugares e tempo", vida: "Vida com Deus", estudar: "Estudar", conhecimento: "Conhecimento Bíblico" };
+const studyCrumb = s => s.group === "vida" ? ["Vida com Deus", "#/vida-com-deus"] : s.group === "conhecimento" ? ["Conhecimento Bíblico", "#/conhecimento"] : [STUDY_MOD[s.group]];
+function studySiblings(s) { return (DATA.studies || []).filter(x => x.group === s.group); }
+function studyCard(s) { return `<a class="ucard glass" href="#/estudos/${s.id}"><span class="hp-ic">${icon(s.icon)}</span><strong>${esc(s.title)}</strong><span>${esc(s.lead)}</span><small class="uc-meta">${s.minutes ? s.minutes + " min de leitura" : "Estudo"}</small></a>`; }
+V.study = s => {
+  const L = s.links || {}, sib = studySiblings(s), i = sib.indexOf(s), prev = sib[i - 1], next = sib[i + 1];
+  const chips = [
+    ...(L.studies || []).map(id => { const x = (DATA.studies || []).find(y => y.id === id); return x && `<a class="chip" href="#/estudos/${x.id}">${icon(x.icon)}${esc(x.title)}</a>`; }),
+    ...(L.people || []).map(id => { const p = PERSON()[id]; return p && `<a class="chip" href="#/personagens/${p.id}">${icon("users")}${esc(p.name)}</a>`; }),
+    ...(L.verses || []).map(id => { const g = (DATA.verses || []).find(v => v.id === id); return g && `<a class="chip" href="#/versiculos/${g.id}">${icon("heart")}${esc(g.title)}</a>`; }),
+    ...(L.books || []).map(id => BOOK[id] && `<a class="chip" href="#/livro/${id}">${icon("book")}${esc(BOOK[id].name)}</a>`),
+    ...(L.pages || []).map(p => { const n = NAV.find(x => x[0] === "#/" + p); return n && `<a class="chip" href="${n[0]}">${icon(n[1])}${esc(n[2])}</a>`; })
+  ].filter(Boolean);
+  const S = [
+    ...s.sections.map((sec, k) => ["s" + (k + 1), sec.title, sec.paragraphs.map(taleParagraph).join("")]),
+    ...(s.diverge?.length ? [["leituras", "Onde as leituras divergem", `<div class="st-diverge">${s.diverge.map(taleParagraph).join("")}</div>`]] : []),
+    ["refletir", "Para refletir", `<ol class="st-reflect">${s.reflect.map(q => `<li>${inl(q)}</li>`).join("")}</ol>`],
+    ...(chips.length ? [["ligacoes", "Continue explorando", `<p class="chips st-chips">${chips.join("")}</p>`]] : [])
+  ];
+  return {
+    title: s.title, crumbs: [["Início", "#/"], studyCrumb(s), [s.title]],
+    toc: [{ id: "resumo", label: "Em poucas palavras" }, ...S.map(([id, l]) => ({ id, label: l }))],
+    html: `<header class="page-head"><p class="eyebrow">${esc(STUDY_MOD[s.group])}${s.minutes ? ` · ${s.minutes} min de leitura` : ""}</p><h1 tabindex="-1">${esc(s.title)}</h1><p class="lede">${esc(s.lead)}</p></header>
+      <section class="sec st-sum glass" id="resumo" aria-label="Em poucas palavras"><p class="eyebrow">Em poucas palavras</p><p>${inl(s.summary)}</p></section>
+      <div class="study">${S.map(([id, l, h]) => `<section class="sec st-part" id="${id}" aria-labelledby="h-${id}"><h2 id="h-${id}">${esc(l)}</h2>${h}</section>`).join("")}</div>
+      <nav class="pager" aria-label="Outros estudos">${prev ? `<a class="prev" href="#/estudos/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="${studyCrumb(s)[1] || "#/mais"}"><small>Módulo</small><span>${esc(studyCrumb(s)[0])}</span></a>${next ? `<a class="next" href="#/estudos/${next.id}" rel="next"><small>Próximo</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
+  };
+};
+V.studyIndex = g => {
+  const list = (DATA.studies || []).filter(s => s.group === g);
+  const meta = g === "vida"
+    ? ["Vida com Deus", "Vida com Deus", "Estudos práticos para seguir Jesus no dia a dia: oração, caráter, luta espiritual, provações e sabedoria."]
+    : ["Estudar", "Conhecimento Bíblico", "Nomes de Deus, o Espírito Santo, anjos, símbolos, leis e curiosidades — o que a Bíblia diz, com contexto."];
+  return {
+    title: meta[1], crumbs: [["Início", "#/"], [meta[1]]],
+    html: `<header class="page-head"><p class="eyebrow">${esc(meta[0])} · ${list.length} estudos</p><h1 tabindex="-1">${esc(meta[1])}</h1><p class="lede">${esc(meta[2])}</p></header>
+      ${list.length ? `<div class="study-grid">${list.map(studyCard).join("")}</div>` : notice("<p>Os estudos deste módulo estão sendo preparados.</p>", "alert")}`
   };
 };
 V.story = () => {
@@ -14615,6 +15878,16 @@ document.addEventListener("touchend", e => {
 }, { passive: true });
 
 /* ---------- imagem do versículo para compartilhar ---------- */
+function shareMenuFor(btn, payload, imageOk = true) {
+  $(".share-menu")?.remove();
+  const m = document.createElement("div"); m.className = "share-menu glass"; m.setAttribute("role", "menu"); m._payload = payload;
+  m.innerHTML = (imageOk ? `<button type="button" role="menuitem" data-share-as="image">${icon("image")}Criar imagem</button>` : "") + `<button type="button" role="menuitem" data-share-as="text">${icon("copy")}Compartilhar texto</button>`;
+  document.body.appendChild(m);
+  const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left)) + "px";
+  m.style.top = (b.bottom + h + 8 > innerHeight ? b.top - h - 6 : b.bottom + 6) + "px";
+  if (!TOUCH) m.querySelector("button").focus();
+}
 function shareMenu(btn) {
   $(".share-menu")?.remove();
   const m = document.createElement("div"); m.className = "share-menu glass"; m.dataset.ref = btn.dataset.hvShare; m.setAttribute("role", "menu");
@@ -14918,15 +16191,18 @@ function bindSearch(form) {
    NAVEGAÇÃO LATERAL
    ===================================================================== */
 /* menu organizado por módulos */
+const ST = (id, ic, l) => ["#/estudos/" + id, ic, l, "estudo-" + id];
 const NAVG = [
   [null, [["#/", "home", "Início", "home"]]],
-  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/carta-do-pai", "scroll", "Carta do Pai", "carta-do-pai"], ["#/oracoes", "pray", "Orações", "oracoes"]]],
-  ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/contando-a-historia", "scroll", "Contando a História", "contando-a-historia"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ["#/eu-sou/eusou", "sparkle", "Os “Eu sou”", "obras-eusou"], ["#/eu-sou/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/eu-sou/milagres", "fish", "Milagres", "obras-milagres"]]],
-  ["Pessoas, lugares e tempo", [["#/personagens", "users", "Personagens", "personagens"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"]]],
-  ["Estudar", [["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ["#/glossario", "glossary", "Glossário", "glossario"]]],
-  ["Sobre", [["#/sobre", "info", "Guia e Fontes", "sobre"]]]
+  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/carta-do-pai", "scroll", "Carta do Pai", "carta-do-pai"], ["#/oracoes", "pray", "Orações", "oracoes"], ST("salmos-e-louvores", "sparkle", "Salmos e Louvores")]],
+  ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/contando-a-historia", "scroll", "Contando a História", "contando-a-historia"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ST("ensinamentos-de-jesus", "book", "Ensinamentos de Jesus"), ["#/eu-sou/eusou", "sparkle", "Os “Eu sou”", "obras-eusou"], ["#/eu-sou/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/eu-sou/milagres", "fish", "Milagres", "obras-milagres"]]],
+  ["Pessoas, lugares e tempo", [["#/personagens", "users", "Personagens", "personagens"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"], ST("grandes-acontecimentos", "layers", "Grandes Acontecimentos"), ST("vida-no-tempo-da-biblia", "compass", "Vida no tempo da Bíblia")]],
+  ["Vida com Deus", [ST("seguindo-jesus", "users", "Seguindo Jesus"), ST("oracao-e-jejum", "pray", "Oração e Jejum"), ST("fruto-do-espirito", "seed", "Fruto do Espírito"), ST("armadura-de-deus", "target", "Armadura de Deus"), ST("provacoes-e-tentacoes", "alert", "Provações e Tentações"), ST("sabedoria-para-o-dia-a-dia", "compass", "Sabedoria para o dia a dia")]],
+  ["Estudar", [["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ST("perguntas-dificeis", "info", "Perguntas Difíceis"), ST("profetas-e-suas-mensagens", "scroll", "Profetas e suas Mensagens"), ST("aliancas-de-deus", "link", "Alianças de Deus"), ["#/conhecimento", "library", "Conhecimento Bíblico", "conhecimento"], ["#/glossario", "glossary", "Glossário", "glossario"]]],
+  ["Sobre", [["#/sobre", "info", "Guia e Fontes", "sobre"], ["#/sobre-o-app", "heart", "Sobre o Raízes", "sobre-o-app"]]]
 ];
 const NAV = NAVG.flatMap(g => g[1]);
+const STUDY_GROUP = k => (DATA.studies || []).find(s => "estudo-" + s.id === k)?.group;
 /* uma frase para cada tela, usada na tela "Mais" */
 const NAV_DESC = {
   home: "Por onde começar e o versículo do dia.", biblia: "O texto completo da NVI, capítulo a capítulo.", livros: "Os 66 livros com introdução e contexto.",
@@ -14936,7 +16212,15 @@ const NAV_DESC = {
   jesus: "Como cada livro aponta para Jesus.", "obras-eusou": "As sete declarações de Jesus em João.", "obras-parabolas": "As histórias que Jesus contou.",
   "obras-milagres": "Os sinais que Jesus realizou.", personagens: "Quem foram as pessoas da Bíblia.", atlas: "Jornadas bíblicas no mapa real.",
   "linha-do-tempo": "Quando cada acontecimento se deu.", "visao-geral": "A Bíblia inteira em um só olhar.", temas: "Os grandes temas de Gênesis a Apocalipse.",
-  glossario: "Palavras e conceitos explicados.", sobre: "Como usar o app e as fontes consultadas."
+  glossario: "Palavras e conceitos explicados.", sobre: "Como usar o app e as fontes consultadas.",
+  "sobre-o-app": "Propósito, missão, valores e quem fez.", conhecimento: "Nomes de Deus, Espírito Santo, anjos, símbolos e mais.",
+  "estudo-salmos-e-louvores": "Como ler e orar com os Salmos.", "estudo-ensinamentos-de-jesus": "O que Jesus ensinou, tema por tema.",
+  "estudo-grandes-acontecimentos": "Os marcos que mudaram a história bíblica.", "estudo-vida-no-tempo-da-biblia": "Casa, comida, festas e costumes da época.",
+  "estudo-seguindo-jesus": "Discipulado, igreja e comunhão.", "estudo-oracao-e-jejum": "O que a Bíblia ensina sobre orar e jejuar.",
+  "estudo-fruto-do-espirito": "O caráter que o Espírito forma em nós.", "estudo-armadura-de-deus": "Firmeza na luta espiritual (Efésios 6).",
+  "estudo-provacoes-e-tentacoes": "Atravessar dificuldades sem perder a fé.", "estudo-sabedoria-para-o-dia-a-dia": "Provérbios e ensinamentos práticos.",
+  "estudo-perguntas-dificeis": "Respostas honestas a dúvidas comuns.", "estudo-profetas-e-suas-mensagens": "Quem foram e o que anunciaram.",
+  "estudo-aliancas-de-deus": "As promessas que unem toda a Bíblia."
 };
 V.more = () => ({
   title: "Mais", crumbs: null,
@@ -14960,7 +16244,10 @@ function renderSide(section, cur) {
   if (cur && cur.book) sideTestament = cur.book.testament;
   $("#side").innerHTML = `<div class="side-top"><a class="side-brand" href="#/"><img class="brand-logo" src="icons/logo-96.png" alt="" width="34" height="34"><span><span class="brand-name">Raízes</span><span class="brand-tag">Conheça Jesus mais de perto.</span></span></a><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
     <button type="button" class="icon-btn side-close" data-side-close aria-label="Fechar menu">${icon("x")}</button>
-    ${NAVG.map(([g, items]) => `${g ? `<p class="nav-group">${esc(g)}</p>` : ""}<ul class="nav-main">${items.map(([h, ic, l, k]) => `<li><a href="${h}" ${k === section ? 'aria-current="page"' : ""}><span class="nm-ic">${icon(ic)}</span><span class="nm-t"><span>${l}</span><small>${esc(NAV_DESC[k] || "")}</small></span></a></li>`).join("")}</ul>`).join("")}
+    ${NAVG.map(([g, items]) => { const list = `<ul class="nav-main">${items.map(([h, ic, l, k]) => `<li><a href="${h}" ${k === section || (k === "conhecimento" && STUDY_GROUP(section) === "conhecimento") ? 'aria-current="page"' : ""}><span class="nm-ic">${icon(ic)}</span><span class="nm-t"><span>${l}</span><small>${esc(NAV_DESC[k] || "")}</small></span></a></li>`).join("")}</ul>`;
+      if (!g) return list;
+      const here = items.some(x => x[3] === section) || (g === "Estudar" && STUDY_GROUP(section) === "conhecimento");
+      return `<details class="nav-sec" ${here || !isDrawer() ? "open" : ""}><summary class="nav-group"><span>${esc(g)}</span><small>${items.length}</small>${icon("right")}</summary>${list}</details>`; }).join("")}
     <div class="side-books"><p class="side-label" id="sideBooksLbl">Livros</p>${seg("testament-side", [["at", "Antigo"], ["nt", "Novo"]], sideTestament, "Testamento na lista de livros")}
     <div id="sideList">${sideBooks(cur)}</div></div>`;
   STATE.cur = cur;
@@ -14978,12 +16265,12 @@ function updateDrawer() {
   updateBottomNav();
 }
 /* navegação inferior (celular) */
-const BOTTOM = [["#/", "home", "Início", "home"], ["#/biblia", "book", "Bíblia", "biblia"], ["#/historia-de-jesus", "cross", "Jesus", "historia-de-jesus"], ["#/personagens", "users", "Explorar", "personagens"]];
+const BOTTOM = [["#/", "home", "Início", "home"], ["#/biblia", "book", "Bíblia", "biblia"], ["#/historia-de-jesus", "cross", "Jesus", "historia-de-jesus"], ["#/vida-com-deus", "heart", "Vida com Deus", "vida-com-deus"]];
 function updateBottomNav(section) {
   const nav = $("#bottomNav"); if (!nav) return;
   if (section !== undefined) nav.dataset.section = section;
   const cur = nav.dataset.section || "";
-  const grp = k => NAVG.find(g => g[1].some(x => x[3] === k));
+  const grp = k => k === "vida-com-deus" ? NAVG.find(g => g[0] === "Vida com Deus") : NAVG.find(g => g[1].some(x => x[3] === k));
   const on = k => k === cur || (k !== "home" && grp(k) && grp(k) === grp(cur));
   const inMain = BOTTOM.some(x => on(x[3]));
   nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${h}" ${on(k) ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
@@ -15045,6 +16332,10 @@ function route() {
   else if (a === "contando-a-historia") view = V.tale();
   else if (a === "versiculos") view = V.verses(b);
   else if (a === "carta-do-pai") view = V.letter();
+  else if (a === "estudos") { const s = (DATA.studies || []).find(x => x.id === b); section = s ? "estudo-" + s.id : ""; view = s ? V.study(s) : V.notFound(); }
+  else if (a === "vida-com-deus") { section = "vida-com-deus"; view = V.studyIndex("vida"); }
+  else if (a === "conhecimento") view = V.studyIndex("conhecimento");
+  else if (a === "sobre-o-app") view = V.aboutApp();
   else if (a === "mais") { section = "mais"; view = V.more(); }
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
   else if (a === "personagens") { const pp = b && PERSON()[b]; view = b ? (pp ? V.person(pp) : V.notFound()) : V.people(); }
@@ -15203,7 +16494,16 @@ function selectSeg(btn, focus) {
 document.addEventListener("click", e => {
   const hs = e.target.closest("[data-hv-share]");
   if (hs) { shareMenu(hs); return; }
+  const ls = e.target.closest("[data-lshare]");
+  if (ls) { const L = DATA.letter, url = location.href.split("#")[0] + "#/carta-do-pai";
+    if (ls.dataset.lshare === "all") { const t = [L.title, "", L.opening, ...L.stanzas.flatMap((s, i) => [...(i ? [""] : []), ...s.map(([x, r]) => `${x} (${r})`)]), "", L.closing].join("\n"); shareMenuFor(ls, { label: L.title, text: t, url }, false); }
+    else { const [i, j] = ls.dataset.lshare.split(".").map(Number), [x, r] = L.stanzas[i][j]; shareMenuFor(ls, { label: r, text: `${x}\n— ${r}`, url }); }
+    return; }
   const so = e.target.closest("[data-share-as]");
+  if (so && so.closest(".share-menu")._payload) { const P = so.closest(".share-menu")._payload; $(".share-menu")?.remove();
+    if (so.dataset.shareAs === "image") verseImage(P);
+    else if (navigator.share) navigator.share({ title: P.label, text: P.text, url: P.url }).catch(() => {}); else copyText(P.text + "\n" + P.url).then(ok => toast(ok ? "Texto copiado" : "Não foi possível copiar"));
+    return; }
   if (so) { const r = parseRef(so.closest(".share-menu").dataset.ref), vs = chText(r.book, r.ch), label = refLabel(r), url = location.href.split("#")[0] + refUrl(r), t = vs.slice(r.v - 1, r.vEnd || r.v).join(" ") + `\n— ${label} (NVI)`;
     $(".share-menu")?.remove();
     if (so.dataset.shareAs === "image") verseImage({ label, url, text: t });
