@@ -429,7 +429,7 @@ function applyFilters() {
   let n = 0;
   $$(bar.dataset.items, main).forEach(it => {
     const has = (k, v) => (" " + (it.dataset[k] || "") + " ").includes(" " + v + " ");
-    const ok = (!on("t") || it.dataset.t === st.t) && (!on("c") || it.dataset.c === st.c) && (!on("p") || has("p", st.p)) &&
+    const ok = (!on("t") || it.dataset.t === st.t) && (!on("c") || it.dataset.c === st.c || it.dataset.c2 === st.c) && (!on("p") || has("p", st.p)) &&
       (!on("b") || has("b", st.b)) && (!on("k") || has("k", st.k)) && (!q || (it.dataset.q || fold(it.textContent)).includes(q));
     it.hidden = !ok;
     if (ok && !it.closest("[data-panel][hidden]")) n++;
@@ -564,7 +564,6 @@ V.reader = (b, n, vparam, trailId) => {
       <a class="icon-btn" ${next ? `href="#/biblia/${next[0].id}/${next[1]}" aria-label="Próximo capítulo: ${esc(next[0].name)} ${next[1]}"` : 'aria-disabled="true" aria-label="Não há próximo capítulo"'}>${icon("right")}</a>
       <span class="rbar-sp"></span>
       <button class="icon-btn" type="button" id="ttsBtn" aria-pressed="false" aria-label="Ouvir o capítulo" title="Ouvir o capítulo">${icon("play")}</button>
-      <button class="icon-btn" type="button" id="focusBtn" aria-pressed="false" aria-label="Modo foco" title="Modo foco">${icon("expand")}</button>
       <a class="icon-btn" href="#/trilhas" aria-label="Trilhas de leitura" title="Trilhas de leitura">${icon("list")}</a>
       <span class="rver" title="Nova Versão Internacional">NVI</span>
       ${seg("read-mode", [["flow", "Corrido"], ["lines", "Versículos"]], mode, "Disposição do texto")}
@@ -1282,7 +1281,7 @@ V.tale = () => {
   return {
     title: "História de Jesus · Como livro", crumbs: [["Início", "#/"], ["História de Jesus", "#/historia-de-jesus"], ["Como livro"]], keepFocus: true, after: () => setFocus(document.documentElement.classList.contains("focus")),
     toc: N.map((n, i) => ({ id: "cap-" + n.id, label: `${i + 1}. ${n.title}` })),
-    html: `<header class="page-head tale-head"><p class="eyebrow">A vida de Jesus · ${N.length} capítulos</p><div class="ph-title"><h1 tabindex="-1">História de Jesus</h1><button type="button" class="icon-btn ph-focus" id="focusBtn" aria-pressed="false" aria-label="Modo foco" title="Modo foco">${icon("expand")}</button></div>
+    html: `<header class="page-head tale-head"><p class="eyebrow">A vida de Jesus · ${N.length} capítulos</p><div class="ph-title"><h1 tabindex="-1">História de Jesus</h1></div>
       <p class="lede">A história de Jesus contada do começo ao fim, como um livro. As citações em destaque trazem o texto exato da NVI, e cada capítulo indica onde ler os episódios na Bíblia.</p>${storyTabs("livro")}</header>
       <div class="tale">${N.map((n, i) => `<section class="sec tale-ch" id="cap-${n.id}" aria-labelledby="h-cap-${n.id}"><p class="tale-n">Capítulo ${i + 1}</p><h2 id="h-cap-${n.id}">${esc(n.title)}</h2>${ST[n.id]?.subtitle ? `<p class="tale-sub">${esc(ST[n.id].subtitle)}</p>` : ""}${n.paragraphs.map(taleParagraph).join("")}<p class="tale-more"><a href="#/historia-de-jesus?s=cap-${n.id}">Ver este capítulo com os Evangelhos lado a lado →</a></p></section>`).join("")}</div>`
   };
@@ -1333,7 +1332,7 @@ V.letter = () => {
   const L = DATA.letter; if (!L) return V.notFound();
   return {
     title: "Carta do Pai", crumbs: [["Início", "#/"], ["Carta do Pai"]], keepFocus: true, after: () => setFocus(document.documentElement.classList.contains("focus")),
-    html: `<header class="page-head letter-head"><p class="eyebrow">Palavras do Pai para você</p><div class="ph-title"><h1 tabindex="-1">${esc(L.title)}</h1><button type="button" class="icon-btn ph-focus" id="focusBtn" aria-pressed="false" aria-label="Modo foco" title="Modo foco">${icon("expand")}</button></div>
+    html: `<header class="page-head letter-head"><p class="eyebrow">Palavras do Pai para você</p><div class="ph-title"><h1 tabindex="-1">${esc(L.title)}</h1></div>
       <p class="lede">Uma carta escrita com frases inspiradas em versículos de toda a Bíblia. Toque na referência para ler o texto da NVI, ou compartilhe uma frase ou a carta inteira.</p>
       <p class="letter-acts"><button type="button" class="btn sm" data-lshare="all">${icon("share")}Compartilhar a carta</button></p></header>
       <article class="pai-letter glass"><p class="letter-open">${esc(L.opening)}</p>
@@ -2022,8 +2021,9 @@ V.trails = () => ({
    PERSONAGENS DA BÍBLIA
    ===================================================================== */
 const PEOPLE_GROUPS = ["Origens e patriarcas", "Libertadores e líderes", "Reis e rainhas", "Profetas", "Fé em tempos difíceis", "Jesus e seus seguidores", "Igreja primitiva"];
+const DISCIPLES = "pedro andre tiago joao filipe filipe-apostolo bartolomeu tome mateus tiago-alfeu tadeu simao-zelote judas-iscariotes matias".split(" ");
 const PERSON = () => Object.fromEntries((DATA.people || []).map(p => [p.id, p]));
-const peopleOrdered = () => { const ids = "adao-eva abel enoque noe abraao sara isaque jaco jose-egito jo moises josue sansao rute samuel davi salomao ester elias eliseu isaias jeremias daniel jonas neemias jesus maria jose isabel joao-batista pedro andre tiago joao maria-betania marta lazaro paulo estevao timoteo".split(" "); const P = PERSON(); return ids.map(i => P[i]).filter(Boolean); };
+const peopleOrdered = () => { const ids = "adao-eva abel enoque noe abraao sara isaque jaco jose-egito jo moises josue sansao rute samuel davi salomao ester elias eliseu isaias jeremias daniel jonas neemias jesus maria jose isabel joao-batista pedro andre tiago joao filipe bartolomeu tome mateus tiago-alfeu tadeu simao-zelote judas-iscariotes matias maria-betania marta lazaro paulo estevao timoteo".split(" "); const P = PERSON(); return ids.map(i => P[i]).filter(Boolean); };
 const initials = n => n.replace(/\(.*?\)/g, "").split(/[\s,]+/).filter(w => w.length > 2 || /^[A-ZÁÉÍÓÚ]/.test(w)).filter(w => !/^(do|da|de|e|o|a)$/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 const pAvatar = (p, big) => `<span class="pav${big ? " big" : ""} ${p.testament}" aria-hidden="true">${esc(initials(p.name))}</span>`;
 /* rótulos dos três tipos de informação pedidos para as biografias */
@@ -2034,7 +2034,7 @@ const pkind = k => `<span class="kind ${PKIND[k][0]}">${PKIND[k][1]}</span>`;
 V.people = () => {
   const list = peopleOrdered();
   if (!list.length) return { title: "Personagens da Bíblia", crumbs: [["Início", "#/"], ["Personagens"]], html: `<header class="page-head"><h1 tabindex="-1">Personagens da Bíblia</h1></header>` + notice("<p>As biografias ainda estão sendo preparadas.</p>", "alert") };
-  const card = p => `<a class="pcard glass" href="#/personagens/${p.id}" data-t="${p.testament}" data-c="${esc(p.group)}" data-b="${esc((p.books || []).join(" "))}" data-q="${esc(fold(p.name + " " + p.summary + " " + (p.meaning || "")))}">${pAvatar(p)}<span class="pc-body"><strong>${esc(p.name)}</strong><span>${esc(plain(p.summary).slice(0, 130))}${plain(p.summary).length > 130 ? "…" : ""}</span></span></a>`;
+  const card = p => `<a class="pcard glass" href="#/personagens/${p.id}" data-t="${p.testament}" data-c="${esc(p.group)}"${DISCIPLES.includes(p.id) ? ` data-c2="Discípulos de Jesus"` : ""} data-b="${esc((p.books || []).join(" "))}" data-q="${esc(fold(p.name + " " + p.summary + " " + (p.meaning || "")))}">${pAvatar(p)}<span class="pc-body"><strong>${esc(p.name)}</strong><span>${esc(plain(p.summary).slice(0, 130))}${plain(p.summary).length > 130 ? "…" : ""}</span></span></a>`;
   const central = list.filter(p => p.central).sort((a, b) => a.central.rank - b.central.rank);
   const groups = PEOPLE_GROUPS.map(g => { const ps = list.filter(p => p.group === g); return ps.length ? `<section data-group class="pgroup"><h2 class="cat-title">${esc(g)} <span>${ps.length}</span></h2><div class="pgrid2">${ps.map(card).join("")}</div></section>` : ""; }).join("");
   return {
@@ -2043,7 +2043,7 @@ V.people = () => {
       <p class="lede">Reis, profetas, pastores, pescadores e pessoas comuns. A Bíblia não apresenta heróis perfeitos: Davi pecou, Pedro negou Jesus, Moisés teve medo e Paulo perseguiu cristãos. Suas histórias mostram fraqueza, arrependimento, transformação e a ação de Deus.</p></header>
       ${central.length ? `<section class="pcentral" aria-labelledby="h-pc"><div class="pc-head"><h2 id="h-pc">Os 10 mais centrais</h2><p class="small muted">Uma seleção didática: o papel de cada pessoa na história da criação, da aliança, da redenção e da igreja.</p></div>
         <ol class="pc-list">${central.map(p => `<li><a href="#/personagens/${p.id}"><span class="pc-rank">${p.central.rank}</span>${pAvatar(p)}<span><strong>${esc(p.name)}</strong><small>${esc(p.central.role)}</small></span></a></li>`).join("")}</ol></section>` : ""}
-      ${filterBar(".pcard", "personagem", "personagens", fSeg("t", "Testamento", TEST_OPTS) + fSelect("c", "Grupo", PEOPLE_GROUPS.map(g => [g, g])) + fSelect("b", "Livro", bookOpts()) + fSearch("Buscar personagem"))}
+      ${filterBar(".pcard", "personagem", "personagens", fSeg("t", "Testamento", TEST_OPTS) + fSelect("c", "Grupo", [...PEOPLE_GROUPS, "Discípulos de Jesus"].map(g => [g, g])) + fSelect("b", "Livro", bookOpts()) + fSearch("Buscar personagem"))}
       ${groups}`
   };
 };
@@ -2460,7 +2460,7 @@ document.addEventListener("change", e => { if (e.target.matches("[data-vsearch]"
 function render(view, r, section, cur) {
   const main = $("#conteudo"), hasToc = !!(view.toc && view.toc.length);
   document.title = view.title === "Início" ? "Raízes — Conheça Jesus mais de perto" : `${view.title} · Raízes`;
-  destroyMap(); JV.j = null; ttsStop(); if (!view.reader && !view.keepFocus) setFocus(false); document.documentElement.classList.remove("bars-hidden");
+  destroyMap(); JV.j = null; ttsStop(); setFocus(document.documentElement.classList.contains("focus")); document.documentElement.classList.remove("bars-hidden");
   document.documentElement.classList.toggle("map-full", !!view.full);
   main.innerHTML = `<div class="page ${view.reader ? "reader" : ""}${view.full ? " full" : ""} fade">${view.crumbs ? crumbs(view.crumbs) : ""}${view.html}</div>`;
   $("#shell").classList.toggle("has-toc", hasToc);
@@ -2804,13 +2804,17 @@ function renderPassage(listOnly) {
   }
   $("#passTitle").textContent = "Escolher livro";
   const f = fold(PASS.filter.trim());
-  const list = BOOKS.filter(b => f ? (fold(b.name).includes(f) || fold(b.abbr).startsWith(f)) : b.testament === PASS.t);
-  const html = list.length
+  const list = BOOKS.filter(b => f ? (fold(b.name).includes(f) || fold(b.abbr).startsWith(f)) : (PASS.t === "az" || b.testament === PASS.t));
+  const azKey = n => n.replace(/^(\d)\s*(.*)$/, "$2 $1"), azSort = (x, y) => azKey(x.name).localeCompare(azKey(y.name), "pt-BR");
+  const bookBtn = b => `<button type="button" data-pass-book="${b.id}" class="${b.id === curB ? "on" : ""}"><span>${esc(b.name)}</span><small>${b.chapters}</small></button>`;
+  const html = list.length && PASS.t === "az" && !f
+    ? `<div class="pass-books">${list.slice().sort(azSort).map(bookBtn).join("")}</div>`
+    : list.length
     ? DATA.categories.filter(c => list.some(b => b.cat === c.id)).map(c => `<p class="cat-h">${esc(c.name)}</p><div class="pass-books">${list.filter(b => b.cat === c.id).map(b => `<button type="button" data-pass-book="${b.id}" class="${b.id === curB ? "on" : ""}"><span>${esc(b.name)}</span><small>${b.chapters}</small></button>`).join("")}</div>`).join("")
     : `<p class="muted">Nenhum livro com “${esc(PASS.filter)}”.</p>`;
   if (listOnly && $("#passList")) { $("#passList").innerHTML = html; return; }
   const L0 = loadLast();
-  $("#passBody").innerHTML = (L0 ? `<a class="pass-cont" href="#/biblia/${L0.b.id}/${L0.c}">${icon("book")}<span><small>Continuar leitura</small><strong>${esc(L0.b.name)} ${L0.c}</strong></span>${icon("right")}</a>` : "") + `<div class="pass-tools">${seg("pass-test", [["at", "Antigo Testamento"], ["nt", "Novo Testamento"]], PASS.t, "Testamento")}
+  $("#passBody").innerHTML = (L0 ? `<a class="pass-cont" href="#/biblia/${L0.b.id}/${L0.c}">${icon("book")}<span><small>Continuar leitura</small><strong>${esc(L0.b.name)} ${L0.c}</strong></span>${icon("right")}</a>` : "") + `<div class="pass-tools">${seg("pass-test", [["at", "Antigo"], ["nt", "Novo"], ["az", "A-Z"]], PASS.t, "Ordem dos livros")}
     <div class="field">${icon("search")}<input id="passFilter" type="search" placeholder="Filtrar livros" autocomplete="off" aria-label="Filtrar livros" value="${esc(PASS.filter)}"></div></div>
     <div id="passList">${html}</div>`;
   placeAll($("#passage"));
@@ -2829,6 +2833,7 @@ $("#menuBtn").innerHTML = icon("menu");
 $("#installBtn").innerHTML = icon("download");
 $("#settingsBtn").innerHTML = icon("sliders");
 $("#legendBtn").innerHTML = icon("legend");
+$("#focusBtn").innerHTML = icon("expand");
 $("#searchBtn").innerHTML = icon("search");
 $("#legendBtn").addEventListener("click", () => { if (LEGEND) openInfo(LEGEND.title, LEGEND.html); });
 $$("[data-icon]").forEach(el => el.outerHTML = icon(el.dataset.icon));

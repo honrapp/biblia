@@ -13,7 +13,7 @@ run(path.join(C, "themes.js")); run(path.join(C, "atlas.js")); run(path.join(C, 
 vm.runInContext("DATA.people = [];", ctx);
 run(path.resolve(file));
 const D = ctx.DATA, N = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "BibliaNVI.json"), "utf8").replace(/^﻿/, ""));
-const ALL_IDS = "adao-eva noe abraao moises davi salomao abel enoque sara isaque jaco jose-egito josue sansao rute samuel elias eliseu ester jo isaias jeremias daniel jonas neemias jesus maria joao-batista pedro paulo jose isabel joao tiago andre maria-betania marta lazaro estevao timoteo".split(" ");
+const ALL_IDS = "adao-eva noe abraao moises davi salomao abel enoque sara isaque jaco jose-egito josue sansao rute samuel elias eliseu ester jo isaias jeremias daniel jonas neemias jesus maria joao-batista pedro paulo jose isabel joao tiago andre maria-betania marta lazaro estevao timoteo filipe bartolomeu tome mateus tiago-alfeu tadeu simao-zelote judas-iscariotes matias".split(" ");
 const GROUPS = ["Origens e patriarcas", "Libertadores e líderes", "Reis e rainhas", "Profetas", "Fé em tempos difíceis", "Jesus e seus seguidores", "Igreja primitiva"];
 function fold(s) { s = String(s ?? ""); let o = ""; for (let i = 0; i < s.length; i++) { const n = s[i].normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); o += n.length === 1 ? n : (n[0] || " "); } return o; }
 const BOOKS = D.books.map(([id, name, abbr, chapters, cat, aliases], i) => ({ id, name, abbr, chapters, aliases, i }));
