@@ -1723,3 +1723,42 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top
 /* Seções: botão só com ícone no canto inferior direito */
 .fab{left:auto;right:16px;transform:none;width:48px;height:48px;padding:0;justify-content:center;border-radius:50%}
 .fab svg{width:20px;height:20px}
+
+/* ============================ RODADA 8: Jesus nas Escrituras horizontal e Histórias que Transformam ============================ */
+/* Jesus nas Escrituras: um cartão horizontal por livro; resumo à esquerda, ligações à direita */
+.jlist{display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px}
+@media (min-width:900px){
+  .jlist .jbook{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);column-gap:24px;row-gap:6px;align-items:start;padding:18px 22px}
+  .jlist .jbook > header{grid-column:1;grid-row:1}
+  .jlist .jbook > .jsum{grid-column:1;grid-row:2;margin:4px 0 0;font-size:.9rem;color:var(--ink-2)}
+  .jlist .jbook > .jitems{grid-column:2;grid-row:1 / span 2;margin-top:0;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+}
+/* Histórias que Transformam: índice */
+.hs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:var(--s)}
+.hs-card{display:flex;flex-direction:column;gap:6px;padding:16px 18px;text-decoration:none;color:var(--ink);position:relative}
+.hs-card:hover{border-color:var(--gold)}
+.hs-top{display:flex;align-items:center;gap:10px}
+.hs-n{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;font:600 .82rem var(--serif);background:var(--gold-soft);color:var(--gold)}
+.hs-card[data-t="nt"] .hs-n{background:var(--primary-soft);color:var(--primary)}
+.hs-card strong{font-family:var(--serif);font-weight:500;font-size:1.18rem;line-height:1.2}
+.hs-tag{font-size:.82rem;color:var(--ink-3)}
+.hs-q{margin:4px 0 0;font-family:var(--serif);font-style:italic;font-size:.98rem;line-height:1.45;color:var(--ink-2)}
+.hs-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px;font-size:.76rem;color:var(--ink-3)}
+.hs-meta i{font-style:normal;padding:2px 8px;border-radius:999px;border:1px solid var(--line-2)}
+/* Histórias que Transformam: página da história */
+.hs-head .hs-question{margin:14px 0 0;padding:14px 18px;border-left:3px solid var(--gold);background:var(--gold-soft);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:clamp(1.15rem,1rem + .6vw,1.4rem);line-height:1.4;color:var(--ink)}
+.hs-head .hs-question small{display:block;font:600 .68rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.hs-steps{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.hs-steps a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);text-decoration:none;color:var(--ink-2);font-size:.84rem;background:var(--glass-strong)}
+.hs-steps a span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-size:.72rem;font-weight:600}
+.hs-part{padding:20px 22px;margin-bottom:var(--s)}
+.hs-part > h2{display:flex;align-items:center;gap:10px;font-size:1.4rem}
+.hs-part > h2 .hs-sn{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;font:600 .85rem var(--sans);background:var(--primary-soft);color:var(--primary)}
+.hs-part p{line-height:1.7}
+.hs-key{margin:0 0 16px;padding:12px 16px;border-left:3px solid var(--gold);background:var(--gold-soft);border-radius:0 10px 10px 0;font-family:var(--serif);font-size:1.08rem;line-height:1.6}
+.hs-key cite{display:block;margin-top:6px;font:500 .8rem var(--sans);font-style:normal;color:var(--ink-3)}
+.hs-read{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0}
+.hs-jesus{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--primary-soft)}
+.hs-jesus .eyebrow{display:flex;align-items:center;gap:6px;color:var(--primary)}
+.hs-jesus .eyebrow svg{width:14px;height:14px}
+.hs-jesus p{margin:0}

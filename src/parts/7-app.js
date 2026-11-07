@@ -251,7 +251,7 @@ function homeShowcase() {
   const jr = (DATA.journeys || []).find(j => j.id === "jesus") || DATA.journeys?.[0];
   if (jr) rows.push({ id: "atlas", kicker: "Atlas Bíblico", title: "Caminhe pelos lugares onde tudo aconteceu", text: `${DATA.journeys.length} jornadas no mapa real — a vida de Jesus, as viagens de Paulo, o Êxodo e outras — etapa por etapa, sempre ligadas ao texto bíblico.`, href: `#/atlas/${jr.id}`, cta: "Abrir o Atlas", ex: `<div class="sc-card sc-map">${jMini(jr)}<p><strong>${esc(jr.title)}</strong> · ${jr.steps.length} etapas</p></div>` });
   const kinds = Object.keys(DATA.collections || {}).filter(k => DATA.collections[k].length), kk = pickDay(kinds, 3), co = kk && pickDay(DATA.collections[kk], 4);
-  if (co) rows.push({ id: "obras", kicker: "Obras de Jesus", title: "Os “Eu sou”, as parábolas e os milagres", text: "Cada ensino e cada sinal com contexto, significado e o que revela sobre quem Jesus é.", href: `#/eu-sou/${kk}/${co.id}`, cta: "Ver as obras de Jesus", ex: `<div class="sc-card"><p class="eyebrow">${esc(COLL[kk][0])} · ${esc(co.ref)}</p><strong>${esc(co.title)}</strong><p>${esc(plain(co.context || "").slice(0, 150))}…</p></div>` });
+  if (co) rows.push({ id: "obras", kicker: "Obras de Jesus", title: "Os “Eu sou”, as parábolas e os milagres", text: "Cada ensino e cada sinal com contexto, significado e o que revela sobre quem Jesus é.", href: collUrl(kk, co.id), cta: "Ver as obras de Jesus", ex: `<div class="sc-card"><p class="eyebrow">${esc(COLL[kk][0])} · ${esc(co.ref)}</p><strong>${esc(co.title)}</strong><p>${esc(plain(co.context || "").slice(0, 150))}…</p></div>` });
   const pr = pickDay(DATA.prayers || [], 5);
   if (pr) rows.push({ id: "oracoes", kicker: "Orações", title: "Ore com as palavras da própria Bíblia", text: "Orações de Jesus, dos Salmos e dos apóstolos, com a ocasião em que foram feitas e como podem guiar a sua oração hoje.", href: `#/oracoes/${pr.id}`, cta: "Ver as orações", ex: `<div class="sc-card"><p class="eyebrow">${esc(pr.ref)}</p><strong>${esc(pr.title)}</strong><p>${esc(pr.who || "")}</p></div>` });
   const bk = pickDay(BOOKS.filter(b => DATA.bookIntros[b.id]), 6), BI = bk && DATA.bookIntros[bk.id];
@@ -1138,7 +1138,7 @@ V.jesus = focus => {
   const card = b => { const J = DATA.jesus[b.id]; return `<article class="jbook glass" id="jb-${b.id}" data-t="${b.testament}" data-c="${b.cat}" data-k="${[...new Set(J.items.map(i => i.kind))].join(" ")}" data-q="${esc(fold(b.name + " " + J.title + " " + plain(J.summary) + " " + J.items.map(i => i.title + " " + i.type + " " + plain(i.text)).join(" ")))}">
       <header><span class="babbr">${esc(b.abbr)}</span><div><h3><a href="#/livro/${b.id}?s=jesus">${esc(b.name)}</a></h3><p class="jtitle">${esc(J.title)}</p></div></header>
       <p class="jsum">${inl(J.summary)}</p>${jesusItems(b.id, true)}</article>`; };
-  const groups = ["at", "nt"].map(t => `<section data-group><h2 class="tgroup">${TEST[t]}</h2>${DATA.categories.filter(c => c.testament === t).map(c => { const bs = books.filter(b => b.cat === c.id); return bs.length ? `<div data-group><h3 class="cat-title">${esc(c.name)} <span>${bs.length}</span></h3><div class="jgrid">${bs.map(card).join("")}</div></div>` : ""; }).join("")}</section>`).join("");
+  const groups = ["at", "nt"].map(t => `<section data-group><h2 class="tgroup">${TEST[t]}</h2>${DATA.categories.filter(c => c.testament === t).map(c => { const bs = books.filter(b => b.cat === c.id); return bs.length ? `<div data-group><h3 class="cat-title">${esc(c.name)} <span>${bs.length}</span></h3><div class="jlist">${bs.map(card).join("")}</div></div>` : ""; }).join("")}</section>`).join("");
   const nItems = books.reduce((s, b) => s + DATA.jesus[b.id].items.length, 0);
   return {
     title: "Jesus nas Escrituras", crumbs: [["Início", "#/"], ["Jesus nas Escrituras"]], focus, legend: JLEGEND(),
@@ -1190,6 +1190,7 @@ V.prayer = p => {
 /* =====================================================================
    EU SOU, PARÁBOLAS E MILAGRES
    ===================================================================== */
+const collUrl = (k, id) => (k === "eusou" ? "#/eu-sou/eusou" : "#/" + k) + (id ? "/" + id : "");
 const COLL = { eusou: ["Eu sou", "Os sete “Eu sou” de João"], parabolas: ["Parábolas", "As parábolas de Jesus"], milagres: ["Milagres", "Os milagres de Jesus"] };
 const COLL_INTRO = {
   eusou: ["Os “Eu sou” de Jesus", "Sete declarações do Evangelho de João em que Jesus revela quem ele é por meio de imagens do dia a dia: pão, luz, porta, pastor, ressurreição, caminho e videira. Muitos leitores veem nelas um eco do nome de Deus revelado a Moisés ({{Êx 3:14}})."],
@@ -1199,16 +1200,15 @@ const COLL_INTRO = {
 V.collections = tab => {
   tab = COLL[tab] ? tab : "eusou";
   const C = DATA.collections;
-  const card = (k, x) => `<a class="ccard glass" href="#/eu-sou/${k}/${x.id}" data-c="${esc(x.group)}" data-b="${esc([parseRef(x.ref)?.book.id, ...(x.parallels || []).map(r => parseRef(r)?.book.id)].filter(Boolean).join(" "))}" data-q="${esc(fold(x.title + " " + x.group + " " + x.ref + " " + plain(x.context) + " " + plain(x.reveals)))}">
+  const card = (k, x) => `<a class="ccard glass" href="${collUrl(k, x.id)}" data-c="${esc(x.group)}" data-b="${esc([parseRef(x.ref)?.book.id, ...(x.parallels || []).map(r => parseRef(r)?.book.id)].filter(Boolean).join(" "))}" data-q="${esc(fold(x.title + " " + x.group + " " + x.ref + " " + plain(x.context) + " " + plain(x.reveals)))}">
       <span class="pref">${esc(x.ref)}</span><strong>${esc(x.title)}</strong><span class="psum">${esc(plain(x.reveals).slice(0, 150))}${plain(x.reveals).length > 150 ? "…" : ""}</span><span class="ptags"><i>${esc(x.group)}</i>${(x.parallels || []).length ? `<i>${x.parallels.length + 1} evangelhos</i>` : ""}</span></a>`;
   const panel = k => `<div data-panel="${k}" ${k !== tab ? "hidden" : ""}>${[...new Set(C[k].map(x => x.group))].map(g => `<section data-group><h2 class="cat-title">${esc(g)} <span>${C[k].filter(x => x.group === g).length}</span></h2><div class="pgrid">${C[k].filter(x => x.group === g).map(x => card(k, x)).join("")}</div></section>`).join("")}</div>`;
   const allGroups = [...new Set(Object.values(C).flat().map(x => x.group))];
   return {
-    title: COLL_INTRO[tab][0], crumbs: [["Início", "#/"], ["Parábolas e milagres", "#/eu-sou/parabolas"], [COLL[tab][0]]],
+    title: COLL_INTRO[tab][0], crumbs: [["Início", "#/"], [COLL_INTRO[tab][0]]],
     html: `<header class="page-head"><p class="eyebrow">Conhecer Jesus · ${C[tab].length} ${tab === "eusou" ? "declarações" : tab === "parabolas" ? "parábolas" : "milagres"}</p><h1 tabindex="-1">${esc(COLL_INTRO[tab][0])}</h1>
-      <p class="lede">${inl(COLL_INTRO[tab][1])}</p>
-${tabs("Parábolas, milagres e Eu sou", [["#/eu-sou/parabolas", "Parábolas", tab === "parabolas", "seed"], ["#/eu-sou/milagres", "Milagres", tab === "milagres", "fish"], ["#/eu-sou/eusou", "Os “Eu sou”", tab === "eusou", "sparkle"]])}</header>
-      ${filterBar(".ccard", "item", "itens", fSelect("c", "Grupo", [...new Set(C[tab].map(x => x.group))].map(g => [g, g])) + fSelect("b", "Evangelho", ["mateus", "marcos", "lucas", "joao"].map(id => [id, BOOK[id].name])) + fSearch("Buscar parábola, milagre ou palavra"))}
+      <p class="lede">${inl(COLL_INTRO[tab][1])}</p></header>
+      ${filterBar(".ccard", "item", "itens", fSelect("c", "Grupo", [...new Set(C[tab].map(x => x.group))].map(g => [g, g])) + fSelect("b", "Evangelho", ["mateus", "marcos", "lucas", "joao"].map(id => [id, BOOK[id].name])) + fSearch(tab === "parabolas" ? "Buscar parábola ou palavra" : tab === "milagres" ? "Buscar milagre, lugar ou palavra" : "Buscar declaração ou palavra"))}
       <div data-panels>${panel(tab)}</div>`
   };
 };
@@ -1216,7 +1216,7 @@ V.collItem = (k, x) => {
   const arr = DATA.collections[k], i = arr.indexOf(x), prev = arr[i - 1], next = arr[i + 1];
   const t = passageText(x.ref, { limit: 80, firstOnly: 0 }), r = t.r;
   return {
-    title: x.title, crumbs: [["Início", "#/"], [COLL[k][0], `#/eu-sou/${k}`], [x.title]],
+    title: x.title, crumbs: [["Início", "#/"], [COLL_INTRO[k][0], collUrl(k)], [x.title]],
     html: `<header class="page-head"><p class="eyebrow">${esc(COLL[k][0])} · ${esc(x.group)}</p><h1 tabindex="-1">${esc(x.title)}</h1></header>
       <article class="pray-text glass"><p class="eyebrow">${refHTML(x.ref)} · NVI</p><p class="ptext">${t.html}</p>${t.cut ? `<p class="small muted">Trecho exibido parcialmente.</p>` : ""}
         <div class="row"><a class="btn" href="${readUrl(r)}">${icon("book")}Ler no capítulo</a>${(x.parallels || []).length ? `<span class="small muted">Paralelos: ${x.parallels.map(refHTML).join(" ")}</span>` : ""}</div></article>
@@ -1225,7 +1225,7 @@ V.collItem = (k, x) => {
       (x.meaning ? qcard("sentido", "Sentido no contexto original", "glossary", chunk(x.meaning)) : "") +
       qcard("revela", "O que revela sobre Jesus", "cross", chunk(x.reveals), "accent") +
       ((x.related || []).length ? qcard("relacionados", "Passagens relacionadas", "link", `<div class="kv-grid">${x.related.map(rr => `<article class="kv">${refHTML(rr)}${passagePreview(rr, 2)}</article>`).join("")}</div>`, "wide") : "") +
-      `</div><nav class="pager" aria-label="Outros itens">${prev ? `<a class="prev" href="#/eu-sou/${k}/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="#/eu-sou/${k}"><small>Coleção</small><span>${esc(COLL[k][0])}</span></a>${next ? `<a class="next" href="#/eu-sou/${k}/${next.id}" rel="next"><small>Próximo</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
+      `</div><nav class="pager" aria-label="Outros itens">${prev ? `<a class="prev" href="${collUrl(k, prev.id)}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="${collUrl(k)}"><small>Coleção</small><span>${esc(COLL[k][0])}</span></a>${next ? `<a class="next" href="${collUrl(k, next.id)}" rel="next"><small>Próximo</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
   };
 };
 
@@ -1438,6 +1438,45 @@ V.law = () => {
       <section class="sec" id="jesus-lei" aria-labelledby="h-jesus-lei"><h2 id="h-jesus-lei">O que Jesus ensinou sobre a Lei</h2>
       ${groups.map(g => `<div class="lw-sec" data-group><h3 class="cat-title">${esc(g)} <span>${L.teachings.filter(t => t.group === g).length}</span></h3><div class="lw-grid">${L.teachings.filter(t => t.group === g).map(teach).join("")}</div></div>`).join("")}</section>
       <p class="armor-also"><a class="chip" href="#/estudos/ensinamentos-de-jesus">${icon("book")}Ensinamentos de Jesus</a><a class="chip" href="#/estudos/aliancas-de-deus">${icon("link")}Alianças de Deus</a><a class="chip" href="#/armadura-de-deus">${icon("shield")}Armadura de Deus</a></p>`
+  };
+};
+/* Histórias que Transformam: 30 histórias em quatro momentos — a pergunta, a história, o mundo daquela época e o significado */
+const STORIES = () => [...(DATA.stories || [])].sort((a, b) => a.n - b.n);
+const themeKey = t => fold(t).replace(/\W+/g, "-");
+V.stories = () => {
+  const L = STORIES(); if (!L.length) return V.notFound();
+  const themes = [...new Set(L.flatMap(x => x.themes || []))].sort((a, b) => a.localeCompare(b, "pt"));
+  const card = x => `<a class="hs-card glass" href="#/historias/${x.id}" data-t="${x.testament}" data-k="${(x.themes || []).map(themeKey).join(" ")}" data-q="${esc(fold(x.title + " " + x.tagline + " " + x.question + " " + x.ref + " " + (x.themes || []).join(" ") + " " + plain(x.story.join(" "))))}">
+      <span class="hs-top"><span class="hs-n">${x.n}</span><span><strong>${esc(x.title)}</strong><br><span class="hs-tag">${esc(x.tagline)}</span></span></span>
+      <p class="hs-q">${esc(x.question)}</p>
+      <span class="hs-meta"><i>${esc(x.ref)}</i>${(x.themes || []).map(t => `<i>${esc(t)}</i>`).join("")}</span></a>`;
+  return {
+    title: "Histórias que Transformam", crumbs: [["Início", "#/"], ["Histórias que Transformam"]],
+    toc: [{ id: "hs-at", label: "Antigo Testamento" }, { id: "hs-nt", label: "Novo Testamento" }],
+    html: `<header class="page-head"><p class="eyebrow">Ler a Bíblia · ${L.length} histórias</p><h1 tabindex="-1">Histórias que Transformam</h1>
+      <p class="lede">As histórias mais marcantes da Bíblia, de Adão e Eva à conversão de Paulo. Cada uma começa com uma pergunta e segue em três passos: a história com os versículos, o mundo daquela época e o significado do texto.</p></header>
+      ${filterBar(".hs-card", "história", "histórias", fSeg("t", "Testamento", TEST_OPTS) + fSelect("k", "Tema", themes.map(t => [themeKey(t), t])) + fSearch("Buscar história, pessoa ou tema"))}
+      ${["at", "nt"].map(t => `<section class="sec" id="hs-${t}" data-group aria-labelledby="h-hs-${t}"><h2 id="h-hs-${t}" class="cat-title">${TEST[t]} <span>${L.filter(x => x.testament === t).length} histórias</span></h2><div class="hs-grid">${L.filter(x => x.testament === t).map(card).join("")}</div></section>`).join("")}`
+  };
+};
+V.storyItem = x => {
+  const L = STORIES(), i = L.indexOf(x), prev = L[i - 1], next = L[i + 1], P = PERSON();
+  const r = parseRef(x.ref), kt = passageText(x.key, { limit: 4 });
+  const people = (x.people || []).filter(id => P[id]);
+  const parts = [["historia", "A história", `${kt.html ? `<blockquote class="hs-key">${kt.html}<cite>${esc(refLabel(kt.r))} · NVI</cite></blockquote>` : ""}${x.story.map(taleParagraph).join("")}
+      <p class="hs-read">${refHTML(x.ref)}${r && r.ch ? `<a class="btn sm primary" href="#/biblia/${r.book.id}/${r.ch}">${icon("book")}Ler na Bíblia</a>` : ""}</p>`],
+    ["mundo", "O mundo daquela época", x.world.map(taleParagraph).join("")],
+    ["significado", "O significado", `${x.meaning.map(taleParagraph).join("")}${x.jesus ? `<div class="hs-jesus"><p class="eyebrow">${icon("cross")}Aponta para Jesus</p><p>${inl(x.jesus)}</p></div>` : ""}
+      ${(x.related || []).length ? `<h3>Para ler também</h3>${versesGrid(x.related)}` : ""}
+      ${people.length ? `<h3>Personagens</h3><p class="chips">${people.map(id => `<a class="chip" href="#/personagens/${id}">${icon("users")}${esc(P[id].name)}</a>`).join("")}</p>` : ""}`]];
+  return {
+    title: x.title, crumbs: [["Início", "#/"], ["Histórias que Transformam", "#/historias"], [x.title]],
+    toc: [{ id: "pergunta", label: "A pergunta" }, ...parts.map(([id, l], k) => ({ id, label: `${k + 1}. ${l}` }))],
+    html: `<header class="page-head hs-head sec" id="pergunta"><p class="eyebrow">Histórias que Transformam · ${x.n} de ${L.length} · ${TEST[x.testament]}</p><h1 tabindex="-1">${esc(x.title)}</h1><p class="lede">${esc(x.tagline)}</p>
+      <p class="hs-question"><small>A pergunta</small>${esc(x.question)}</p>
+      <nav class="hs-steps" aria-label="Passos da história">${parts.map(([id, l], k) => `<a href="#/historias/${x.id}?s=${id}" data-sec="${id}"><span>${k + 1}</span>${l}</a>`).join("")}</nav></header>
+      ${parts.map(([id, l, h], k) => `<section class="sec hs-part glass" id="${id}" aria-labelledby="h-${id}"><h2 id="h-${id}"><span class="hs-sn">${k + 1}</span>${l}</h2>${h}</section>`).join("")}
+      <nav class="pager" aria-label="Outras histórias">${prev ? `<a class="prev" href="#/historias/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="#/historias"><small>Índice</small><span>Histórias</span></a>${next ? `<a class="next" href="#/historias/${next.id}" rel="next"><small>Próxima</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
   };
 };
 V.story = () => {
@@ -1743,8 +1782,8 @@ function readerIndex() {
   Object.entries(DATA.collections || {}).forEach(([k, list]) => list.forEach(x => {
     head(x.ref, x.title);
     const all = [x.ref, ...(x.parallels || [])];
-    if (all.length > 1) all.forEach(ref => at(ref, (r, s) => note(r, s, { key: "par:" + x.id, kind: "par", title: x.title, refs: all, href: `#/eu-sou/${k}/${x.id}` })));
-    at(x.ref, (r, s) => note(r, s, { key: "col:" + x.id, kind: "col", title: `${COLL[k][0]}: ${x.title}`, href: `#/eu-sou/${k}/${x.id}` }));
+    if (all.length > 1) all.forEach(ref => at(ref, (r, s) => note(r, s, { key: "par:" + x.id, kind: "par", title: x.title, refs: all, href: collUrl(k, x.id) })));
+    at(x.ref, (r, s) => note(r, s, { key: "col:" + x.id, kind: "col", title: `${COLL[k][0]}: ${x.title}`, href: collUrl(k, x.id) }));
   }));
   (DATA.story || []).forEach(c => (c.episodes || []).forEach(e => { const refs = Object.values(e.refs || {}); if (refs.length > 1) refs.forEach(ref => at(ref, (r, s) => note(r, s, { key: "par:" + e.title, kind: "par", title: e.title, refs }))); }));
   /* lugares: atlas e jornadas */
@@ -2103,8 +2142,9 @@ const INDEX = [];
   (DATA.people || []).forEach(p => add("Personagens", p.name, `#/personagens/${p.id}`, `${p.summary} ${p.meaning} ${p.bio.map(b => b.title + ". " + b.text).join(" ")}`, `Personagens · ${p.group}`));
   (DATA.trails || []).forEach(t => add("Trilhas", t.title, `#/trilhas`, `${t.desc} ${t.chapters.join(", ")}`, `Trilha de leitura · ${t.chapters.length} capítulos`));
   DATA.story.forEach(c => add("História de Jesus", `${c.n}. ${c.title}`, `#/historia-de-jesus?s=cap-${c.id}`, `${c.subtitle}. ${c.lead} ${c.panels.map(p => p.title + ". " + p.text).join(" ")}`, "História de Jesus"));
+  (DATA.stories || []).forEach(x => add("Histórias", x.title, `#/historias/${x.id}`, `${x.tagline} ${x.question} ${x.story.join(" ")} ${x.meaning.join(" ")}`, `Histórias que Transformam · ${x.ref}`, (x.themes || []).join(" ")));
   DATA.prayers.forEach(p => add("Orações", p.title, `#/oracoes/${p.id}`, `${p.summary} ${p.occasion} ${p.pray}`, `Orações · ${p.who} · ${p.ref}`));
-  Object.entries(DATA.collections).forEach(([k, arr]) => arr.forEach(x => add(COLL[k][0] === "Eu sou" ? "Eu sou" : COLL[k][0], x.title, `#/eu-sou/${k}/${x.id}`, `${x.context} ${x.meaning || ""} ${x.reveals}`, `${COLL[k][0]} · ${x.ref}`)));
+  Object.entries(DATA.collections).forEach(([k, arr]) => arr.forEach(x => add(COLL[k][0] === "Eu sou" ? "Eu sou" : COLL[k][0], x.title, collUrl(k, x.id), `${x.context} ${x.meaning || ""} ${x.reveals}`, `${COLL[k][0]} · ${x.ref}`)));
   (DATA.journeys || []).forEach(j => add("Atlas", `Jornada: ${j.title}`, `#/atlas/${j.id}`, `${j.subtitle}. ${j.intro} ${j.steps.map(s => s[1]).join(" · ")}`, `Atlas · ${j.steps.length} etapas`));
   DATA.atlas.events.forEach(([id, , pl, title, ref, date, text]) => add("Atlas", title, `#/atlas/explorar?e=${id}`, `${text} (${ref})`, `Atlas · ${ATL.place[pl].name} · ${date}`));
   DATA.glossary.forEach(g => add("Glossário", g.term, `#/glossario/${g.id}`, g.def, `Glossário · ${g.cat}`, plain(g.original || "")));
@@ -2113,7 +2153,7 @@ const INDEX = [];
   DATA.timeline.events.forEach(e => add("Linha do tempo", `${e.title} (${e.date})`, `#/linha-do-tempo?s=p-${e.period}`, e.text, "Linha do tempo"));
   DATA.timeline.composition.forEach(e => add("Linha do tempo", `Composição de ${e.book ? BOOK[e.book].name : e.title} (${e.date})`, `#/linha-do-tempo?view=composicao`, e.text, "Linha do tempo · composição"));
 })();
-const TYPE_ORDER = ["Referência", "Livros", "Versículos", "História de Jesus", "Jesus nas Escrituras", "Orações", "Eu sou", "Parábolas", "Milagres", "Introduções de livros", "Personagens", "Temas", "Glossário", "Atlas", "Trilhas", "Visão geral", "Linha do tempo"];
+const TYPE_ORDER = ["Referência", "Livros", "Versículos", "Histórias", "História de Jesus", "Jesus nas Escrituras", "Orações", "Eu sou", "Parábolas", "Milagres", "Introduções de livros", "Personagens", "Temas", "Glossário", "Atlas", "Trilhas", "Visão geral", "Linha do tempo"];
 /* Índice do texto bíblico, montado só na primeira busca */
 let VF = null;
 function verseIndex() {
@@ -2279,8 +2319,8 @@ function bindSearch(form) {
 const ST = (id, ic, l) => ["#/estudos/" + id, ic, l, "estudo-" + id];
 const NAVG = [
   [null, [["#/", "home", "Início", "home"]]],
-  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/oracoes", "pray", "Orações e Salmos", "oracoes"], ["#/carta-do-pai", "scroll", "Carta do Pai", "carta-do-pai"]]],
-  ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ST("ensinamentos-de-jesus", "book", "Ensinamentos de Jesus"), ["#/eu-sou/parabolas", "seed", "Parábolas e milagres", "obras"]]],
+  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/historias", "sparkle", "Histórias que Transformam", "historias"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/oracoes", "pray", "Orações e Salmos", "oracoes"], ["#/carta-do-pai", "scroll", "Carta do Pai", "carta-do-pai"]]],
+  ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ST("ensinamentos-de-jesus", "book", "Ensinamentos de Jesus"), ["#/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/milagres", "fish", "Milagres", "obras-milagres"], ["#/eu-sou", "sparkle", "Os “Eu sou”", "obras-eusou"]]],
   ["Pessoas, lugares e tempo", [["#/personagens", "users", "Personagens", "personagens"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"], ST("grandes-acontecimentos", "layers", "Grandes Acontecimentos"), ST("vida-no-tempo-da-biblia", "compass", "Vida no tempo da Bíblia")]],
   ["Vida com Deus", [ST("seguindo-jesus", "users", "Seguindo Jesus"), ST("oracao-e-jejum", "pray", "Oração e Jejum"), ["#/armadura-de-deus", "shield", "Armadura de Deus", "armadura"], ["#/mandamentos", "tablets", "Os Dez Mandamentos", "mandamentos"], ST("fruto-do-espirito", "seed", "Fruto do Espírito"), ST("provacoes-e-tentacoes", "alert", "Provações e Tentações"), ST("sabedoria-para-o-dia-a-dia", "compass", "Sabedoria para o dia a dia")]],
   ["Estudar", [["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ["#/conhecimento", "library", "Conhecimento Bíblico", "conhecimento"], ["#/glossario", "glossary", "Glossário", "glossario"]]],
@@ -2291,7 +2331,7 @@ const STUDY_GROUP = k => (DATA.studies || []).find(s => "estudo-" + s.id === k)?
 /* telas reunidas em uma só entrada do menu */
 /* estudos que viraram telas próprias */
 const STUDY_MOVED = { "armadura-de-deus": "#/armadura-de-deus", "leis-e-mandamentos": "#/mandamentos" };
-const NAV_ALIAS = { "contando-a-historia": "historia-de-jesus", "estudo-salmos-e-louvores": "oracoes", "estudo-armadura-de-deus": "armadura", sobre: "sobre-o-app", "obras-eusou": "obras", "obras-parabolas": "obras", "obras-milagres": "obras" };
+const NAV_ALIAS = { "contando-a-historia": "historia-de-jesus", "estudo-salmos-e-louvores": "oracoes", "estudo-armadura-de-deus": "armadura", sobre: "sobre-o-app" };
 const navKey = k => NAV_ALIAS[k] || (["conhecimento", "estudar"].includes(STUDY_GROUP(k)) ? "conhecimento" : k);
 /* uma frase para cada tela, usada na tela "Mais" */
 const NAV_DESC = {
@@ -2300,7 +2340,7 @@ const NAV_DESC = {
   "carta-do-pai": "Palavras do Pai para você, costuradas com versículos.",
   "historia-de-jesus": "A vida de Jesus em capítulos, em telas ou como livro.", "contando-a-historia": "A vida de Jesus contada como um livro.",
   jesus: "Como cada livro aponta para Jesus.", "obras-eusou": "As sete declarações de Jesus em João.", "obras-parabolas": "As histórias que Jesus contou.",
-  "obras-milagres": "Os sinais que Jesus realizou.", obras: "As parábolas, os milagres e os “Eu sou”.",
+  "obras-milagres": "Os sinais que Jesus realizou.", historias: "30 histórias da Bíblia contadas com contexto e sentido.",
   armadura: "As seis peças de Efésios 6, com contexto.", mandamentos: "Os Dez Mandamentos e o que Jesus ensinou sobre a Lei.", personagens: "Quem foram as pessoas da Bíblia.", atlas: "Jornadas bíblicas no mapa real.",
   "linha-do-tempo": "Quando cada acontecimento se deu.", "visao-geral": "A Bíblia inteira em um só olhar.", temas: "Os grandes temas de Gênesis a Apocalipse.",
   glossario: "Palavras e conceitos explicados.", sobre: "Como usar o app e as fontes consultadas.",
@@ -2441,6 +2481,8 @@ function route() {
   else if (a === "mais") { section = "mais"; view = V.more(); }
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
   else if (a === "personagens") { const pp = b && PERSON()[b]; view = b ? (pp ? V.person(pp) : V.notFound()) : V.people(); }
+  else if (a === "parabolas" || a === "milagres") { section = "obras-" + a; const x = b && DATA.collections[a].find(y => y.id === b); view = b ? (x ? V.collItem(a, x) : V.notFound()) : V.collections(a); }
+  else if (a === "historias") { section = "historias"; const st = b && (DATA.stories || []).find(y => y.id === b); view = b ? (st ? V.storyItem(st) : V.notFound()) : V.stories(); }
   else if (a === "eu-sou") { section = "obras-" + (COLL[b] ? b : "eusou"); const k = COLL[b] ? b : "eusou", x = c && DATA.collections[k].find(y => y.id === c); view = c ? (x ? V.collItem(k, x) : V.notFound()) : V.collections(k); }
   else if (a === "trilhas") { section = "trilhas"; view = V.trails(); }
   else if (a === "sobre") view = V.about();

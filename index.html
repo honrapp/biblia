@@ -1747,6 +1747,45 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top
 /* Seções: botão só com ícone no canto inferior direito */
 .fab{left:auto;right:16px;transform:none;width:48px;height:48px;padding:0;justify-content:center;border-radius:50%}
 .fab svg{width:20px;height:20px}
+
+/* ============================ RODADA 8: Jesus nas Escrituras horizontal e Histórias que Transformam ============================ */
+/* Jesus nas Escrituras: um cartão horizontal por livro; resumo à esquerda, ligações à direita */
+.jlist{display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px}
+@media (min-width:900px){
+  .jlist .jbook{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);column-gap:24px;row-gap:6px;align-items:start;padding:18px 22px}
+  .jlist .jbook > header{grid-column:1;grid-row:1}
+  .jlist .jbook > .jsum{grid-column:1;grid-row:2;margin:4px 0 0;font-size:.9rem;color:var(--ink-2)}
+  .jlist .jbook > .jitems{grid-column:2;grid-row:1 / span 2;margin-top:0;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+}
+/* Histórias que Transformam: índice */
+.hs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:var(--s)}
+.hs-card{display:flex;flex-direction:column;gap:6px;padding:16px 18px;text-decoration:none;color:var(--ink);position:relative}
+.hs-card:hover{border-color:var(--gold)}
+.hs-top{display:flex;align-items:center;gap:10px}
+.hs-n{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;font:600 .82rem var(--serif);background:var(--gold-soft);color:var(--gold)}
+.hs-card[data-t="nt"] .hs-n{background:var(--primary-soft);color:var(--primary)}
+.hs-card strong{font-family:var(--serif);font-weight:500;font-size:1.18rem;line-height:1.2}
+.hs-tag{font-size:.82rem;color:var(--ink-3)}
+.hs-q{margin:4px 0 0;font-family:var(--serif);font-style:italic;font-size:.98rem;line-height:1.45;color:var(--ink-2)}
+.hs-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px;font-size:.76rem;color:var(--ink-3)}
+.hs-meta i{font-style:normal;padding:2px 8px;border-radius:999px;border:1px solid var(--line-2)}
+/* Histórias que Transformam: página da história */
+.hs-head .hs-question{margin:14px 0 0;padding:14px 18px;border-left:3px solid var(--gold);background:var(--gold-soft);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:clamp(1.15rem,1rem + .6vw,1.4rem);line-height:1.4;color:var(--ink)}
+.hs-head .hs-question small{display:block;font:600 .68rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.hs-steps{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.hs-steps a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);text-decoration:none;color:var(--ink-2);font-size:.84rem;background:var(--glass-strong)}
+.hs-steps a span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-size:.72rem;font-weight:600}
+.hs-part{padding:20px 22px;margin-bottom:var(--s)}
+.hs-part > h2{display:flex;align-items:center;gap:10px;font-size:1.4rem}
+.hs-part > h2 .hs-sn{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;font:600 .85rem var(--sans);background:var(--primary-soft);color:var(--primary)}
+.hs-part p{line-height:1.7}
+.hs-key{margin:0 0 16px;padding:12px 16px;border-left:3px solid var(--gold);background:var(--gold-soft);border-radius:0 10px 10px 0;font-family:var(--serif);font-size:1.08rem;line-height:1.6}
+.hs-key cite{display:block;margin-top:6px;font:500 .8rem var(--sans);font-style:normal;color:var(--ink-3)}
+.hs-read{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0}
+.hs-jesus{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--primary-soft)}
+.hs-jesus .eyebrow{display:flex;align-items:center;gap:6px;color:var(--primary)}
+.hs-jesus .eyebrow svg{width:14px;height:14px}
+.hs-jesus p{margin:0}
 </style>
 </head>
 <body>
@@ -11746,6 +11785,770 @@ DATA.law = {
   ]
 };
 
+/* Histórias que Transformam — Antigo Testamento. Citações bíblicas vêm da NVI pelas referências. */
+DATA.stories = DATA.stories || [];
+DATA.stories.push(
+  { id: "adao-e-eva", n: 1, testament: "at", title: "Adão e Eva", tagline: "A primeira escolha",
+    question: "Por que uma única fruta mudou toda a história da humanidade?",
+    ref: "Gn 2-3", key: "Gn 3:9",
+    themes: ["Obediência", "Arrependimento", "Esperança"],
+    people: ["adao-eva"],
+    story: [
+      "Deus formou o homem do pó da terra e soprou nele o fôlego de vida ({{Gn 2:7}}). Depois o colocou num jardim no Éden para cuidar dele e cultivá-lo ({{Gn 2:15}}). Havia fartura por toda parte e uma única proibição.",
+      "{{q:Gn 2:16-17}}",
+      "A serpente se aproximou da mulher e semeou a dúvida. Sugeriu que Deus estava escondendo algo bom. A mulher olhou a árvore e viu que o fruto parecia agradável, atraente e desejável ({{Gn 3:6}}). Ela comeu e deu ao marido, que também comeu.",
+      "Os olhos dos dois se abriram, mas o que viram foi a própria nudez. Costuraram folhas de figueira e se esconderam entre as árvores quando ouviram os passos do Senhor ({{Gn 3:7-8}}). Então veio a pergunta mais terna do capítulo.",
+      "{{q:Gn 3:9}}",
+      "Adão culpou a mulher, e a mulher culpou a serpente ({{Gn 3:12-13}}). O pecado trouxe dor, trabalho árduo e a saída do jardim ({{Gn 3:23-24}}). Mesmo assim, antes de mandá-los embora, Deus fez roupas de pele e os vestiu ({{Gn 3:21}})."
+    ],
+    world: [
+      "Gênesis foi escrito para um povo cercado por mitos de criação do antigo Oriente Próximo. Nesses relatos, os seres humanos surgiam para servir de mão de obra aos deuses. Gênesis apresenta outra visão: o ser humano é formado com cuidado, recebe o fôlego de Deus e é chamado a cuidar da criação.",
+      "Árvores sagradas e serpentes aparecem em várias culturas da região. A serpente costumava simbolizar sabedoria, fertilidade ou caos. A localização exata do Éden é incerta, embora o texto mencione o Tigre e o Eufrates ({{Gn 2:14}}), rios da Mesopotâmia.",
+      "Os leitores cristãos divergem sobre o gênero do relato. Alguns o leem como história literal; outros, como narrativa teológica que usa linguagem simbólica. Em ambas as leituras, o texto afirma verdades centrais sobre Deus, o ser humano e o pecado."
+    ],
+    meaning: [
+      "O centro da história não é a fruta, mas a confiança. A serpente não oferece apenas um alimento; oferece a ideia de que Deus não é bom e de que o ser humano pode decidir sozinho o que é bem e mal. O primeiro pecado é escolher a própria palavra no lugar da palavra de Deus.",
+      "As consequências aparecem logo: vergonha, medo, acusação mútua e distância. Mas a iniciativa continua sendo de Deus. É ele quem procura, quem chama e quem cobre a nudez do casal. A tradição cristã chama {{Gn 3:15}} de primeiro anúncio do evangelho, lendo ali a promessa de um descendente que venceria o mal. Leitores judeus costumam ver no versículo a luta contínua da humanidade contra o mal.",
+      "Paulo lê esta história como a raiz da condição humana: por meio de um só homem o pecado entrou no mundo ({{Rm 5:12}}). As igrejas explicam de formas diferentes como esse pecado se transmite, mas concordam que todos precisam da graça."
+    ],
+    jesus: "Paulo chama Jesus de último Adão ({{1Co 15:45}}). Onde Adão desobedeceu, Cristo obedeceu, e por meio dessa obediência muitos são feitos justos ({{Rm 5:19}}).",
+    related: ["Rm 5:12", "Rm 5:19", "1Co 15:22"] },
+
+  { id: "noe-e-a-arca", n: 2, testament: "at", title: "Noé e a arca", tagline: "Fé em meio ao impossível",
+    question: "Como um homem continua construindo um barco quando ninguém mais acredita no que ele ouviu?",
+    ref: "Gn 6-9", key: "Gn 6:22",
+    themes: ["Fé", "Obediência", "Recomeço"],
+    people: ["noe"],
+    story: [
+      "A humanidade se afastou de Deus de forma profunda. O Senhor viu que a maldade tinha se espalhado e que o coração humano se inclinava sempre para o mal ({{Gn 6:5}}). O texto diz que isso cortou o coração de Deus ({{Gn 6:6}}).",
+      "No meio desse cenário havia um homem diferente.",
+      "{{q:Gn 6:8-9}}",
+      "Deus mandou Noé construir uma arca enorme de madeira e reunir nela sua família e casais de animais ({{Gn 6:14-20}}). Não havia sinal de dilúvio no horizonte. Mesmo assim, Noé obedeceu em cada detalhe.",
+      "{{q:Gn 6:22}}",
+      "As águas vieram e cobriram a terra. Dentro da arca, a família esperou longos meses. Então Deus se lembrou de Noé e fez soprar um vento, e as águas começaram a baixar ({{Gn 8:1}}). Ao sair, a primeira coisa que Noé fez foi construir um altar ({{Gn 8:20}}). Deus respondeu com uma aliança e colocou o arco nas nuvens como sinal de que nunca mais destruiria a terra com um dilúvio ({{Gn 9:11-13}})."
+    ],
+    world: [
+      "Várias culturas da Mesopotâmia tinham histórias de grandes inundações. A mais conhecida é a Epopeia de Gilgamesh, que também fala de um barco e de aves soltas para procurar terra seca. A semelhança mostra que a memória de um dilúvio era antiga na região.",
+      "As diferenças, porém, são marcantes. Nos relatos babilônicos, os deuses mandam o dilúvio porque os humanos fazem barulho demais. Em Gênesis, o motivo é a violência e a maldade, e o mesmo Deus que julga também salva e firma aliança.",
+      "A arca não era um navio com leme e velas, mas uma grande caixa flutuante. Os estudiosos e as igrejas divergem sobre a extensão do dilúvio: alguns o entendem como universal, outros como uma catástrofe regional descrita na linguagem da época."
+    ],
+    meaning: [
+      "Noé não é apresentado como perfeito, mas como alguém que andava com Deus. A carta aos Hebreus resume sua história numa palavra: fé. Ele levou a sério um aviso sobre algo que ainda não se via ({{Hb 11:7}}).",
+      "A história mostra os dois lados do caráter de Deus. Ele se entristece com o mal e o leva a sério, mas não desiste da sua criação. O dilúvio termina com um recomeço, um altar e uma promessa. O arco nas nuvens lembra que a última palavra de Deus é a aliança.",
+      "Logo depois do dilúvio, Noé falha ({{Gn 9:20-21}}). O texto deixa claro que a água não lavou o coração humano. A esperança de um mundo novo depende da fidelidade de Deus, e não da bondade das pessoas."
+    ],
+    jesus: "Pedro vê na arca uma figura do batismo, que salva por meio da ressurreição de Jesus Cristo ({{1Pe 3:20-21}}). Jesus também usou os dias de Noé para falar da sua vinda ({{Mt 24:37-39}}).",
+    related: ["Hb 11:7", "1Pe 3:20-21", "Mt 24:37-39"] },
+
+  { id: "abraao-e-isaque", n: 3, testament: "at", title: "Abraão e Isaque", tagline: "O teste da fé",
+    question: "O que Deus queria ensinar ao pedir a Abraão o filho que ele mesmo tinha prometido?",
+    ref: "Gn 22", key: "Gn 22:8",
+    themes: ["Fé", "Obediência", "Providência"],
+    people: ["abraao", "isaque"],
+    story: [
+      "Abraão esperou décadas pelo filho prometido. Isaque nasceu quando ele e Sara já eram idosos, e com ele vinha a promessa de uma descendência numerosa. Passado algum tempo, Deus pôs Abraão à prova ({{Gn 22:1}}).",
+      "{{q:Gn 22:2}}",
+      "Abraão se levantou cedo, cortou a lenha e partiu. Foram três dias de caminhada em silêncio. Ao avistar o monte, deixou os servos para trás e subiu com o filho. Isaque carregava a lenha e notou que faltava algo. Perguntou ao pai onde estava o cordeiro.",
+      "{{q:Gn 22:8}}",
+      "No alto do monte, Abraão construiu um altar, amarrou o filho e ergueu a faca. Nesse instante, o Anjo do Senhor o chamou e o deteve ({{Gn 22:11-12}}). Abraão ergueu os olhos e viu um carneiro preso pelos chifres num arbusto. Ofereceu o animal no lugar do filho e chamou o lugar de O Senhor Proverá ({{Gn 22:13-14}})."
+    ],
+    world: [
+      "No antigo Oriente Próximo, alguns povos vizinhos praticavam sacrifícios de crianças para agradar seus deuses. Para um leitor da época, o pedido de Gn 22 não soaria tão estranho quanto soa hoje. O surpreendente é o final: o Deus de Abraão impede o sacrifício e provê um substituto. Mais tarde, a Lei proibiria essa prática de forma explícita ({{Lv 18:21}}).",
+      "Moriá é mencionada de novo em {{2Cr 3:1}} como o monte onde Salomão construiu o templo em Jerusalém. A tradição judaica, por isso, liga este episódio ao lugar dos sacrifícios de Israel.",
+      "Os judeus chamam este capítulo de *Akedá*, a amarração de Isaque. Ele é lido nas sinagogas no Ano Novo judaico."
+    ],
+    meaning: [
+      "O texto diz desde o início que se trata de uma prova. Deus não queria a morte de Isaque, mas revelar o coração de Abraão. A pergunta de fundo era se Abraão amava mais a promessa ou aquele que prometeu.",
+      "A resposta de Abraão a Isaque é ao mesmo tempo verdadeira e misteriosa. Ele não sabia como, mas confiava que Deus proveria. Hebreus explica que Abraão considerava que Deus pode ressuscitar os mortos ({{Hb 11:17-19}}). A obediência dele não é fria, mas cheia de esperança.",
+      "Muitos leitores se incomodam com esta história, e esse incômodo é compreensível. Intérpretes judeus e cristãos destacam que o capítulo termina afirmando que Deus não quer o sacrifício de filhos, mas oferece ele mesmo a provisão. A bênção a todos os povos é renovada no final ({{Gn 22:18}})."
+    ],
+    jesus: "No monte, Deus poupou o filho de Abraão; na cruz, não poupou o próprio Filho ({{Rm 8:32}}). João Batista apresenta Jesus como o Cordeiro de Deus ({{Jo 1:29}}).",
+    related: ["Hb 11:17-19", "Rm 8:32", "Jo 1:29", "Tg 2:21-23"] },
+
+  { id: "jose-do-egito", n: 4, testament: "at", title: "José do Egito", tagline: "Da traição ao perdão",
+    question: "Como alguém vendido pelos próprios irmãos chega a abraçá-los em vez de se vingar?",
+    ref: "Gn 37-50", key: "Gn 50:20",
+    themes: ["Perdão", "Providência", "Integridade"],
+    people: ["jose-egito", "jaco"],
+    story: [
+      "José era o filho preferido de Jacó e ganhou dele uma túnica longa. Os irmãos passaram a odiá-lo ({{Gn 37:3-4}}). Os sonhos em que eles se curvavam diante dele só pioraram tudo. Um dia, longe do pai, eles o jogaram num poço e o venderam por vinte peças de prata ({{Gn 37:28}}).",
+      "No Egito, José foi escravo e depois prisioneiro, acusado injustamente. Mesmo assim, o texto repete que o Senhor estava com ele ({{Gn 39:2}}; {{Gn 39:21}}). Ele interpretou os sonhos do faraó, previu sete anos de fartura e sete de fome e se tornou governador do Egito ({{Gn 41:41}}).",
+      "A fome levou os irmãos ao Egito para comprar trigo. Eles se curvaram diante do governador sem saber quem era. José os testou por um tempo, até não conseguir mais se conter. Chorou alto e revelou quem era.",
+      "{{q:Gn 45:4-5}}",
+      "Anos depois, quando Jacó morreu, os irmãos temeram uma vingança. José chorou e os tranquilizou com uma frase que resume toda a sua história.",
+      "{{q:Gn 50:20}}"
+    ],
+    world: [
+      "O Egito era a grande potência da época e o celeiro da região, graças às cheias do Nilo. Em tempos de seca em Canaã, povos semitas desciam ao Egito em busca de alimento, como mostram registros e pinturas egípcias.",
+      "A data exata da vida de José é incerta. Muitos estudiosos a situam entre os séculos 19 e 16 antes de Cristo, mas não há consenso. Detalhes do relato combinam com a cultura egípcia: a importância dos sonhos, os magos da corte, o anel de selo e o colar de ouro dados a altos oficiais ({{Gn 41:42}}).",
+      "No mundo antigo, a família era a base da sobrevivência. Ser vendido pelos irmãos significava perder nome, herança e proteção."
+    ],
+    meaning: [
+      "A história de José mostra Deus agindo em silêncio. Não há milagres espetaculares nem visões diárias. Há um homem fiel em lugares difíceis e um Deus que conduz os acontecimentos. O mal que os irmãos fizeram foi real, e José não o minimiza. Mas ele enxerga um propósito maior que transforma a dor em salvação para muitos.",
+      "O perdão de José não foi instantâneo nem ingênuo. Ele testou os irmãos para ver se tinham mudado, e Judá chegou a se oferecer como escravo no lugar de Benjamim ({{Gn 44:33}}). Houve arrependimento de um lado e misericórdia do outro.",
+      "José também se recusa a ocupar o lugar de Deus ({{Gn 50:19}}). Deixar o julgamento nas mãos do Senhor é o que o liberta para perdoar."
+    ],
+    jesus: "Como José, Jesus foi rejeitado pelos seus, vendido por prata e, pelo sofrimento, tornou-se fonte de vida para muitos. Estêvão relembra que Deus estava com José e o libertou ({{At 7:9-10}}).",
+    related: ["At 7:9-10", "Rm 8:28", "Cl 3:13"] },
+
+  { id: "moises-e-o-mar-vermelho", n: 5, testament: "at", title: "Moisés e o mar Vermelho", tagline: "A libertação",
+    question: "O que fazer quando há um exército atrás e um mar inteiro à frente?",
+    ref: "Êx 14", key: "Êx 14:13-14",
+    themes: ["Libertação", "Fé", "Providência"],
+    people: ["moises"],
+    story: [
+      "Depois de dez pragas, o faraó finalmente deixou o povo de Israel partir. Mas logo se arrependeu. Reuniu seus carros de guerra e saiu em perseguição. Os israelitas estavam acampados junto ao mar quando viram o exército egípcio se aproximando ({{Êx 14:10}}).",
+      "O pânico tomou conta. O povo acusou Moisés de tê-los tirado do Egito para morrer no deserto ({{Êx 14:11-12}}). Moisés respondeu com uma palavra de calma.",
+      "{{q:Êx 14:13-14}}",
+      "Deus mandou o povo seguir em frente. A coluna de nuvem se colocou entre Israel e os egípcios ({{Êx 14:19-20}}). Moisés estendeu a mão sobre o mar, e um forte vento soprou a noite inteira.",
+      "{{q:Êx 14:21-22}}",
+      "Os egípcios entraram atrás deles, mas as rodas dos carros emperraram. Ao amanhecer, as águas voltaram e cobriram o exército ({{Êx 14:27-28}}). Do outro lado, o povo viu o grande poder do Senhor e pôs nele a sua confiança ({{Êx 14:31}})."
+    ],
+    world: [
+      "O faraó era visto como filho dos deuses, e o Egito tinha o exército mais poderoso da região. Os carros de guerra eram a tecnologia militar mais avançada da época. Um povo de escravos a pé não tinha a menor chance.",
+      "A data do Êxodo é debatida. Alguns estudiosos a situam por volta de 1446 antes de Cristo, com base em {{1Rs 6:1}}; outros preferem o século 13 antes de Cristo. O local exato da travessia também é incerto. O nome hebraico *Yam Suf* pode significar mar de juncos, e há várias propostas de localização, do golfo de Suez a lagos do norte do Egito.",
+      "A Páscoa judaica celebra até hoje essa libertação, contando a história de geração em geração."
+    ],
+    meaning: [
+      "O mar Vermelho é o grande ato de salvação do Antigo Testamento. Os salmos e os profetas voltam a ele muitas vezes para lembrar quem Deus é ({{Sl 77:19-20}}; {{Is 43:16}}). Deus é o libertador que abre caminho onde não há caminho.",
+      "A ordem de Moisés tem duas partes que parecem opostas: ficar firme e seguir em frente. A fé aqui não é passividade nem pressa. É confiar que a batalha pertence ao Senhor e dar o passo que ele manda.",
+      "A história também mostra a paciência de Deus com um povo cheio de medo e queixas. A libertação não veio porque Israel era corajoso, mas porque Deus foi fiel à sua promessa. Do outro lado do mar, Moisés e Miriã lideraram o povo num cântico de louvor ({{Êx 15:1}}; {{Êx 15:20-21}})."
+    ],
+    jesus: "Paulo vê a travessia como uma figura do batismo ({{1Co 10:1-2}}). Lucas usa, para a morte de Jesus, a palavra grega *êxodos*, que a NVI traduz por partida ({{Lc 9:31}}).",
+    related: ["Hb 11:29", "1Co 10:1-2", "Sl 77:19-20", "Is 43:16"] },
+
+  { id: "josue-e-jerico", n: 6, testament: "at", title: "Josué e as muralhas de Jericó", tagline: "A perseverança",
+    question: "Por que Deus mandou um exército vencer uma cidade apenas marchando e tocando trombetas?",
+    ref: "Js 6", key: "Js 6:20",
+    themes: ["Obediência", "Fé", "Misericórdia"],
+    people: ["josue"],
+    story: [
+      "Depois de quarenta anos no deserto, Israel atravessou o Jordão e chegou a Canaã. A primeira cidade no caminho era Jericó, fechada e bem protegida. Ninguém entrava nem saía. Antes da batalha, Deus falou com Josué.",
+      "{{q:Js 6:2}}",
+      "O plano era estranho. Durante seis dias, o exército deveria dar uma volta ao redor da cidade, sem gritar, com sete sacerdotes tocando trombetas de chifre de carneiro diante da arca. No sétimo dia, dariam sete voltas e, ao toque longo, todos gritariam ({{Js 6:3-5}}).",
+      "Josué passou as instruções e o povo obedeceu, dia após dia. Do alto das muralhas, os moradores observavam aquela procissão repetida. No sétimo dia, depois da sétima volta, veio o grito.",
+      "{{q:Js 6:20}}",
+      "Em meio à destruição, uma família foi poupada. Raabe, que tinha escondido os espiões israelitas, foi salva com todos os seus ({{Js 6:25}})."
+    ],
+    world: [
+      "Jericó fica num oásis perto do rio Jordão e é uma das cidades mais antigas do mundo. Controlá-la era abrir o caminho para as montanhas de Canaã. As cidades da época eram cercadas por muralhas de pedra e tijolos de barro.",
+      "As escavações em Jericó geraram muito debate. Alguns arqueólogos não encontraram sinais de uma cidade fortificada no período que propõem para a conquista; outros defendem uma datação diferente, que combinaria com muros caídos encontrados no local. A questão segue sem consenso.",
+      "A arca da aliança era o sinal da presença de Deus no meio do povo. O número sete, repetido no relato, indicava algo completo e consagrado."
+    ],
+    meaning: [
+      "A vitória em Jericó não vem de estratégia militar, mas de obediência paciente. Durante seis dias, nada aconteceu. O povo precisou continuar marchando sem ver resultado. A cena ensina que Deus muitas vezes age no tempo dele, e a perseverança faz parte da fé ({{Hb 11:30}}).",
+      "O relato da destruição total da cidade é difícil para muitos leitores. Intérpretes cristãos o leem de formas diferentes: como juízo específico de Deus sobre a corrupção de Canaã, num momento único da história, ou como linguagem de guerra típica da época, que exagera para enfatizar a vitória. Em qualquer leitura, não serve de modelo para violência hoje.",
+      "Raabe, uma estrangeira, é salva pela fé. A graça de Deus alcança quem se volta para ele, venha de onde vier."
+    ],
+    jesus: "Raabe, poupada em Jericó, aparece na genealogia de Jesus ({{Mt 1:5}}). A misericórdia que a alcançou aponta para o Salvador de todos os povos.",
+    related: ["Hb 11:30-31", "Tg 2:25", "Mt 1:5"] },
+
+  { id: "rute-e-noemi", n: 7, testament: "at", title: "Rute e Noemi", tagline: "A força da lealdade",
+    question: "O que leva uma jovem viúva estrangeira a deixar tudo por uma sogra que nada tinha a oferecer?",
+    ref: "Rt 1-4", key: "Rt 1:16",
+    themes: ["Amor", "Providência", "Recomeço"],
+    people: ["rute"],
+    story: [
+      "Na época dos juízes, uma fome levou Elimeleque, sua mulher Noemi e os dois filhos de Belém para Moabe. Lá, os filhos se casaram com moabitas, Orfa e Rute. Em pouco tempo, os três homens morreram ({{Rt 1:1-5}}). Noemi ficou sozinha numa terra estranha.",
+      "Ao saber que havia comida em Judá, Noemi decidiu voltar e pediu às noras que ficassem com suas famílias. Orfa se despediu chorando. Rute se agarrou à sogra e fez uma promessa.",
+      "{{q:Rt 1:16-17}}",
+      "Em Belém, Rute foi colher as espigas que sobravam nos campos. Sem saber, entrou na plantação de Boaz, um parente de Elimeleque. Ele a tratou com bondade e a abençoou por ter buscado refúgio sob as asas do Senhor ({{Rt 2:12}}). Noemi percebeu que Boaz era um dos resgatadores da família ({{Rt 2:20}}).",
+      "Boaz assumiu o compromisso, casou-se com Rute e eles tiveram um filho, Obede. As vizinhas celebraram com Noemi, que voltou a ter esperança ({{Rt 4:14}}). Obede seria o avô do rei Davi ({{Rt 4:17}})."
+    ],
+    world: [
+      "Moabitas e israelitas tinham uma história de inimizade. A Lei chegava a impedir moabitas de entrar na assembleia do Senhor ({{Dt 23:3}}). Por isso, a presença de Rute em Belém era delicada.",
+      "Viúvas sem filhos ficavam muito vulneráveis. A Lei mandava deixar as sobras da colheita para os pobres, os estrangeiros e as viúvas ({{Lv 19:9-10}}). Ela também previa o resgatador, um parente próximo que comprava de volta a terra da família e protegia seus membros ({{Lv 25:25}}).",
+      "A época dos juízes foi marcada por instabilidade e infidelidade. Em contraste, o livro de Rute mostra pessoas comuns vivendo com lealdade e bondade."
+    ],
+    meaning: [
+      "A palavra hebraica *hesed* atravessa o livro. Ela significa amor leal, bondade que vai além da obrigação. Rute demonstra *hesed* a Noemi, Boaz demonstra *hesed* a Rute, e por trás de tudo está o *hesed* de Deus.",
+      "Deus quase não fala neste livro, mas age em cada detalhe. O campo escolhido por acaso, a generosidade de Boaz e o nascimento de Obede mostram uma providência discreta e cuidadosa. A amargura de Noemi se transforma em alegria.",
+      "Rute é estrangeira e, mesmo assim, entra na história da salvação. O livro mostra que a fé e a lealdade importam mais do que a origem. De Moabe, o povo de quem Israel desconfiava, veio a bisavó do maior rei de Israel."
+    ],
+    jesus: "Rute aparece na genealogia de Jesus ({{Mt 1:5}}). Boaz, o resgatador que acolhe a estrangeira, é visto por muitos cristãos como figura de Cristo, que nos resgata ({{Ef 1:7}}).",
+    related: ["Mt 1:5", "Lv 25:25", "Ef 1:7"] },
+
+  { id: "davi-e-golias", n: 8, testament: "at", title: "Davi e Golias", tagline: "Coragem diante dos gigantes",
+    question: "O que leva um jovem pastor a enfrentar o guerreiro que todo um exército temia?",
+    ref: "1Sm 17", key: "1Sm 17:45",
+    themes: ["Coragem", "Fé"],
+    people: ["davi"],
+    story: [
+      "Os exércitos de Israel e dos filisteus estavam frente a frente no vale de Elá. Todos os dias, um guerreiro filisteu de Gate chamado Golias saía para desafiar Israel ({{1Sm 17:4}}). Ele usava armadura de bronze e propunha resolver a guerra num combate entre dois homens. Saul e o exército ficaram apavorados ({{1Sm 17:11}}).",
+      "Davi, o filho mais novo de Jessé, chegou ao acampamento para levar comida aos irmãos. Ouviu o desafio e se indignou ao ver o Deus vivo sendo afrontado. Ofereceu-se para lutar. Saul duvidou, mas Davi contou como Deus o livrara do leão e do urso enquanto cuidava das ovelhas.",
+      "{{q:1Sm 17:37}}",
+      "Davi recusou a armadura do rei. Escolheu cinco pedras lisas no riacho e foi com sua atiradeira ({{1Sm 17:40}}). Golias zombou dele. Davi respondeu com firmeza.",
+      "{{q:1Sm 17:45}}",
+      "A primeira pedra acertou a testa do gigante, que caiu com o rosto no chão. Sem espada na mão, Davi venceu ({{1Sm 17:49-50}})."
+    ],
+    world: [
+      "Os filisteus eram um povo que chegou à costa de Canaã por volta do século 12 antes de Cristo, provavelmente vindo da região do mar Egeu. Viviam em cinco cidades, entre elas Gate, e dominavam a metalurgia do ferro, o que lhes dava vantagem militar ({{1Sm 13:19-20}}).",
+      "O combate entre representantes era conhecido no mundo antigo. Dois campeões lutavam, e o resultado decidia a sorte dos exércitos. Também tinha sentido religioso: a vitória mostrava qual deus era mais forte.",
+      "A atiradeira era uma arma séria, usada por soldados treinados ({{Jz 20:16}}). As pedras podiam atingir grande velocidade e precisão. A altura de Golias varia entre os manuscritos antigos; a NVI segue o texto hebraico tradicional."
+    ],
+    meaning: [
+      "O texto insiste que a vitória não veio da força de Davi. Ele mesmo explica que a batalha é do Senhor ({{1Sm 17:47}}). Sua coragem nasce da memória do que Deus já tinha feito e da certeza de quem Deus é.",
+      "Coragem não é o mesmo que imprudência. Davi não age por impulso nem para ganhar fama. Ele se baseia em experiências reais com Deus e usa as habilidades que já conhecia. Recusar a armadura de Saul foi um ato de sabedoria, e não de descuido.",
+      "Muitos leem esta história como modelo para enfrentar os próprios gigantes. Outros intérpretes lembram que o centro do relato é Deus defendendo o seu nome, e que o leitor se parece mais com o exército assustado que é salvo por outro. As duas leituras se completam."
+    ],
+    jesus: "Como Davi, Jesus enfrentou sozinho o inimigo que ninguém podia vencer e trouxe vitória para o seu povo. Na cruz, ele triunfou sobre os poderes do mal ({{Cl 2:15}}).",
+    related: ["1Sm 17:47", "Sl 27:1", "Hb 11:32-34"] },
+
+  { id: "davi-e-bate-seba", n: 9, testament: "at", title: "Davi e Bate-Seba", tagline: "Pecado e arrependimento",
+    question: "Como o homem segundo o coração de Deus caiu tão fundo, e o que aconteceu depois?",
+    ref: "2Sm 11-12", key: "2Sm 12:13",
+    themes: ["Arrependimento", "Perdão", "Misericórdia"],
+    people: ["davi"],
+    story: [
+      "Era primavera, época em que os reis saíam para a guerra. Mas Davi ficou em Jerusalém ({{2Sm 11:1}}). Uma tarde, do terraço do palácio, viu uma mulher muito bonita tomando banho. Era Bate-Seba, mulher de Urias, um de seus soldados. Davi mandou trazê-la e se deitou com ela ({{2Sm 11:2-4}}).",
+      "Ela engravidou. Davi tentou esconder o pecado chamando Urias da guerra para casa, mas o soldado leal se recusou a descansar enquanto seus companheiros lutavam. Então Davi mandou colocá-lo na frente mais perigosa da batalha, e Urias morreu ({{2Sm 11:14-17}}). O que Davi fez desagradou ao Senhor ({{2Sm 11:27}}).",
+      "Deus enviou o profeta Natã. Ele contou a história de um rico que roubou a única ovelha de um pobre. Davi se enfureceu e disse que aquele homem merecia morrer. Natã respondeu na hora.",
+      "{{q:2Sm 12:7}}",
+      "Davi não se defendeu nem culpou ninguém.",
+      "{{q:2Sm 12:13}}",
+      "O perdão veio, mas as consequências também. O filho nascido daquela união morreu, e a família de Davi viveu anos de conflito ({{2Sm 12:10}}; {{2Sm 12:18}})."
+    ],
+    world: [
+      "No antigo Oriente Próximo, os reis eram vistos muitas vezes como acima da lei. Em Israel era diferente: o rei também estava debaixo da Lei de Deus ({{Dt 17:18-20}}). Por isso um profeta podia confrontar o rei em nome do Senhor.",
+      "Urias era hitita, um estrangeiro que servia fielmente a Israel e aparece entre os guerreiros de elite de Davi ({{2Sm 23:39}}). Sua lealdade contrasta com a traição do rei.",
+      "Em sociedades patriarcais, uma mulher convocada pelo rei tinha pouca possibilidade de recusar. Por isso, muitos intérpretes destacam que a responsabilidade recai sobre Davi, e é a ele que Natã confronta."
+    ],
+    meaning: [
+      "A Bíblia não esconde os pecados dos seus heróis. Davi começa com um olhar, passa ao adultério, à mentira e ao assassinato. Um pecado escondido gerou outro maior. A história mostra como o poder sem prestação de contas corrompe. Mesmo o homem segundo o coração de Deus precisava de alguém que o confrontasse com a verdade.",
+      "O ponto de virada é o arrependimento. Natã usou uma parábola para que Davi visse a si mesmo. O salmo 51, que a tradição liga a este episódio, mostra um coração quebrantado que pede renovação.",
+      "{{q:Sl 51:10}}",
+      "O perdão de Deus é real e imediato, mas não apaga todas as consequências. A graça restaura a relação com Deus, enquanto as feridas causadas aos outros pedem tempo e cuidado."
+    ],
+    jesus: "A genealogia de Jesus lembra este episódio ao mencionar a mulher de Urias ({{Mt 1:6}}). Da linhagem de um rei que pecou e foi perdoado, veio o Salvador que perdoa pecadores.",
+    related: ["Sl 51:1-4", "Sl 32:5", "1Jo 1:9"] },
+
+  { id: "elias-no-carmelo", n: 10, testament: "at", title: "Elias no monte Carmelo", tagline: "A fidelidade",
+    question: "O que aconteceu quando um profeta sozinho desafiou centenas de profetas de Baal?",
+    ref: "1Rs 18", key: "1Rs 18:21",
+    themes: ["Fé", "Coragem", "Obediência"],
+    people: ["elias"],
+    story: [
+      "Israel vivia uma seca de três anos. O rei Acabe e a rainha Jezabel tinham levado o povo a adorar Baal. Elias, profeta do Senhor, propôs um encontro no monte Carmelo com os quatrocentos e cinquenta profetas de Baal e os quatrocentos de Aserá ({{1Rs 18:19}}).",
+      "Diante de todo o povo, Elias lançou o desafio.",
+      "{{q:1Rs 18:21}}",
+      "A prova seria simples. Dois altares, dois novilhos, e nenhum fogo. O deus que respondesse com fogo seria o Deus verdadeiro. Os profetas de Baal clamaram da manhã ao meio-dia, dançaram ao redor do altar e se feriram. Não houve resposta ({{1Rs 18:26-29}}).",
+      "Elias reconstruiu o altar do Senhor com doze pedras e mandou encharcar tudo com água três vezes. Então fez uma oração curta, pedindo que o povo soubesse que o Senhor é Deus ({{1Rs 18:36-37}}).",
+      "{{q:1Rs 18:38-39}}",
+      "Pouco depois, Elias se inclinou em oração no alto do monte. Na sétima vez que o servo foi olhar o mar, surgiu uma nuvem pequena, e veio uma chuva forte ({{1Rs 18:44-45}})."
+    ],
+    world: [
+      "Baal era o deus cananeu da tempestade e da fertilidade. Os povos acreditavam que ele trazia a chuva e garantia as colheitas. Uma seca de três anos era, por isso, um ataque direto à fama de Baal. O fogo do céu também era associado a ele, o que torna o desafio ainda mais ousado.",
+      "Jezabel era filha do rei de Sidom ({{1Rs 16:31}}) e trouxe o culto de Baal para Israel com apoio oficial, perseguindo os profetas do Senhor ({{1Rs 18:4}}).",
+      "O monte Carmelo fica perto da costa do Mediterrâneo, na fronteira entre Israel e a Fenícia. A região é fértil e era considerada um lugar sagrado por vários povos."
+    ],
+    meaning: [
+      "O problema do povo não era negar Deus, mas tentar servir a dois senhores. Elias exige uma decisão. A fidelidade a Deus não combina com um coração dividido. O silêncio do povo diante da pergunta de Elias mostra como era difícil sair do meio-termo.",
+      "O contraste entre as orações é marcante. Os profetas de Baal fazem barulho, se esforçam e se ferem. Elias ora com poucas palavras, confiando em quem ouve. A força da oração não está no esforço humano, mas no Deus a quem ela se dirige ({{Tg 5:17-18}}).",
+      "Logo depois desta vitória, Elias foge de Jezabel e pede para morrer ({{1Rs 19:3-4}}). Deus cuida dele com pão, água e descanso. Até os servos mais corajosos se cansam, e Deus é paciente com eles."
+    ],
+    jesus: "No monte da transfiguração, Elias aparece conversando com Jesus ({{Mt 17:3}}), e a voz do Pai manda ouvir o Filho ({{Mt 17:5}}).",
+    related: ["Tg 5:17-18", "1Rs 19:11-12", "Js 24:15"] },
+
+  { id: "jo", n: 11, testament: "at", title: "Jó", tagline: "A fé diante do sofrimento",
+    question: "Por que um homem justo perde tudo, e onde está Deus no meio da dor?",
+    ref: "Jó 1-42", key: "Jó 1:21",
+    themes: ["Sofrimento", "Fé", "Esperança"],
+    people: ["jo"],
+    story: [
+      "Na terra de Uz vivia Jó, um homem íntegro e justo, que temia a Deus ({{Jó 1:1}}). Era rico, tinha dez filhos e era respeitado. Numa cena no céu, Satanás insinuou que Jó só servia a Deus por causa das bênçãos ({{Jó 1:9-11}}). Deus permitiu que ele fosse provado.",
+      "Num único dia, Jó perdeu seus rebanhos, seus servos e todos os filhos. Ele rasgou o manto, raspou a cabeça e se prostrou.",
+      "{{q:Jó 1:21}}",
+      "Depois veio a doença, com feridas da cabeça aos pés. Três amigos vieram consolá-lo e ficaram sete dias em silêncio. Quando começaram a falar, insistiram que Jó devia ter pecado. Jó protestou sua inocência, clamou, chorou e pediu uma resposta de Deus. No meio da dor, afirmou uma esperança.",
+      "{{q:Jó 19:25}}",
+      "Por fim, o Senhor respondeu do meio da tempestade ({{Jó 38:1}}). Não explicou o motivo do sofrimento, mas mostrou a grandeza da criação. Jó se humilhou e disse que agora o via com os próprios olhos ({{Jó 42:5}}). Deus repreendeu os amigos, e depois que Jó orou por eles, restaurou sua vida ({{Jó 42:7-10}})."
+    ],
+    world: [
+      "O livro de Jó pertence à literatura de sabedoria, como Provérbios e Eclesiastes. Grande parte dele é poesia, com longos discursos. Outros povos antigos também tinham textos sobre o sofrimento do justo, mas nenhum com a profundidade de Jó.",
+      "A época e o lugar da história são incertos. A terra de Uz pode ter ficado na região de Edom ou no norte da Arábia. Jó oferece sacrifícios ele mesmo, sem templo nem sacerdotes, o que leva muitos a situá-lo no tempo dos patriarcas. A data em que o livro foi escrito também é debatida.",
+      "Os amigos representam a sabedoria comum da época: Deus abençoa os bons e castiga os maus. O livro questiona essa explicação simples."
+    ],
+    meaning: [
+      "Jó não recebe a explicação da cena no céu. O leitor sabe mais do que ele. A mensagem não é que todo sofrimento tem uma razão visível, mas que Deus continua presente e soberano mesmo quando não explica.",
+      "O livro dá permissão para o lamento. Jó reclama, discute e questiona, e no final Deus diz que ele falou o que é certo, ao contrário dos amigos ({{Jó 42:7}}). A fé verdadeira pode ser honesta diante de Deus. Os amigos erraram ao transformar a dor de Jó em acusação.",
+      "A restauração do final não apaga as perdas, mas mostra que Deus não abandonou Jó. Tiago lembra sua perseverança e conclui que o Senhor é cheio de compaixão e misericórdia ({{Tg 5:11}})."
+    ],
+    jesus: "Jó desejou alguém que servisse de árbitro entre ele e Deus ({{Jó 9:33}}). Os cristãos veem esse desejo cumprido em Jesus, o único mediador ({{1Tm 2:5}}), o justo que sofreu sem culpa.",
+    related: ["Tg 5:11", "Rm 8:18", "2Co 4:17"] },
+
+  { id: "ester", n: 12, testament: "at", title: "Ester", tagline: "Coragem para fazer a diferença",
+    question: "O que uma rainha arrisca quando decide falar para salvar o seu povo?",
+    ref: "Et 4-7", key: "Et 4:14",
+    themes: ["Coragem", "Providência", "Libertação"],
+    people: ["ester"],
+    story: [
+      "Ester era uma jovem judia que vivia no exílio, criada pelo primo Mardoqueu. Tornou-se rainha do império persa, sem revelar sua origem. Hamã, o homem mais poderoso depois do rei, odiava Mardoqueu porque ele não se curvava diante dele. Por isso tramou exterminar todos os judeus do império ({{Et 3:6}}) e conseguiu um decreto do rei Xerxes.",
+      "Mardoqueu pediu que Ester intercedesse. Ela explicou o risco: quem entrasse sem ser chamado diante do rei podia ser morto ({{Et 4:11}}). Mardoqueu respondeu com palavras que mudaram tudo.",
+      "{{q:Et 4:14}}",
+      "Ester pediu que todos os judeus de Susã jejuassem por ela durante três dias. Depois tomou sua decisão.",
+      "{{q:Et 4:16}}",
+      "No terceiro dia, ela se apresentou. O rei estendeu o cetro de ouro ({{Et 5:2}}). Com sabedoria, Ester convidou o rei e Hamã para dois banquetes. No segundo, revelou que era judia e denunciou o plano de Hamã ({{Et 7:3-6}}). Hamã foi executado, e os judeus receberam o direito de se defender."
+    ],
+    world: [
+      "A história se passa no império persa, que ia da Índia até a Etiópia ({{Et 1:1}}). Muitos judeus continuavam espalhados pelo império depois do exílio na Babilônia. Susã era uma das capitais reais.",
+      "Xerxes reinou de cerca de 486 a 465 antes de Cristo. Historiadores gregos o descrevem como impulsivo, o que combina com o retrato do livro. A corte persa tinha regras rígidas de acesso ao rei, e um decreto real com o selo do rei não podia ser revogado ({{Et 8:8}}). Mardoqueu ficava junto à porta do palácio, onde circulavam os oficiais da corte ({{Et 2:21}}).",
+      "Os judeus celebram até hoje a festa de Purim, que relembra esta libertação ({{Et 9:26-28}})."
+    ],
+    meaning: [
+      "O livro de Ester é o único da Bíblia que não menciona o nome de Deus. Mesmo assim, a sua presença é sentida em cada coincidência: a escolha de Ester, uma noite de insônia do rei, o momento certo de cada passo. Deus age por trás dos acontecimentos.",
+      "A coragem de Ester não foi falta de medo. Ela hesitou, pediu oração e jejum, e só então agiu. Sua decisão combina fé, prudência e disposição para arriscar a própria vida pelo bem dos outros.",
+      "A frase de Mardoqueu sugere que a posição de cada pessoa pode ter um propósito. Deus pode usar o lugar onde alguém está para abençoar muitos, e o silêncio diante da injustiça também é uma escolha."
+    ],
+    jesus: "Ester arriscou a vida para interceder pelo seu povo diante do rei. Jesus deu a sua vida e vive sempre para interceder pelos seus ({{Hb 7:25}}).",
+    related: ["Et 9:26-28", "Pv 21:1", "Rm 8:28"] },
+
+  { id: "daniel-na-cova-dos-leoes", n: 13, testament: "at", title: "Daniel na cova dos leões", tagline: "Integridade",
+    question: "O que fazer quando a fidelidade a Deus se torna crime?",
+    ref: "Dn 6", key: "Dn 6:10",
+    themes: ["Integridade", "Fé", "Coragem"],
+    people: ["daniel"],
+    story: [
+      "Daniel servia como um dos principais administradores do rei Dario. Era tão competente que o rei pensava em colocá-lo sobre todo o reino. Os outros oficiais ficaram com inveja e procuraram motivos para acusá-lo, mas não acharam nada ({{Dn 6:4}}). Concluíram que só poderiam pegá-lo pela fé dele ({{Dn 6:5}}).",
+      "Eles convenceram o rei a assinar um decreto: durante trinta dias, ninguém poderia orar a nenhum deus ou homem, a não ser ao rei. Quem desobedecesse seria jogado na cova dos leões ({{Dn 6:7}}). Daniel soube da lei e fez o que sempre fazia.",
+      "{{q:Dn 6:10}}",
+      "Os acusadores o flagraram orando. O rei ficou angustiado e tentou salvá-lo até o pôr do sol, mas a lei não podia ser revogada. Daniel foi lançado na cova, e o rei disse que o Deus dele o livrasse ({{Dn 6:16}}). A entrada foi fechada com uma pedra e selada ({{Dn 6:17}}).",
+      "O rei passou a noite sem comer nem dormir. De madrugada, correu até a cova e chamou Daniel.",
+      "{{q:Dn 6:22}}"
+    ],
+    world: [
+      "A história se passa depois da queda da Babilônia, quando o império medo-persa assumiu o controle ({{Dn 5:30-31}}). A identidade de Dario, o medo, é debatida entre os historiadores, pois ele não aparece com esse nome em outras fontes. Há várias propostas, mas nenhuma é consenso.",
+      "Os reis persas mantinham leões em reservas e às vezes os usavam como forma de execução. A ideia de que a lei dos medos e persas não podia ser revogada também aparece em Ester ({{Et 8:8}}).",
+      "Os judeus no exílio oravam voltados para Jerusalém, seguindo a oração de Salomão na dedicação do templo ({{1Rs 8:48-49}})."
+    ],
+    meaning: [
+      "A integridade de Daniel aparece antes da cova. Seus inimigos não encontraram nele desonestidade nem negligência. Sua fé era visível no trabalho bem feito e no caráter.",
+      "Daniel não muda a sua rotina para provocar nem para se esconder. Ele continua orando como antes, com as janelas abertas. A fidelidade dele é constante, e não uma reação de momento. Sua oração também inclui gratidão, mesmo diante da ameaça.",
+      "O livramento de Daniel não é garantia de que os fiéis nunca sofrerão. Outros textos mostram servos de Deus que morreram pela fé ({{Hb 11:36-38}}). Mas a história afirma que Deus vê, é soberano sobre os reis e honra quem lhe é fiel. O próprio Dario termina proclamando que o Deus de Daniel é o Deus vivo ({{Dn 6:26}})."
+    ],
+    jesus: "Como Daniel, Jesus foi condenado sem culpa por inimigos invejosos, e seu túmulo também foi fechado com uma pedra selada ({{Mt 27:66}}). Mas a pedra não pôde segurá-lo.",
+    related: ["Hb 11:33", "Sl 55:17", "At 5:29"] },
+
+  { id: "os-tres-jovens-na-fornalha", n: 14, testament: "at", title: "Os três jovens na fornalha", tagline: "Convicção inabalável",
+    question: "Quem era o quarto homem que andava no meio do fogo?",
+    ref: "Dn 3", key: "Dn 3:17-18",
+    themes: ["Coragem", "Fé", "Integridade"],
+    people: [],
+    story: [
+      "O rei Nabucodonosor mandou fazer uma imagem de ouro de vinte e sete metros de altura na planície de Dura ({{Dn 3:1}}). Ao som dos instrumentos, todos deveriam se prostrar e adorá-la. Quem se recusasse seria lançado numa fornalha em chamas ({{Dn 3:6}}).",
+      "Três jovens judeus, Sadraque, Mesaque e Abede-Nego, servos do rei e amigos de Daniel, permaneceram de pé. Foram denunciados. Furioso, o rei lhes deu uma última chance. A resposta deles ficou para a história.",
+      "{{q:Dn 3:17-18}}",
+      "O rei mandou aquecer a fornalha sete vezes mais. O calor era tanto que matou os soldados que os jogaram lá dentro ({{Dn 3:19-22}}). Então Nabucodonosor se levantou assustado.",
+      "{{q:Dn 3:25}}",
+      "Os três saíram do fogo sem nenhum fio de cabelo chamuscado e sem cheiro de fumaça ({{Dn 3:27}}). O rei louvou o Deus deles, que enviou o seu anjo e livrou os seus servos ({{Dn 3:28}})."
+    ],
+    world: [
+      "Nabucodonosor foi o mais poderoso rei da Babilônia e conquistou Jerusalém no início do século 6 antes de Cristo. Ele levou jovens nobres judeus para servir na corte ({{Dn 1:3-7}}). Eles receberam nomes babilônicos, ligados aos deuses locais. Os nomes hebraicos dos três eram Hananias, Misael e Azarias ({{Dn 1:6-7}}).",
+      "Estátuas gigantes eram usadas pelos impérios antigos para mostrar poder e unir povos diferentes sob um único culto. Prostrar-se diante da imagem era um ato religioso e também político, uma demonstração de lealdade ao império.",
+      "As fornalhas da Babilônia eram usadas para cozer tijolos e fundir metais. O local da planície de Dura é incerto."
+    ],
+    meaning: [
+      "A força da resposta dos jovens está no *mas, se ele não nos livrar*. A fé deles não dependia do resultado. Eles confiavam no poder de Deus e, ao mesmo tempo, estavam decididos a ser fiéis mesmo sem livramento. Isso é convicção.",
+      "Eles também não foram arrogantes. Responderam com respeito, continuaram servindo ao rei em tudo o que era justo e recusaram apenas o que feria a adoração ao único Deus.",
+      "A identidade do quarto homem é discutida. O próprio texto fala de um anjo enviado por Deus ({{Dn 3:28}}). Muitos intérpretes cristãos, desde a Antiguidade, veem ali uma aparição do Filho de Deus antes da encarnação; outros preferem entender um anjo. Em ambas as leituras, a mensagem é a mesma: Deus esteve com eles no meio do fogo, e não apenas depois."
+    ],
+    jesus: "Deus prometeu estar com o seu povo quando passasse pelo fogo ({{Is 43:2}}). Em Jesus, essa presença ganhou nome: ele promete estar com os seus todos os dias ({{Mt 28:20}}).",
+    related: ["Is 43:2", "Hb 11:34", "At 5:29", "1Pe 1:7"] },
+
+  { id: "jonas-e-o-grande-peixe", n: 15, testament: "at", title: "Jonas e o grande peixe", tagline: "Segundas chances",
+    question: "Por que um profeta preferiu ser jogado ao mar a ver seus inimigos perdoados?",
+    ref: "Jn 1-4", key: "Jn 4:2",
+    themes: ["Misericórdia", "Recomeço", "Obediência"],
+    people: ["jonas"],
+    story: [
+      "Deus mandou Jonas pregar em Nínive, a grande cidade cuja maldade tinha chegado à sua presença. Jonas fugiu na direção oposta e embarcou para Társis ({{Jn 1:2-3}}). O Senhor mandou uma tempestade tão forte que o barco quase se partiu. Jonas confessou que era a causa e pediu que o jogassem ao mar ({{Jn 1:12}}).",
+      "{{q:Jn 1:17}}",
+      "Dentro do peixe, Jonas orou e terminou sua oração afirmando que a salvação vem do Senhor ({{Jn 2:9}}). O peixe o vomitou em terra firme. Deus falou com ele pela segunda vez, e desta vez Jonas foi.",
+      "A mensagem foi curta: em quarenta dias Nínive seria destruída ({{Jn 3:4}}). Para surpresa de todos, a cidade inteira se arrependeu, do rei ao mais humilde ({{Jn 3:5-6}}). E Deus não a destruiu ({{Jn 3:10}}).",
+      "Jonas ficou furioso. Então revelou o verdadeiro motivo da sua fuga.",
+      "{{q:Jn 4:2}}",
+      "Deus deu a Jonas uma planta para fazer sombra e depois a fez secar. Jonas se lamentou pela planta. Deus respondeu que, se ele tinha pena de uma planta, Deus tinha ainda mais motivo para se compadecer de uma cidade cheia de gente ({{Jn 4:10-11}})."
+    ],
+    world: [
+      "Nínive era uma das grandes cidades da Assíria, às margens do rio Tigre. Os assírios eram conhecidos pela crueldade nas guerras e se tornariam o império que destruiu o reino de Israel em 722 antes de Cristo ({{2Rs 17:6}}). Para um israelita, Nínive era o inimigo por excelência.",
+      "Társis ficava muito a oeste, provavelmente na costa da Espanha. Era o ponto mais distante que se podia alcançar pelo mar. Jope era o porto de Israel no Mediterrâneo.",
+      "Jonas também aparece em {{2Rs 14:25}}, profetizando no tempo do rei Jeroboão II, no século 8 antes de Cristo. Os intérpretes divergem sobre o gênero do livro: muitos o leem como relato histórico, outros como narrativa didática com um propósito profético."
+    ],
+    meaning: [
+      "O grande peixe é a parte mais famosa, mas não é o centro da história. O verdadeiro tema é a misericórdia de Deus e a dificuldade de Jonas em aceitá-la para os seus inimigos. Jonas não fugiu por medo, mas porque sabia que Deus é compassivo.",
+      "O livro mostra um contraste curioso. Os marinheiros pagãos e os ninivitas respondem a Deus com mais prontidão do que o profeta. Jonas recebeu uma segunda chance, mas tem dificuldade de aceitar que os outros também a recebam.",
+      "O livro termina com uma pergunta de Deus que fica sem resposta de Jonas. O final aberto deixa o leitor diante do mesmo desafio: aprender a ver as pessoas como Deus as vê. O amor de Deus alcança até aqueles que consideramos inimigos ({{Mt 5:44-45}})."
+    ],
+    jesus: "Jesus comparou os três dias de Jonas no peixe aos três dias que ele passaria no coração da terra, e disse que ali estava alguém maior do que Jonas ({{Mt 12:40-41}}).",
+    related: ["Mt 12:40-41", "Lc 15:7", "Mq 7:18", "2Pe 3:9"] }
+);
+
+/* Histórias que Transformam — Novo Testamento. Citações bíblicas vêm da NVI pelas referências. */
+DATA.stories = DATA.stories || [];
+DATA.stories.push(
+  { id: "nascimento-jesus", n: 16, testament: "nt", title: "O nascimento de Jesus", tagline: "Deus conosco",
+    question: "Por que o Rei prometido nasceu longe de qualquer palácio, numa manjedoura?",
+    ref: "Lc 2:1-20", key: "Lc 2:10-11",
+    themes: ["Identidade de Jesus", "Esperança", "Providência"],
+    people: ["jesus", "maria", "jose"],
+    story: [
+      "Um decreto do imperador obriga todos a se registrarem, e José sai de Nazaré com Maria, que está grávida, rumo a Belém, a cidade de Davi ({{Lc 2:1-5}}). Antes disso, um anjo já havia dito a José em sonho que o menino vinha do Espírito Santo e que se chamaria Jesus, porque salvaria o seu povo dos seus pecados ({{Mt 1:20-21}}).",
+      "Em Belém não há lugar para eles. O bebê nasce, é envolto em panos e colocado numa manjedoura ({{Lc 2:6-7}}). Naquela mesma noite, pastores que vigiam seus rebanhos recebem a visita de um anjo, cercado pela glória do Senhor.",
+      "{{q:Lc 2:10-11}}",
+      "Os pastores correm até Belém, encontram tudo como o anjo disse e voltam louvando a Deus ({{Lc 2:15-20}}). Mateus conta outra parte da história: magos vindos do Oriente seguem uma estrela, adoram o menino e oferecem ouro, incenso e mirra ({{Mt 2:9-11}}). O rei Herodes, com medo de perder o trono, tenta matar a criança, e a família foge para o Egito ({{Mt 2:13-15}}).",
+      "{{q:Mt 1:23}}"
+    ],
+    world: [
+      "A Judeia vivia sob o domínio de Roma. Augusto era o imperador, e Herodes, o Grande, governava como rei aliado dos romanos, famoso por suas grandes construções e por sua desconfiança violenta. Como Herodes morreu por volta de 4 a.C., muitos estudiosos situam o nascimento de Jesus entre 6 e 4 a.C. A data exata e os detalhes do recenseamento citado por Lucas ainda são debatidos.",
+      "A manjedoura era o cocho onde os animais comiam. Os pastores trabalhavam ao ar livre e, segundo muitos historiadores, tinham pouco prestígio social. Os magos provavelmente eram estudiosos dos astros, vindos talvez da Pérsia ou da Babilônia. O texto não diz quantos eram; a ideia de três vem dos três presentes."
+    ],
+    meaning: [
+      "Mateus e Lucas apresentam o nascimento de Jesus como o cumprimento das promessas feitas a Israel. Ele é o filho de Davi esperado ({{Is 9:6-7}}) e o Emanuel anunciado por Isaías ({{Is 7:14}}). O nome Jesus significa *o Senhor salva*.",
+      "O contraste chama a atenção. O imperador ordena, mas é Deus quem conduz a história. O Salvador não nasce entre os poderosos, e os primeiros a ouvir a notícia são pastores e estrangeiros. O Evangelho de João resume esse mistério dizendo que a Palavra se fez carne e viveu entre nós ({{Jo 1:14}}).",
+      "A fé cristã chama esse acontecimento de *encarnação*: Deus assume a vida humana. As tradições cristãs concordam no essencial, embora deem ênfases diferentes a temas como a virgindade de Maria. Para todas elas, o Natal celebra a mesma boa notícia: Deus veio morar no meio do seu povo."
+    ],
+    jesus: "Jesus é o Deus que se aproxima. Ele vem como Salvador para todo o povo ({{Lc 2:11}}) e se faz pequeno para estar conosco ({{Fp 2:6-7}}).",
+    related: ["Mt 1:18-25", "Mt 2:1-12", "Is 9:6-7", "Jo 1:14"] },
+
+  { id: "tentacao-deserto", n: 17, testament: "nt", title: "Jesus é tentado no deserto", tagline: "Vencendo a tentação",
+    question: "Como Jesus venceu o diabo depois de quarenta dias sem comer?",
+    ref: "Mt 4:1-11", key: "Mt 4:4",
+    themes: ["Obediência", "Identidade de Jesus", "Fé"],
+    people: ["jesus"],
+    story: [
+      "Logo depois de ser batizado e de ouvir a voz do Pai chamando-o de Filho amado ({{Mt 3:16-17}}), Jesus é levado pelo Espírito ao deserto. Ali ele jejua quarenta dias e quarenta noites e, no fim, tem fome ({{Mt 4:1-2}}).",
+      "É nesse momento de fraqueza que o tentador se aproxima. Ele começa com uma provocação: se Jesus é mesmo o Filho de Deus, que mande as pedras se transformarem em pães ({{Mt 4:3}}). A fome é real, e o poder também. Mas Jesus não discute nem se explica. Ele responde com as Escrituras.",
+      "{{q:Mt 4:4}}",
+      "Depois, o diabo o leva ao ponto mais alto do templo e o desafia a se jogar, citando ele mesmo um salmo. Jesus responde que não se deve pôr Deus à prova ({{Mt 4:5-7}}). Por fim, mostra todos os reinos do mundo e oferece tudo em troca de adoração.",
+      "{{q:Mt 4:10}}",
+      "O diabo vai embora, e anjos vêm servir a Jesus ({{Mt 4:11}}). A cada ataque, ele permanece firme na palavra de Deus e na confiança no Pai."
+    ],
+    world: [
+      "O deserto da Judeia fica entre Jerusalém e o mar Morto. É uma região de pedras, calor intenso de dia e frio à noite, com pouquíssima água. Para o povo de Israel, o deserto lembrava os quarenta anos depois da saída do Egito, um tempo de prova, de dependência de Deus e também de muitas quedas.",
+      "As três respostas de Jesus vêm do livro de Deuteronômio ({{Dt 8:3}}; {{Dt 6:16}}; {{Dt 6:13}}), justamente das palavras de Moisés ao povo no deserto. Os ouvintes judeus conheciam bem esses textos, que faziam parte da formação religiosa desde a infância. O pináculo do templo era provavelmente um ponto alto das muralhas, visível de longe."
+    ],
+    meaning: [
+      "Muitos intérpretes veem aqui um paralelo intencional. Israel foi provado no deserto e muitas vezes falhou; Jesus, o Filho, é provado e permanece fiel. Paulo usa uma ideia parecida ao comparar Jesus com Adão ({{Rm 5:19}}).",
+      "As tentações têm um ponto em comum: usar o próprio poder para fugir do caminho do Pai. Pão sem obediência, milagre para chamar atenção, reino sem cruz. Jesus recusa os atalhos e escolhe a confiança. Ele vence não com uma demonstração de força, mas com a obediência simples de quem vive de toda palavra de Deus.",
+      "A Carta aos Hebreus diz que Jesus foi tentado como nós, porém sem pecado, e por isso pode se compadecer das nossas fraquezas ({{Hb 4:15}}). A história mostra que a palavra de Deus guardada no coração é uma arma real contra a tentação ({{Ef 6:17}})."
+    ],
+    jesus: "Jesus é o Filho fiel que vence onde outros caíram. Ele conhece a tentação por dentro e socorre quem é tentado ({{Hb 2:18}}).",
+    related: ["Lc 4:1-13", "Dt 8:2-3", "Hb 4:15", "1Co 10:13"] },
+
+  { id: "sermao-monte", n: 18, testament: "nt", title: "O Sermão do Monte", tagline: "Uma nova maneira de viver",
+    question: "Que discurso virou de cabeça para baixo a ideia de quem é feliz?",
+    ref: "Mt 5-7", key: "Mt 5:3",
+    themes: ["Amor", "Integridade", "Obediência"],
+    people: ["jesus"],
+    story: [
+      "As multidões seguem Jesus por toda a Galileia. Ele sobe a um monte, senta-se, como faziam os mestres, e começa a ensinar os discípulos ({{Mt 5:1-2}}). As primeiras palavras surpreendem.",
+      "{{q:Mt 5:3}}",
+      "Jesus chama de felizes os que choram, os humildes, os que têm fome de justiça, os misericordiosos e os perseguidos ({{Mt 5:4-10}}). Diz que seus seguidores são o sal da terra e a luz do mundo ({{Mt 5:13-14}}). Retoma a Lei e vai mais fundo: não basta não matar, é preciso tratar a raiva; não basta amar quem nos ama, é preciso amar os inimigos ({{Mt 5:21-22}}; {{Mt 5:43-44}}).",
+      "Ensina a dar, a orar e a jejuar em segredo, e ensina o Pai Nosso ({{Mt 6:9-13}}). Fala de não viver ansioso, porque o Pai cuida das aves e dos lírios ({{Mt 6:25-34}}), e resume tudo na chamada regra de ouro ({{Mt 7:12}}). No fim, conta a história de duas casas.",
+      "{{q:Mt 7:24}}",
+      "Quando ele termina, as multidões estão maravilhadas, porque Jesus ensina com autoridade, e não como os mestres da lei ({{Mt 7:28-29}})."
+    ],
+    world: [
+      "O lugar exato do sermão não é conhecido. Uma tradição antiga o situa numa colina perto de Cafarnaum, à beira do mar da Galileia, hoje chamada Monte das Bem-aventuranças. Lucas traz um ensino parecido num lugar plano ({{Lc 6:17-49}}), e muitos estudiosos pensam que os evangelistas reuniram ensinos que Jesus repetiu em várias ocasiões.",
+      "Os mestres judeus costumavam ensinar sentados. O povo ouvia os escribas citarem as opiniões de outros mestres; por isso causava espanto que Jesus falasse com autoridade própria. A maioria dos ouvintes era gente simples, camponeses e pescadores que viviam sob impostos pesados e sob o domínio romano. Para eles, ouvir que o Reino pertence aos pobres em espírito era uma notícia inesperada."
+    ],
+    meaning: [
+      "O Sermão do Monte descreve a vida no Reino dos céus. Jesus não veio abolir a Lei, mas cumpri-la ({{Mt 5:17}}). Ele leva a obediência do comportamento externo para o coração.",
+      "Os cristãos leem esse ensino de maneiras diferentes. Alguns o veem como um padrão tão alto que revela a necessidade da graça. Outros o entendem como o modo de vida que os discípulos devem praticar já, com a ajuda do Espírito Santo. Há ainda tradições que tomam literalmente ensinos como a não violência e a recusa de juramentos.",
+      "Em todas essas leituras, o sermão aponta para um Pai que vê em secreto e para uma justiça feita de misericórdia. A felicidade que Jesus anuncia não depende das circunstâncias, mas de pertencer ao Reino."
+    ],
+    jesus: "Jesus fala como quem tem autoridade sobre a própria Lei ({{Mt 7:29}}) e vive o que ensina, até perdoar os que o crucificam ({{Lc 23:34}}).",
+    related: ["Lc 6:20-49", "Mt 22:37-40", "Rm 12:14-21"] },
+
+  { id: "tempestade-acalmada", n: 19, testament: "nt", title: "Jesus acalma a tempestade", tagline: "Fé em meio ao medo",
+    question: "O que os discípulos descobriram quando o vento obedeceu a uma só palavra?",
+    ref: "Mc 4:35-41", key: "Mc 4:39-40",
+    themes: ["Fé", "Identidade de Jesus", "Coragem"],
+    people: ["jesus"],
+    story: [
+      "Depois de um dia inteiro ensinando à beira do mar, Jesus diz aos discípulos que passem para o outro lado. Eles o levam no barco do jeito que estava, e outros barcos os acompanham ({{Mc 4:35-36}}).",
+      "No meio da travessia, uma ventania forte levanta ondas que começam a encher o barco de água. Vários desses homens eram pescadores experientes, mas agora estão em pânico. E Jesus está na popa, dormindo sobre um travesseiro ({{Mc 4:37-38}}). Eles o acordam aos gritos, achando que vão morrer, e chegam a perguntar se o Mestre não se importa com eles. Jesus se levanta sem pressa, como quem acorda de um sono tranquilo.",
+      "{{q:Mc 4:39-40}}",
+      "O silêncio depois da tempestade assusta ainda mais do que as ondas. Os discípulos ficam apavorados e perguntam uns aos outros quem é aquele a quem até o vento e o mar obedecem ({{Mc 4:41}}). O medo do mar dá lugar a um temor diferente: o de estar diante de alguém muito maior do que imaginavam."
+    ],
+    world: [
+      "O mar da Galileia é, na verdade, um grande lago de água doce, com cerca de 21 km de comprimento. Ele fica mais de 200 metros abaixo do nível do mar e é cercado por montes. O ar frio que desce das colinas pode encontrar o ar quente do lago e provocar tempestades repentinas e violentas, conhecidas até hoje.",
+      "Os barcos de pesca da época eram de madeira, movidos a remo e vela, com espaço para um pequeno grupo. Em 1986, um barco desse período foi encontrado na margem do lago e dá uma boa ideia de como eram. Para os judeus, o mar também era símbolo do caos que só Deus pode dominar ({{Sl 89:9}})."
+    ],
+    meaning: [
+      "No Antigo Testamento, é o Senhor quem acalma a tempestade e leva os navegantes ao porto ({{Sl 107:28-30}}). Quando Jesus repreende o vento com uma palavra, Marcos convida o leitor a reconhecer nele o próprio poder de Deus.",
+      "A pergunta de Jesus aos discípulos não nega o perigo. O barco realmente estava enchendo de água. O problema era imaginar que Jesus não se importava. A fé, aqui, é confiar que ele está presente mesmo quando parece dormir.",
+      "Muitos cristãos, desde os primeiros séculos, viram no barco uma imagem da igreja atravessando as tempestades da história com Cristo a bordo. A história não promete uma vida sem ventanias, mas mostra quem tem a última palavra sobre elas. E lembra que a presença de Jesus vale mais do que a calmaria."
+    ],
+    jesus: "Jesus tem autoridade sobre a criação ({{Cl 1:16-17}}). Ele dorme em paz no meio da tempestade e oferece essa paz aos seus ({{Jo 14:27}}).",
+    related: ["Mt 8:23-27", "Sl 107:23-30", "Mt 14:22-33"] },
+
+  { id: "multiplicacao-paes", n: 20, testament: "nt", title: "A multiplicação dos pães", tagline: "Generosidade e provisão",
+    question: "Como cinco pães e dois peixinhos alimentaram uma multidão inteira?",
+    ref: "Jo 6:1-15", key: "Jo 6:11",
+    themes: ["Providência", "Identidade de Jesus", "Fé"],
+    people: ["jesus", "filipe", "andre"],
+    story: [
+      "Uma grande multidão segue Jesus até o outro lado do mar da Galileia, porque viu os sinais que ele fazia. Jesus sobe a um monte com os discípulos. A Páscoa está próxima ({{Jo 6:1-4}}).",
+      "Ao ver tanta gente chegando, Jesus pergunta a Filipe onde comprar pão para todos. Ele já sabe o que vai fazer, mas quer pôr o discípulo à prova. Filipe faz as contas: nem duzentos denários bastariam para cada um comer um pouco ({{Jo 6:5-7}}). André encontra uma solução tímida, um rapaz com cinco pães de cevada e dois peixinhos, e logo acrescenta que aquilo não é nada para tanta gente ({{Jo 6:8-9}}).",
+      "Jesus manda o povo se assentar na grama. Eram cerca de cinco mil homens ({{Jo 6:10}}).",
+      "{{q:Jo 6:11}}",
+      "Quando todos estão satisfeitos, os discípulos recolhem as sobras para que nada se perca e enchem doze cestos ({{Jo 6:12-13}}). O povo, entusiasmado, quer fazer de Jesus rei à força, mas ele se retira sozinho para o monte ({{Jo 6:14-15}})."
+    ],
+    world: [
+      "O pão de cevada era o alimento mais barato, comum entre os pobres, e os pães eram pequenos e achatados. Os peixinhos provavelmente eram peixes secos ou salgados, muito consumidos na região do lago. Um denário correspondia, em geral, ao pagamento de um dia de trabalho ({{Mt 20:2}}); duzentos denários eram quase o salário de um ano.",
+      "A proximidade da Páscoa lembrava a saída do Egito e o maná que Deus deu no deserto ({{Êx 16:15}}). Muitos judeus esperavam um profeta como Moisés ({{Dt 18:15}}) e um libertador que expulsasse os romanos. Por isso a multidão quis proclamar Jesus rei. Jesus, porém, recusa um reinado nascido do entusiasmo político e se retira."
+    ],
+    meaning: [
+      "João chama os milagres de *sinais*, porque apontam para algo maior. No dia seguinte, Jesus explica este sinal: ele mesmo é o pão da vida, que sacia uma fome mais profunda ({{Jo 6:35}}). O milagre ecoa o maná e também o milagre de Eliseu com pães de cevada ({{2Rs 4:42-44}}).",
+      "Muitos cristãos veem nas palavras de Jesus sobre comer o pão da vida ({{Jo 6:51}}) uma referência à Ceia do Senhor; outros as leem sobretudo como um chamado à fé. As tradições divergem nesse ponto.",
+      "A história também ensina sobre generosidade. Deus usa a pequena oferta de um rapaz para alimentar milhares, e ainda sobra. O pouco entregue nas mãos de Jesus não é desprezado. E o cuidado em recolher as sobras mostra que a abundância de Deus não combina com desperdício."
+    ],
+    jesus: "Jesus é o pão que desceu do céu ({{Jo 6:35}}). Ele cuida das necessidades do corpo e oferece vida que não acaba ({{Jo 6:51}}).",
+    related: ["Mc 6:30-44", "Êx 16:13-15", "2Rs 4:42-44", "Jo 6:35"] },
+
+  { id: "bom-samaritano", n: 21, testament: "nt", title: "O bom samaritano", tagline: "O verdadeiro amor ao próximo",
+    question: "Quem é o próximo que devo amar, segundo Jesus?",
+    ref: "Lc 10:25-37", key: "Lc 10:36-37",
+    themes: ["Amor", "Misericórdia", "Serviço"],
+    people: ["jesus"],
+    story: [
+      "Um perito na lei se levanta para pôr Jesus à prova e quer saber o que fazer para herdar a vida eterna. Jesus devolve a pergunta, e o homem responde bem: amar a Deus de todo o coração e amar o próximo como a si mesmo ({{Lc 10:25-28}}). Mas, querendo se justificar, ele pergunta quem é o seu próximo ({{Lc 10:29}}).",
+      "Em vez de dar uma definição, Jesus conta uma história. Um homem desce de Jerusalém para Jericó, cai nas mãos de assaltantes e fica caído, quase morto. Um sacerdote passa, vê e segue pelo outro lado. Um levita faz o mesmo ({{Lc 10:30-32}}).",
+      "Então chega um samaritano, justamente alguém de quem os judeus desconfiavam. Ele se enche de compaixão, cuida das feridas com óleo e vinho, coloca o homem sobre o seu animal e o leva a uma hospedaria. No dia seguinte, paga ao hospedeiro e promete cobrir qualquer outra despesa ({{Lc 10:33-35}}). Ele não conhece o ferido, não lhe deve nada e corre o risco de ser atacado na mesma estrada. Mesmo assim, para.",
+      "{{q:Lc 10:36-37}}"
+    ],
+    world: [
+      "A estrada de Jerusalém a Jericó tinha cerca de 27 km e descia mais de mil metros por um terreno deserto e cheio de curvas. Era conhecida pelos assaltos. Sacerdotes e levitas serviam no templo em turnos, e muitos moravam em Jericó.",
+      "Judeus e samaritanos tinham séculos de rivalidade. Os samaritanos adoravam no monte Gerizim, não em Jerusalém, e aceitavam apenas os cinco livros de Moisés. Alguns estudiosos sugerem que o sacerdote e o levita evitaram o homem por medo de se tornarem impuros ao tocar num possível cadáver ({{Lv 21:1}}), mas isso é uma hipótese. O óleo e o vinho eram remédios comuns na época."
+    ],
+    meaning: [
+      "O perito queria saber até onde vai a obrigação de amar. Jesus inverte a pergunta: em vez de definir quem merece ser amado, ele mostra quem agiu como próximo. O amor não pergunta pela origem de quem sofre.",
+      "O herói da história é alguém que os ouvintes consideravam errado em religião e em origem. Isso desafia qualquer preconceito. A misericórdia prática, que custa tempo, dinheiro e risco, vale mais do que a posição religiosa.",
+      "Desde os primeiros séculos, muitos cristãos, como Agostinho, leram a parábola também como uma imagem de Cristo, que encontra a humanidade ferida e paga pela sua cura. Essa leitura simbólica convive com o sentido direto do texto, que termina com uma ordem simples: ir e fazer o mesmo."
+    ],
+    jesus: "Jesus é o próximo que se aproxima de quem está caído. Ele resume a Lei no amor a Deus e ao próximo ({{Mt 22:37-40}}).",
+    related: ["Lv 19:18", "Mt 22:37-40", "1Jo 3:17-18"] },
+
+  { id: "filho-prodigo", n: 22, testament: "nt", title: "O filho pródigo", tagline: "O poder do perdão",
+    question: "Que pai corre ao encontro do filho que desperdiçou toda a herança?",
+    ref: "Lc 15:11-32", key: "Lc 15:20",
+    themes: ["Perdão", "Arrependimento", "Recomeço"],
+    people: ["jesus"],
+    story: [
+      "Publicanos e pecadores se aproximam para ouvir Jesus, e fariseus e mestres da lei reclamam que ele recebe pecadores e come com eles ({{Lc 15:1-2}}). Jesus responde com três parábolas. A última é a de um pai e seus dois filhos.",
+      "O filho mais novo pede a sua parte da herança, vai para uma terra distante e gasta tudo numa vida irresponsável. Vem a fome, e ele acaba cuidando de porcos, desejando comer a comida deles ({{Lc 15:12-16}}). Então cai em si e decide voltar, disposto a ser tratado como um empregado ({{Lc 15:17-19}}).",
+      "{{q:Lc 15:20}}",
+      "O pai nem deixa o filho terminar o discurso. Manda trazer a melhor roupa, um anel e sandálias, e prepara uma festa, porque o filho estava perdido e foi achado ({{Lc 15:22-24}}).",
+      "O filho mais velho, ao voltar do campo, fica irado e não quer entrar. O pai sai para conversar com ele também ({{Lc 15:28}}). A história termina com o convite à festa ainda aberto ({{Lc 15:31-32}})."
+    ],
+    world: [
+      "Pedir a herança com o pai ainda vivo era um gesto muito ofensivo naquela cultura, quase como desejar a sua morte. Pela Lei, o primogênito recebia porção dobrada ({{Dt 21:17}}); assim, o mais novo provavelmente ficou com um terço dos bens.",
+      "Os porcos eram animais impuros para os judeus ({{Lv 11:7}}). Cuidar deles numa terra estrangeira era chegar ao fundo do poço. Muitos estudiosos observam também que um homem idoso e respeitado não costumava correr em público. A roupa, o anel e as sandálias indicavam que o rapaz era recebido como filho, e não como servo. O novilho gordo era reservado para ocasiões muito especiais, e a festa envolvia toda a comunidade."
+    ],
+    meaning: [
+      "A parábola responde à queixa dos fariseus. O pai representa Deus, que recebe com alegria quem volta. O perdão vem antes do discurso de arrependimento, e a restauração é completa.",
+      "O irmão mais velho também está longe, embora nunca tenha saído de casa. Ele obedece, mas não compartilha a alegria do pai. Por isso, muitos preferem chamar a história de *parábola do pai amoroso* ou *dos dois filhos*: ela fala tanto de quem se perdeu longe quanto de quem se perdeu perto.",
+      "A palavra *pródigo* significa esbanjador. Há quem diga, com razão, que o maior esbanjador da história é o pai, generoso em amor e perdão. Ele não espera o filho provar que mudou; vai ao seu encontro e o abraça ainda sujo da viagem."
+    ],
+    jesus: "Jesus mostra o coração do Pai. Ele veio buscar os perdidos e se alegra quando um só pecador se arrepende ({{Lc 15:7}}; {{Lc 19:10}}).",
+    related: ["Lc 15:1-10", "Is 55:7", "1Jo 1:9"] },
+
+  { id: "mulher-samaritana", n: 23, testament: "nt", title: "Jesus e a mulher samaritana", tagline: "Além dos preconceitos",
+    question: "Por que um pedido de água num poço deixou uma mulher samaritana espantada?",
+    ref: "Jo 4:1-42", key: "Jo 4:13-14",
+    themes: ["Identidade de Jesus", "Misericórdia", "Recomeço"],
+    people: ["jesus"],
+    story: [
+      "Viajando da Judeia para a Galileia, Jesus passa por Samaria. Perto da cidade de Sicar fica o poço de Jacó. Cansado da caminhada, ele se senta junto ao poço por volta do meio-dia ({{Jo 4:3-6}}).",
+      "Uma mulher samaritana chega para tirar água, e Jesus lhe pede de beber. Ela se espanta: um judeu pedindo água a uma samaritana ({{Jo 4:7-9}}). Jesus fala de uma água viva que ele pode dar. Ela, prática, observa que ele nem tem balde e que o poço é fundo ({{Jo 4:10-11}}).",
+      "{{q:Jo 4:13-14}}",
+      "A conversa vai fundo. Jesus mostra que conhece a vida dela, inclusive que já teve cinco maridos ({{Jo 4:16-18}}). Ela muda de assunto para a velha disputa sobre o lugar certo de adorar, e Jesus responde que os verdadeiros adoradores adoram o Pai em espírito e em verdade ({{Jo 4:23-24}}). Quando ela fala do Messias, Jesus revela que é ele ({{Jo 4:25-26}}).",
+      "A mulher deixa o cântaro e corre para a cidade, chamando todos para conhecer aquele homem. Muitos samaritanos creem, e Jesus fica dois dias com eles ({{Jo 4:28-30}}; {{Jo 4:39-42}})."
+    ],
+    world: [
+      "Os samaritanos descendiam, em parte, de israelitas do antigo reino do norte que se misturaram com povos trazidos pelos assírios ({{2Rs 17:24}}). Eles adoravam no monte Gerizim, onde tiveram um templo que foi destruído por um governante judeu no século II a.C. A rivalidade era antiga e profunda, e muitos judeus evitavam até passar pela região.",
+      "Buscar água era tarefa das mulheres, geralmente nas horas mais frescas do dia. Por isso muitos intérpretes pensam que ela foi ao poço ao meio-dia para evitar os outros, embora o texto não diga isso. Um mestre judeu conversar sozinho com uma mulher em público também era incomum ({{Jo 4:27}})."
+    ],
+    meaning: [
+      "Jesus atravessa três barreiras de uma vez: a de povo, a de gênero e a de reputação. Ele não ignora a história da mulher, mas também não a reduz ao seu passado. Ao contrário, é a ela que faz uma das revelações mais claras sobre quem ele é.",
+      "A água viva é uma imagem da vida que Deus dá, que mais adiante João liga ao Espírito Santo ({{Jo 7:37-39}}). A adoração verdadeira já não depende de um monte ou de um templo, mas de um encontro com o Pai por meio de Jesus.",
+      "A mulher se torna uma das primeiras testemunhas do Evangelho. Muitos veem nela um retrato do que acontece quando alguém é conhecido por inteiro e, mesmo assim, acolhido. A vergonha dá lugar ao testemunho."
+    ],
+    jesus: "Jesus é o Messias e o Salvador do mundo ({{Jo 4:42}}). Ele procura adoradores em todos os povos e oferece a água que mata a sede da alma ({{Jo 7:37}}).",
+    related: ["Jo 7:37-39", "Is 55:1", "Lc 9:51-56"] },
+
+  { id: "ressurreicao-lazaro", n: 24, testament: "nt", title: "A ressurreição de Lázaro", tagline: "Esperança diante da morte",
+    question: "Por que Jesus esperou dois dias antes de ir ver o amigo que estava morrendo?",
+    ref: "Jo 11:1-44", key: "Jo 11:25-26",
+    themes: ["Esperança", "Identidade de Jesus", "Sofrimento"],
+    people: ["jesus", "lazaro", "marta", "maria-betania", "tome"],
+    story: [
+      "Lázaro, irmão de Marta e Maria, está doente em Betânia. As irmãs mandam avisar Jesus, que amava os três ({{Jo 11:1-5}}). Mesmo assim, ele fica mais dois dias onde está. Diz que a doença servirá para a glória de Deus ({{Jo 11:4-6}}). Quando decide voltar à Judeia, Tomé chama os outros para irem e morrerem com ele ({{Jo 11:16}}).",
+      "Ao chegar, Lázaro já está no sepulcro havia quatro dias. Marta vai ao encontro de Jesus e diz que, se ele estivesse ali, o irmão não teria morrido ({{Jo 11:17-21}}).",
+      "{{q:Jo 11:25-26}}",
+      "Maria chega chorando, com muitos judeus que vieram consolá-la. Jesus se comove profundamente e chora ({{Jo 11:33-35}}). Diante do túmulo, uma gruta fechada por uma pedra, ele manda tirá-la. Marta lembra que o corpo já cheira mal, mas Jesus insiste ({{Jo 11:38-40}}). Ele ora ao Pai e, em alta voz, chama Lázaro para fora do túmulo ({{Jo 11:41-43}}).",
+      "O morto sai, com as mãos e os pés envolvidos em faixas e o rosto num pano. Jesus manda que o soltem e o deixem ir ({{Jo 11:44}})."
+    ],
+    world: [
+      "Betânia ficava a cerca de três quilômetros de Jerusalém, na encosta do monte das Oliveiras ({{Jo 11:18}}). Os judeus sepultavam os mortos no mesmo dia, envoltos em faixas de pano com especiarias, em túmulos escavados na rocha e fechados com uma pedra grande.",
+      "O luto durava vários dias, com parentes, vizinhos e até pranteadores contratados. Alguns escritos judaicos posteriores falam da crença de que a alma ficava perto do corpo por três dias; não se sabe com certeza se essa ideia já era comum no tempo de Jesus. De qualquer forma, quatro dias deixavam claro para todos que Lázaro estava morto de verdade."
+    ],
+    meaning: [
+      "Este é o último e maior sinal de Jesus no Evangelho de João. Ele revela Jesus como a ressurreição e a vida, alguém que tem poder sobre a própria morte. Lázaro volta à vida, mas um dia morreria de novo; o sinal aponta para a ressurreição definitiva que Jesus promete.",
+      "A demora de Jesus não significa falta de amor. O texto insiste que ele amava aquela família, e ele chora diante do túmulo, mesmo sabendo o que vai fazer. A fé cristã encontra aqui um Deus que não despreza a dor humana.",
+      "Ironia do texto: o milagre que dá vida a Lázaro leva as autoridades a decidirem matar Jesus ({{Jo 11:53}}). Para dar vida, ele caminha para a cruz, sabendo o preço."
+    ],
+    jesus: "Jesus é a ressurreição e a vida ({{Jo 11:25}}). Ele chora com os que choram e vence a morte em favor dos seus ({{1Co 15:54-55}}).",
+    related: ["Jo 11:45-53", "Jo 5:25-29", "1Ts 4:13-14", "Jo 12:1-2"] },
+
+  { id: "zaqueu", n: 25, testament: "nt", title: "Zaqueu", tagline: "Uma vida transformada",
+    question: "O que faz um homem rico e odiado descer da árvore disposto a devolver tudo?",
+    ref: "Lc 19:1-10", key: "Lc 19:9-10",
+    themes: ["Arrependimento", "Recomeço", "Misericórdia"],
+    people: ["jesus"],
+    story: [
+      "Jesus está atravessando Jericó. Ali mora Zaqueu, chefe dos publicanos e homem rico ({{Lc 19:1-2}}). Ele quer ver quem é Jesus, mas é baixo e a multidão não deixa. Então corre na frente e sobe numa figueira brava para vê-lo passar ({{Lc 19:3-4}}).",
+      "A cena tem algo de engraçado. Um homem rico e importante correndo pela rua e subindo numa árvore como um menino. Quando chega ao lugar, Jesus olha para cima e o chama pelo nome. Diz que precisa ficar na casa dele naquele dia. Zaqueu desce depressa e o recebe com alegria ({{Lc 19:5-6}}).",
+      "A multidão não gosta nada disso. Todos murmuram que Jesus foi se hospedar na casa de um pecador ({{Lc 19:7}}). Entre tantas casas respeitáveis de Jericó, ele escolheu justamente a do homem mais malvisto da cidade.",
+      "Mas algo já mudou no coração de Zaqueu. Ele se levanta diante de todos e faz uma promessa.",
+      "{{q:Lc 19:8}}",
+      "Jesus anuncia que a salvação chegou àquela casa e explica a razão da sua vinda.",
+      "{{q:Lc 19:9-10}}"
+    ],
+    world: [
+      "Jericó era uma cidade rica, cercada de palmeiras e plantações de bálsamo, e ficava numa importante rota comercial. Isso a tornava um bom posto para cobrar impostos e taxas.",
+      "Roma arrendava a cobrança de tributos. Os cobradores pagavam ao governo e depois arrecadavam do povo, muitas vezes cobrando a mais para lucrar. Por servirem aos romanos e enriquecerem com isso, os publicanos eram vistos como traidores e pecadores. Como chefe, Zaqueu provavelmente lucrava também com o trabalho de outros cobradores.",
+      "A Lei previa devolver o valor com um acréscimo de um quinto ({{Lv 6:4-5}}); devolver quatro vezes mais era o que se exigia em casos graves de roubo ({{Êx 22:1}}). Zaqueu vai muito além do mínimo."
+    ],
+    meaning: [
+      "Jesus toma a iniciativa. Antes de qualquer mudança de Zaqueu, ele o chama pelo nome e se convida para a sua casa. A aceitação vem primeiro, e a transformação vem em seguida.",
+      "O arrependimento de Zaqueu não fica nas palavras. Ele mexe no bolso, repara o mal feito e passa a olhar para os pobres. A salvação aparece na vida concreta, na maneira de lidar com o dinheiro e com as pessoas que ele havia prejudicado.",
+      "Ao chamá-lo de filho de Abraão, Jesus devolve a Zaqueu um lugar no povo de Deus que a sociedade lhe havia negado. O versículo final é visto por muitos como um resumo de toda a missão de Jesus no Evangelho de Lucas. Ninguém é tão perdido que Jesus não possa encontrar."
+    ],
+    jesus: "Jesus é o Filho do homem que veio buscar e salvar o perdido ({{Lc 19:10}}). Ele não teme a crítica por sentar-se à mesa com pecadores ({{Lc 5:31-32}}).",
+    related: ["Lc 5:27-32", "Mt 9:9-13", "Lc 18:9-14"] },
+
+  { id: "lava-pes", n: 26, testament: "nt", title: "Jesus lava os pés dos discípulos", tagline: "Liderança e serviço",
+    question: "Por que o Mestre se ajoelhou para fazer o trabalho de um servo?",
+    ref: "Jo 13:1-17", key: "Jo 13:14-15",
+    themes: ["Serviço", "Amor", "Identidade de Jesus"],
+    people: ["jesus", "pedro", "judas-iscariotes"],
+    story: [
+      "É véspera da Páscoa. Jesus sabe que chegou a sua hora de deixar o mundo e voltar ao Pai, e João diz que ele amou os seus até o fim ({{Jo 13:1}}). O diabo já havia colocado no coração de Judas a ideia de traí-lo ({{Jo 13:2}}).",
+      "Durante a ceia, Jesus se levanta, tira a capa, prende uma toalha na cintura e põe água numa bacia. Começa a lavar os pés dos discípulos e a enxugá-los com a toalha ({{Jo 13:4-5}}).",
+      "Quando chega a vez de Pedro, ele resiste e diz que Jesus nunca lavará os seus pés. Jesus responde que, se não lavar, Pedro não terá parte com ele. Pedro, então, pede que lave também as mãos e a cabeça ({{Jo 13:6-9}}).",
+      "Depois de terminar, Jesus volta à mesa e explica o que fez. Eles o chamam de Mestre e Senhor, e com razão.",
+      "{{q:Jo 13:14-15}}",
+      "Ele acrescenta que o servo não é maior do que o seu senhor, e que são felizes os que praticam essas coisas ({{Jo 13:16-17}})."
+    ],
+    world: [
+      "Na Palestina do século I, as pessoas andavam a pé por estradas de terra, usando sandálias. Ao chegar a uma casa, era costume oferecer água para lavar os pés. Quando havia servos, essa tarefa cabia a eles, e era considerada uma das mais humildes. Alguns textos judaicos posteriores dizem que nem um servo judeu deveria ser obrigado a fazê-la, mas não se sabe o quanto isso se aplicava na época.",
+      "Nas refeições festivas, os convidados ficavam reclinados em almofadas ao redor de uma mesa baixa, com os pés voltados para fora. Isso explica como Jesus pôde passar por cada um. Pouco antes, segundo Lucas, os discípulos discutiam qual deles era o maior ({{Lc 22:24-27}})."
+    ],
+    meaning: [
+      "O gesto de Jesus é uma parábola em ação. Aquele que tem toda a autoridade dada pelo Pai ({{Jo 13:3}}) usa essa autoridade para servir. Ele lava inclusive os pés de Judas, que o trairia naquela noite, e os de Pedro, que o negaria pouco depois.",
+      "Muitos intérpretes veem no lava-pés uma imagem da cruz: Jesus deixa a sua posição, se abaixa e purifica os seus. Paulo descreve esse mesmo movimento ao falar de Cristo que se esvaziou e assumiu a forma de servo ({{Fp 2:5-8}}).",
+      "Algumas igrejas repetem o gesto literalmente, em especial na Quinta-feira Santa, e outras o praticam como ordenança regular. Todas entendem que ele aponta para um modo de viver em que liderança significa serviço. Grandeza, no Reino de Deus, é medida pela disposição de se abaixar pelos outros."
+    ],
+    jesus: "Jesus é o Senhor que se faz servo. Ele não veio para ser servido, mas para servir e dar a sua vida ({{Mc 10:45}}).",
+    related: ["Mc 10:42-45", "Lc 22:24-27", "Fp 2:5-8"] },
+
+  { id: "crucificacao", n: 27, testament: "nt", title: "A crucificação de Jesus", tagline: "Amor e sacrifício",
+    question: "Como uma cruz romana se tornou o maior símbolo de amor da história?",
+    ref: "Lc 23:26-49", key: "Lc 23:34",
+    themes: ["Amor", "Sofrimento", "Perdão"],
+    people: ["jesus", "maria"],
+    story: [
+      "Depois de ser preso, julgado e açoitado, Jesus é entregue por Pilatos para ser crucificado ({{Jo 19:1}}; {{Jo 19:16}}). No caminho, um homem chamado Simão, de Cirene, é obrigado a carregar a cruz atrás dele ({{Lc 23:26}}). No lugar chamado Caveira, ele é pregado na cruz entre dois criminosos ({{Lc 23:33}}).",
+      "Diante dos soldados que repartem as suas roupas, Jesus ora pelos que o crucificam.",
+      "{{q:Lc 23:34}}",
+      "As autoridades zombam, os soldados oferecem vinagre, e uma placa acima da cabeça dele anuncia: o Rei dos Judeus ({{Lc 23:35-38}}). Um dos criminosos o insulta, mas o outro pede que Jesus se lembre dele, e recebe a promessa do paraíso ({{Lc 23:39-43}}). Perto da cruz estão Maria, a mãe de Jesus, outras mulheres e o discípulo amado ({{Jo 19:25-27}}).",
+      "Por volta do meio-dia, trevas cobrem a terra, e o véu do santuário se rasga ({{Lc 23:44-45}}). Jesus brada que entrega o seu espírito nas mãos do Pai e morre ({{Lc 23:46}}). Pouco antes, segundo João, ele havia dito que tudo estava consumado ({{Jo 19:30}}). Um centurião romano declara que ele era justo ({{Lc 23:47}})."
+    ],
+    world: [
+      "A crucificação era o castigo romano mais cruel e humilhante, reservado a escravos, rebeldes e criminosos que não eram cidadãos romanos. O condenado era açoitado, carregava a trave da cruz e era exposto em lugar público, à beira de estradas, como aviso a todos. A morte podia levar horas ou dias, por exaustão e asfixia.",
+      "A placa com o motivo da condenação foi escrita em aramaico, latim e grego ({{Jo 19:19-20}}). Pôncio Pilatos governou a Judeia de cerca de 26 a 36 d.C. O Gólgota ficava fora dos muros de Jerusalém; a localização exata é discutida, e uma tradição antiga a situa onde hoje está a Igreja do Santo Sepulcro."
+    ],
+    meaning: [
+      "Para os primeiros cristãos, a cruz não foi um acidente. Jesus entregou a sua vida por amor, e o Novo Testamento a lê à luz do Servo sofredor, ferido por causa das nossas transgressões ({{Is 53:5}}). Paulo diz que Deus demonstra o seu amor pelo fato de Cristo ter morrido por nós quando ainda éramos pecadores ({{Rm 5:8}}).",
+      "As tradições cristãs explicam o sentido da cruz com várias imagens bíblicas que se completam: sacrifício pelos pecados, resgate que liberta, vitória sobre o mal e exemplo supremo de amor. Diferentes igrejas dão mais peso a uma ou a outra.",
+      "O véu rasgado é visto como sinal de que o acesso a Deus está aberto ({{Hb 10:19-20}}). Na cruz, perdão e promessa são oferecidos até ao último momento."
+    ],
+    jesus: "Jesus é o Cordeiro que tira o pecado do mundo ({{Jo 1:29}}). Ninguém tirou a sua vida; ele a entregou por vontade própria ({{Jo 10:17-18}}).",
+    related: ["Jo 19:16-30", "Mc 15:21-39", "Is 53:3-6", "Rm 5:8"] },
+
+  { id: "ressurreicao-jesus", n: 28, testament: "nt", title: "A ressurreição de Jesus", tagline: "A esperança cristã",
+    question: "O que as mulheres encontraram quando foram ao túmulo de Jesus de madrugada?",
+    ref: "Lc 24:1-12", key: "Lc 24:5-6",
+    themes: ["Esperança", "Identidade de Jesus", "Fé"],
+    people: ["jesus", "pedro"],
+    story: [
+      "No primeiro dia da semana, bem cedo, algumas mulheres vão ao sepulcro levando especiarias para o corpo de Jesus. Encontram a pedra removida e o túmulo vazio ({{Lc 24:1-3}}). Dois homens com roupas brilhantes aparecem ao lado delas.",
+      "{{q:Lc 24:5-6}}",
+      "As mulheres se lembram das palavras de Jesus sobre sofrer e ressuscitar ao terceiro dia ({{Lc 24:7-8}}). Entre elas estão Maria Madalena, Joana e Maria, mãe de Tiago ({{Lc 24:10}}). Elas correm para contar aos apóstolos, mas eles acham tudo um delírio. Pedro, porém, vai até o sepulcro e vê apenas as faixas de linho ({{Lc 24:9-12}}). João conta que Maria Madalena fica chorando junto ao túmulo e confunde Jesus com o jardineiro, até que ele a chama pelo nome ({{Jo 20:11-16}}).",
+      "Naquele mesmo dia, dois discípulos caminham para Emaús. Jesus se junta a eles, explica as Escrituras e é reconhecido ao partir o pão ({{Lc 24:30-31}}). À noite, ele aparece aos discípulos reunidos, mostra as mãos e os pés e come diante deles ({{Lc 24:36-43}}).",
+      "{{q:Lc 24:46-47}}"
+    ],
+    world: [
+      "O primeiro dia da semana corresponde ao nosso domingo. Por isso os cristãos passaram a se reunir nesse dia, chamado de dia do Senhor ({{Ap 1:10}}). Os túmulos dos mais abastados eram cavados na rocha e fechados com uma pedra pesada, às vezes em forma de disco.",
+      "Naquela época, o testemunho de mulheres tinha pouco peso em muitos ambientes jurídicos. Por isso muitos estudiosos consideram significativo que os evangelhos apresentem mulheres como as primeiras testemunhas. Muitos judeus, como os fariseus, esperavam uma ressurreição de todos no fim dos tempos ({{Dn 12:2}}), mas ninguém esperava a ressurreição de um só homem antes disso. Os próprios discípulos demoraram a crer."
+    ],
+    meaning: [
+      "A ressurreição é o centro da fé cristã. Paulo afirma que, se Cristo não ressuscitou, a fé é inútil ({{1Co 15:14}}), e cita testemunhas que viram o Senhor ressuscitado ({{1Co 15:3-8}}).",
+      "Os evangelhos não descrevem um fantasma nem uma simples volta à vida antiga. O corpo de Jesus é real, ele come e pode ser tocado, mas também é transformado. Os cristãos veem nisso a garantia de que a morte não tem a última palavra e de que um dia também os que creem ressuscitarão ({{1Co 15:20}}).",
+      "A ressurreição também confirma quem Jesus é. Paulo diz que ele foi declarado Filho de Deus com poder pela ressurreição dos mortos ({{Rm 1:4}}). E ela transforma discípulos assustados, escondidos atrás de portas trancadas, em testemunhas corajosas que anunciam o Cristo vivo em Jerusalém e até os confins da terra."
+    ],
+    jesus: "Jesus é o Senhor vivo, primícias dos que dormiram ({{1Co 15:20}}). Ele venceu a morte e tem as chaves da morte e do Hades ({{Ap 1:18}}).",
+    related: ["Jo 20:1-18", "Mt 28:1-10", "1Co 15:3-8", "Lc 24:13-35"] },
+
+  { id: "tome-duvidas", n: 29, testament: "nt", title: "Tomé e suas dúvidas", tagline: "Fé e questionamento",
+    question: "O que Jesus fez com o discípulo que só acreditaria se tocasse nas feridas?",
+    ref: "Jo 20:24-29", key: "Jo 20:28-29",
+    themes: ["Fé", "Identidade de Jesus", "Esperança"],
+    people: ["tome", "jesus"],
+    story: [
+      "Na noite do domingo da ressurreição, Jesus aparece aos discípulos, que estavam reunidos de portas trancadas. Mas Tomé, chamado Dídimo, não estava com eles ({{Jo 20:19}}; {{Jo 20:24}}).",
+      "Naquela noite, Jesus havia mostrado aos outros as mãos e o lado, e eles se alegraram ({{Jo 20:20}}). Quando Tomé volta, os outros contam, entusiasmados, que viram o Senhor. Tomé não aceita. Ele diz que só vai crer se vir a marca dos pregos nas mãos de Jesus, colocar o dedo nelas e a mão no seu lado ({{Jo 20:25}}).",
+      "Uma semana depois, os discípulos estão de novo reunidos, e desta vez Tomé está presente. Com as portas trancadas, Jesus entra, fica no meio deles e os saúda com a paz. Então se volta para Tomé e lhe oferece exatamente o que ele havia pedido ({{Jo 20:26-27}}).",
+      "{{q:Jo 20:28-29}}",
+      "O texto não diz que Tomé chegou a tocar nas feridas. O encontro bastou. O discípulo que exigia provas se torna o primeiro a chamar Jesus, de forma tão direta, de Senhor e Deus."
+    ],
+    world: [
+      "*Dídimo* é a palavra grega para gêmeo, tradução do nome aramaico Tomé. O Evangelho de João mostra Tomé como alguém corajoso e direto: ele se dispõe a morrer com Jesus ({{Jo 11:16}}) e admite não saber o caminho ({{Jo 14:5}}).",
+      "Os discípulos estavam escondidos por medo das autoridades, poucos dias depois da crucificação ({{Jo 20:19}}). Uma tradição antiga, que não pode ser confirmada com segurança, conta que Tomé levou o Evangelho até a Índia, onde há cristãos que se chamam até hoje de *cristãos de São Tomé*. Na época, era comum pensar que aparições de mortos eram espíritos ou fantasmas ({{Lc 24:37}}). Ver feridas de crucificação num corpo vivo era algo que nenhum deles imaginava possível."
+    ],
+    meaning: [
+      "Tomé ficou conhecido como o discípulo que duvidou, mas a sua história termina com a confissão mais alta do Evangelho de João: Jesus é chamado de Senhor e Deus. A dúvida honesta, levada ao próprio Jesus, terminou em adoração.",
+      "Jesus não humilha Tomé. Ele vem ao seu encontro e oferece as provas que ele pediu. Ao mesmo tempo, chama de felizes os que creem sem ter visto, ou seja, todas as gerações de leitores que viriam depois.",
+      "Logo em seguida, João explica por que escreveu o seu Evangelho: para que os leitores creiam que Jesus é o Cristo, o Filho de Deus, e tenham vida em seu nome ({{Jo 20:30-31}}). O testemunho dos que viram se torna o caminho da fé dos que não viram ({{1Pe 1:8}})."
+    ],
+    jesus: "Jesus é Senhor e Deus ({{Jo 20:28}}). Ele é paciente com quem luta para crer e vem ao seu encontro ({{Mc 9:24}}).",
+    related: ["Jo 20:30-31", "1Pe 1:8-9", "Jo 11:16", "Hb 11:1"] },
+
+  { id: "conversao-paulo", n: 30, testament: "nt", title: "A conversão de Paulo", tagline: "A possibilidade de recomeçar",
+    question: "Como o maior perseguidor da igreja se tornou o seu maior missionário?",
+    ref: "At 9:1-19", key: "At 9:15",
+    themes: ["Recomeço", "Identidade de Jesus", "Perdão"],
+    people: ["paulo", "estevao", "jesus"],
+    story: [
+      "Saulo respira ameaças contra os discípulos do Senhor. Ele pede ao sumo sacerdote cartas para as sinagogas de Damasco, a fim de prender e levar para Jerusalém os que seguem o Caminho ({{At 9:1-2}}).",
+      "Perto de Damasco, uma luz do céu brilha ao seu redor. Saulo cai por terra e ouve uma voz.",
+      "{{q:At 9:4-5}}",
+      "Os companheiros de viagem ouvem a voz, mas não veem ninguém. Saulo se levanta e, ao abrir os olhos, não enxerga nada. Levado pela mão até Damasco, passa três dias sem ver, sem comer e sem beber ({{At 9:7-9}}).",
+      "Em visão, o Senhor manda um discípulo chamado Ananias procurar Saulo numa casa da rua chamada Direita. Ananias tem medo, pois conhece a fama daquele homem ({{At 9:10-14}}). Mas o Senhor insiste: Saulo é o instrumento escolhido para levar o seu nome aos gentios ({{At 9:15}}). Ananias vai, impõe as mãos sobre ele e o chama de irmão. Caem dos olhos de Saulo uma espécie de escamas, ele volta a ver e é batizado ({{At 9:17-18}})."
+    ],
+    world: [
+      "Saulo era judeu nascido em Tarso, na Cilícia, cidadão romano e fariseu formado em Jerusalém ({{At 22:3}}; {{Fp 3:5-6}}). Pouco antes, ele havia aprovado a morte de Estêvão, o primeiro mártir cristão ({{At 7:58}}; {{At 8:1}}).",
+      "Damasco, na Síria, ficava a cerca de 220 km de Jerusalém, uma viagem de vários dias. A cidade tinha uma grande comunidade judaica e várias sinagogas. A rua Direita atravessava a cidade de leste a oeste e, segundo a tradição, existe até hoje. Os primeiros cristãos eram chamados de seguidores do *Caminho*. Na época, eles ainda eram vistos como um movimento dentro do judaísmo, e por isso as sinagogas tinham autoridade sobre eles. As cartas do sumo sacerdote davam a Saulo respaldo para agir longe de Jerusalém."
+    ],
+    meaning: [
+      "A pergunta de Jesus mostra algo importante: perseguir os discípulos é perseguir o próprio Jesus. A igreja está unida a ele como um corpo à cabeça ({{1Co 12:27}}).",
+      "Atos conta essa história três vezes ({{At 22:6-16}}; {{At 26:12-18}}), sinal de sua importância. Alguns estudiosos preferem falar em *chamado*, e não em conversão, porque Paulo não mudou de Deus, mas reconheceu em Jesus o Messias de Israel e recebeu uma missão. As duas ideias aparecem no texto.",
+      "Paulo nunca esqueceu o que havia sido. Ele se chamou o pior dos pecadores e viu na própria vida a prova da paciência de Cristo ({{1Tm 1:15-16}}). A sua história mostra que ninguém está longe demais da graça de Deus. E Ananias, que venceu o medo para chamar o antigo inimigo de irmão, mostra o papel da comunidade nesse recomeço."
+    ],
+    jesus: "Jesus ressuscitado chama pessoalmente os seus e transforma inimigos em servos. A sua graça é suficiente para recomeçar qualquer vida ({{1Co 15:9-10}}).",
+    related: ["At 22:6-16", "At 26:12-18", "Gl 1:13-16", "1Tm 1:12-16"] }
+);
+
 
 /* ---------- Introduções dos livros ---------- */
 DATA.bookIntros = {};
@@ -14953,7 +15756,7 @@ function homeShowcase() {
   const jr = (DATA.journeys || []).find(j => j.id === "jesus") || DATA.journeys?.[0];
   if (jr) rows.push({ id: "atlas", kicker: "Atlas Bíblico", title: "Caminhe pelos lugares onde tudo aconteceu", text: `${DATA.journeys.length} jornadas no mapa real — a vida de Jesus, as viagens de Paulo, o Êxodo e outras — etapa por etapa, sempre ligadas ao texto bíblico.`, href: `#/atlas/${jr.id}`, cta: "Abrir o Atlas", ex: `<div class="sc-card sc-map">${jMini(jr)}<p><strong>${esc(jr.title)}</strong> · ${jr.steps.length} etapas</p></div>` });
   const kinds = Object.keys(DATA.collections || {}).filter(k => DATA.collections[k].length), kk = pickDay(kinds, 3), co = kk && pickDay(DATA.collections[kk], 4);
-  if (co) rows.push({ id: "obras", kicker: "Obras de Jesus", title: "Os “Eu sou”, as parábolas e os milagres", text: "Cada ensino e cada sinal com contexto, significado e o que revela sobre quem Jesus é.", href: `#/eu-sou/${kk}/${co.id}`, cta: "Ver as obras de Jesus", ex: `<div class="sc-card"><p class="eyebrow">${esc(COLL[kk][0])} · ${esc(co.ref)}</p><strong>${esc(co.title)}</strong><p>${esc(plain(co.context || "").slice(0, 150))}…</p></div>` });
+  if (co) rows.push({ id: "obras", kicker: "Obras de Jesus", title: "Os “Eu sou”, as parábolas e os milagres", text: "Cada ensino e cada sinal com contexto, significado e o que revela sobre quem Jesus é.", href: collUrl(kk, co.id), cta: "Ver as obras de Jesus", ex: `<div class="sc-card"><p class="eyebrow">${esc(COLL[kk][0])} · ${esc(co.ref)}</p><strong>${esc(co.title)}</strong><p>${esc(plain(co.context || "").slice(0, 150))}…</p></div>` });
   const pr = pickDay(DATA.prayers || [], 5);
   if (pr) rows.push({ id: "oracoes", kicker: "Orações", title: "Ore com as palavras da própria Bíblia", text: "Orações de Jesus, dos Salmos e dos apóstolos, com a ocasião em que foram feitas e como podem guiar a sua oração hoje.", href: `#/oracoes/${pr.id}`, cta: "Ver as orações", ex: `<div class="sc-card"><p class="eyebrow">${esc(pr.ref)}</p><strong>${esc(pr.title)}</strong><p>${esc(pr.who || "")}</p></div>` });
   const bk = pickDay(BOOKS.filter(b => DATA.bookIntros[b.id]), 6), BI = bk && DATA.bookIntros[bk.id];
@@ -15840,7 +16643,7 @@ V.jesus = focus => {
   const card = b => { const J = DATA.jesus[b.id]; return `<article class="jbook glass" id="jb-${b.id}" data-t="${b.testament}" data-c="${b.cat}" data-k="${[...new Set(J.items.map(i => i.kind))].join(" ")}" data-q="${esc(fold(b.name + " " + J.title + " " + plain(J.summary) + " " + J.items.map(i => i.title + " " + i.type + " " + plain(i.text)).join(" ")))}">
       <header><span class="babbr">${esc(b.abbr)}</span><div><h3><a href="#/livro/${b.id}?s=jesus">${esc(b.name)}</a></h3><p class="jtitle">${esc(J.title)}</p></div></header>
       <p class="jsum">${inl(J.summary)}</p>${jesusItems(b.id, true)}</article>`; };
-  const groups = ["at", "nt"].map(t => `<section data-group><h2 class="tgroup">${TEST[t]}</h2>${DATA.categories.filter(c => c.testament === t).map(c => { const bs = books.filter(b => b.cat === c.id); return bs.length ? `<div data-group><h3 class="cat-title">${esc(c.name)} <span>${bs.length}</span></h3><div class="jgrid">${bs.map(card).join("")}</div></div>` : ""; }).join("")}</section>`).join("");
+  const groups = ["at", "nt"].map(t => `<section data-group><h2 class="tgroup">${TEST[t]}</h2>${DATA.categories.filter(c => c.testament === t).map(c => { const bs = books.filter(b => b.cat === c.id); return bs.length ? `<div data-group><h3 class="cat-title">${esc(c.name)} <span>${bs.length}</span></h3><div class="jlist">${bs.map(card).join("")}</div></div>` : ""; }).join("")}</section>`).join("");
   const nItems = books.reduce((s, b) => s + DATA.jesus[b.id].items.length, 0);
   return {
     title: "Jesus nas Escrituras", crumbs: [["Início", "#/"], ["Jesus nas Escrituras"]], focus, legend: JLEGEND(),
@@ -15892,6 +16695,7 @@ V.prayer = p => {
 /* =====================================================================
    EU SOU, PARÁBOLAS E MILAGRES
    ===================================================================== */
+const collUrl = (k, id) => (k === "eusou" ? "#/eu-sou/eusou" : "#/" + k) + (id ? "/" + id : "");
 const COLL = { eusou: ["Eu sou", "Os sete “Eu sou” de João"], parabolas: ["Parábolas", "As parábolas de Jesus"], milagres: ["Milagres", "Os milagres de Jesus"] };
 const COLL_INTRO = {
   eusou: ["Os “Eu sou” de Jesus", "Sete declarações do Evangelho de João em que Jesus revela quem ele é por meio de imagens do dia a dia: pão, luz, porta, pastor, ressurreição, caminho e videira. Muitos leitores veem nelas um eco do nome de Deus revelado a Moisés ({{Êx 3:14}})."],
@@ -15901,16 +16705,15 @@ const COLL_INTRO = {
 V.collections = tab => {
   tab = COLL[tab] ? tab : "eusou";
   const C = DATA.collections;
-  const card = (k, x) => `<a class="ccard glass" href="#/eu-sou/${k}/${x.id}" data-c="${esc(x.group)}" data-b="${esc([parseRef(x.ref)?.book.id, ...(x.parallels || []).map(r => parseRef(r)?.book.id)].filter(Boolean).join(" "))}" data-q="${esc(fold(x.title + " " + x.group + " " + x.ref + " " + plain(x.context) + " " + plain(x.reveals)))}">
+  const card = (k, x) => `<a class="ccard glass" href="${collUrl(k, x.id)}" data-c="${esc(x.group)}" data-b="${esc([parseRef(x.ref)?.book.id, ...(x.parallels || []).map(r => parseRef(r)?.book.id)].filter(Boolean).join(" "))}" data-q="${esc(fold(x.title + " " + x.group + " " + x.ref + " " + plain(x.context) + " " + plain(x.reveals)))}">
       <span class="pref">${esc(x.ref)}</span><strong>${esc(x.title)}</strong><span class="psum">${esc(plain(x.reveals).slice(0, 150))}${plain(x.reveals).length > 150 ? "…" : ""}</span><span class="ptags"><i>${esc(x.group)}</i>${(x.parallels || []).length ? `<i>${x.parallels.length + 1} evangelhos</i>` : ""}</span></a>`;
   const panel = k => `<div data-panel="${k}" ${k !== tab ? "hidden" : ""}>${[...new Set(C[k].map(x => x.group))].map(g => `<section data-group><h2 class="cat-title">${esc(g)} <span>${C[k].filter(x => x.group === g).length}</span></h2><div class="pgrid">${C[k].filter(x => x.group === g).map(x => card(k, x)).join("")}</div></section>`).join("")}</div>`;
   const allGroups = [...new Set(Object.values(C).flat().map(x => x.group))];
   return {
-    title: COLL_INTRO[tab][0], crumbs: [["Início", "#/"], ["Parábolas e milagres", "#/eu-sou/parabolas"], [COLL[tab][0]]],
+    title: COLL_INTRO[tab][0], crumbs: [["Início", "#/"], [COLL_INTRO[tab][0]]],
     html: `<header class="page-head"><p class="eyebrow">Conhecer Jesus · ${C[tab].length} ${tab === "eusou" ? "declarações" : tab === "parabolas" ? "parábolas" : "milagres"}</p><h1 tabindex="-1">${esc(COLL_INTRO[tab][0])}</h1>
-      <p class="lede">${inl(COLL_INTRO[tab][1])}</p>
-${tabs("Parábolas, milagres e Eu sou", [["#/eu-sou/parabolas", "Parábolas", tab === "parabolas", "seed"], ["#/eu-sou/milagres", "Milagres", tab === "milagres", "fish"], ["#/eu-sou/eusou", "Os “Eu sou”", tab === "eusou", "sparkle"]])}</header>
-      ${filterBar(".ccard", "item", "itens", fSelect("c", "Grupo", [...new Set(C[tab].map(x => x.group))].map(g => [g, g])) + fSelect("b", "Evangelho", ["mateus", "marcos", "lucas", "joao"].map(id => [id, BOOK[id].name])) + fSearch("Buscar parábola, milagre ou palavra"))}
+      <p class="lede">${inl(COLL_INTRO[tab][1])}</p></header>
+      ${filterBar(".ccard", "item", "itens", fSelect("c", "Grupo", [...new Set(C[tab].map(x => x.group))].map(g => [g, g])) + fSelect("b", "Evangelho", ["mateus", "marcos", "lucas", "joao"].map(id => [id, BOOK[id].name])) + fSearch(tab === "parabolas" ? "Buscar parábola ou palavra" : tab === "milagres" ? "Buscar milagre, lugar ou palavra" : "Buscar declaração ou palavra"))}
       <div data-panels>${panel(tab)}</div>`
   };
 };
@@ -15918,7 +16721,7 @@ V.collItem = (k, x) => {
   const arr = DATA.collections[k], i = arr.indexOf(x), prev = arr[i - 1], next = arr[i + 1];
   const t = passageText(x.ref, { limit: 80, firstOnly: 0 }), r = t.r;
   return {
-    title: x.title, crumbs: [["Início", "#/"], [COLL[k][0], `#/eu-sou/${k}`], [x.title]],
+    title: x.title, crumbs: [["Início", "#/"], [COLL_INTRO[k][0], collUrl(k)], [x.title]],
     html: `<header class="page-head"><p class="eyebrow">${esc(COLL[k][0])} · ${esc(x.group)}</p><h1 tabindex="-1">${esc(x.title)}</h1></header>
       <article class="pray-text glass"><p class="eyebrow">${refHTML(x.ref)} · NVI</p><p class="ptext">${t.html}</p>${t.cut ? `<p class="small muted">Trecho exibido parcialmente.</p>` : ""}
         <div class="row"><a class="btn" href="${readUrl(r)}">${icon("book")}Ler no capítulo</a>${(x.parallels || []).length ? `<span class="small muted">Paralelos: ${x.parallels.map(refHTML).join(" ")}</span>` : ""}</div></article>
@@ -15927,7 +16730,7 @@ V.collItem = (k, x) => {
       (x.meaning ? qcard("sentido", "Sentido no contexto original", "glossary", chunk(x.meaning)) : "") +
       qcard("revela", "O que revela sobre Jesus", "cross", chunk(x.reveals), "accent") +
       ((x.related || []).length ? qcard("relacionados", "Passagens relacionadas", "link", `<div class="kv-grid">${x.related.map(rr => `<article class="kv">${refHTML(rr)}${passagePreview(rr, 2)}</article>`).join("")}</div>`, "wide") : "") +
-      `</div><nav class="pager" aria-label="Outros itens">${prev ? `<a class="prev" href="#/eu-sou/${k}/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="#/eu-sou/${k}"><small>Coleção</small><span>${esc(COLL[k][0])}</span></a>${next ? `<a class="next" href="#/eu-sou/${k}/${next.id}" rel="next"><small>Próximo</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
+      `</div><nav class="pager" aria-label="Outros itens">${prev ? `<a class="prev" href="${collUrl(k, prev.id)}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="${collUrl(k)}"><small>Coleção</small><span>${esc(COLL[k][0])}</span></a>${next ? `<a class="next" href="${collUrl(k, next.id)}" rel="next"><small>Próximo</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
   };
 };
 
@@ -16140,6 +16943,45 @@ V.law = () => {
       <section class="sec" id="jesus-lei" aria-labelledby="h-jesus-lei"><h2 id="h-jesus-lei">O que Jesus ensinou sobre a Lei</h2>
       ${groups.map(g => `<div class="lw-sec" data-group><h3 class="cat-title">${esc(g)} <span>${L.teachings.filter(t => t.group === g).length}</span></h3><div class="lw-grid">${L.teachings.filter(t => t.group === g).map(teach).join("")}</div></div>`).join("")}</section>
       <p class="armor-also"><a class="chip" href="#/estudos/ensinamentos-de-jesus">${icon("book")}Ensinamentos de Jesus</a><a class="chip" href="#/estudos/aliancas-de-deus">${icon("link")}Alianças de Deus</a><a class="chip" href="#/armadura-de-deus">${icon("shield")}Armadura de Deus</a></p>`
+  };
+};
+/* Histórias que Transformam: 30 histórias em quatro momentos — a pergunta, a história, o mundo daquela época e o significado */
+const STORIES = () => [...(DATA.stories || [])].sort((a, b) => a.n - b.n);
+const themeKey = t => fold(t).replace(/\W+/g, "-");
+V.stories = () => {
+  const L = STORIES(); if (!L.length) return V.notFound();
+  const themes = [...new Set(L.flatMap(x => x.themes || []))].sort((a, b) => a.localeCompare(b, "pt"));
+  const card = x => `<a class="hs-card glass" href="#/historias/${x.id}" data-t="${x.testament}" data-k="${(x.themes || []).map(themeKey).join(" ")}" data-q="${esc(fold(x.title + " " + x.tagline + " " + x.question + " " + x.ref + " " + (x.themes || []).join(" ") + " " + plain(x.story.join(" "))))}">
+      <span class="hs-top"><span class="hs-n">${x.n}</span><span><strong>${esc(x.title)}</strong><br><span class="hs-tag">${esc(x.tagline)}</span></span></span>
+      <p class="hs-q">${esc(x.question)}</p>
+      <span class="hs-meta"><i>${esc(x.ref)}</i>${(x.themes || []).map(t => `<i>${esc(t)}</i>`).join("")}</span></a>`;
+  return {
+    title: "Histórias que Transformam", crumbs: [["Início", "#/"], ["Histórias que Transformam"]],
+    toc: [{ id: "hs-at", label: "Antigo Testamento" }, { id: "hs-nt", label: "Novo Testamento" }],
+    html: `<header class="page-head"><p class="eyebrow">Ler a Bíblia · ${L.length} histórias</p><h1 tabindex="-1">Histórias que Transformam</h1>
+      <p class="lede">As histórias mais marcantes da Bíblia, de Adão e Eva à conversão de Paulo. Cada uma começa com uma pergunta e segue em três passos: a história com os versículos, o mundo daquela época e o significado do texto.</p></header>
+      ${filterBar(".hs-card", "história", "histórias", fSeg("t", "Testamento", TEST_OPTS) + fSelect("k", "Tema", themes.map(t => [themeKey(t), t])) + fSearch("Buscar história, pessoa ou tema"))}
+      ${["at", "nt"].map(t => `<section class="sec" id="hs-${t}" data-group aria-labelledby="h-hs-${t}"><h2 id="h-hs-${t}" class="cat-title">${TEST[t]} <span>${L.filter(x => x.testament === t).length} histórias</span></h2><div class="hs-grid">${L.filter(x => x.testament === t).map(card).join("")}</div></section>`).join("")}`
+  };
+};
+V.storyItem = x => {
+  const L = STORIES(), i = L.indexOf(x), prev = L[i - 1], next = L[i + 1], P = PERSON();
+  const r = parseRef(x.ref), kt = passageText(x.key, { limit: 4 });
+  const people = (x.people || []).filter(id => P[id]);
+  const parts = [["historia", "A história", `${kt.html ? `<blockquote class="hs-key">${kt.html}<cite>${esc(refLabel(kt.r))} · NVI</cite></blockquote>` : ""}${x.story.map(taleParagraph).join("")}
+      <p class="hs-read">${refHTML(x.ref)}${r && r.ch ? `<a class="btn sm primary" href="#/biblia/${r.book.id}/${r.ch}">${icon("book")}Ler na Bíblia</a>` : ""}</p>`],
+    ["mundo", "O mundo daquela época", x.world.map(taleParagraph).join("")],
+    ["significado", "O significado", `${x.meaning.map(taleParagraph).join("")}${x.jesus ? `<div class="hs-jesus"><p class="eyebrow">${icon("cross")}Aponta para Jesus</p><p>${inl(x.jesus)}</p></div>` : ""}
+      ${(x.related || []).length ? `<h3>Para ler também</h3>${versesGrid(x.related)}` : ""}
+      ${people.length ? `<h3>Personagens</h3><p class="chips">${people.map(id => `<a class="chip" href="#/personagens/${id}">${icon("users")}${esc(P[id].name)}</a>`).join("")}</p>` : ""}`]];
+  return {
+    title: x.title, crumbs: [["Início", "#/"], ["Histórias que Transformam", "#/historias"], [x.title]],
+    toc: [{ id: "pergunta", label: "A pergunta" }, ...parts.map(([id, l], k) => ({ id, label: `${k + 1}. ${l}` }))],
+    html: `<header class="page-head hs-head sec" id="pergunta"><p class="eyebrow">Histórias que Transformam · ${x.n} de ${L.length} · ${TEST[x.testament]}</p><h1 tabindex="-1">${esc(x.title)}</h1><p class="lede">${esc(x.tagline)}</p>
+      <p class="hs-question"><small>A pergunta</small>${esc(x.question)}</p>
+      <nav class="hs-steps" aria-label="Passos da história">${parts.map(([id, l], k) => `<a href="#/historias/${x.id}?s=${id}" data-sec="${id}"><span>${k + 1}</span>${l}</a>`).join("")}</nav></header>
+      ${parts.map(([id, l, h], k) => `<section class="sec hs-part glass" id="${id}" aria-labelledby="h-${id}"><h2 id="h-${id}"><span class="hs-sn">${k + 1}</span>${l}</h2>${h}</section>`).join("")}
+      <nav class="pager" aria-label="Outras histórias">${prev ? `<a class="prev" href="#/historias/${prev.id}" rel="prev"><small>Anterior</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}<a class="mid" href="#/historias"><small>Índice</small><span>Histórias</span></a>${next ? `<a class="next" href="#/historias/${next.id}" rel="next"><small>Próxima</small><span>${esc(next.title)}</span></a>` : "<span></span>"}</nav>`
   };
 };
 V.story = () => {
@@ -16445,8 +17287,8 @@ function readerIndex() {
   Object.entries(DATA.collections || {}).forEach(([k, list]) => list.forEach(x => {
     head(x.ref, x.title);
     const all = [x.ref, ...(x.parallels || [])];
-    if (all.length > 1) all.forEach(ref => at(ref, (r, s) => note(r, s, { key: "par:" + x.id, kind: "par", title: x.title, refs: all, href: `#/eu-sou/${k}/${x.id}` })));
-    at(x.ref, (r, s) => note(r, s, { key: "col:" + x.id, kind: "col", title: `${COLL[k][0]}: ${x.title}`, href: `#/eu-sou/${k}/${x.id}` }));
+    if (all.length > 1) all.forEach(ref => at(ref, (r, s) => note(r, s, { key: "par:" + x.id, kind: "par", title: x.title, refs: all, href: collUrl(k, x.id) })));
+    at(x.ref, (r, s) => note(r, s, { key: "col:" + x.id, kind: "col", title: `${COLL[k][0]}: ${x.title}`, href: collUrl(k, x.id) }));
   }));
   (DATA.story || []).forEach(c => (c.episodes || []).forEach(e => { const refs = Object.values(e.refs || {}); if (refs.length > 1) refs.forEach(ref => at(ref, (r, s) => note(r, s, { key: "par:" + e.title, kind: "par", title: e.title, refs }))); }));
   /* lugares: atlas e jornadas */
@@ -16805,8 +17647,9 @@ const INDEX = [];
   (DATA.people || []).forEach(p => add("Personagens", p.name, `#/personagens/${p.id}`, `${p.summary} ${p.meaning} ${p.bio.map(b => b.title + ". " + b.text).join(" ")}`, `Personagens · ${p.group}`));
   (DATA.trails || []).forEach(t => add("Trilhas", t.title, `#/trilhas`, `${t.desc} ${t.chapters.join(", ")}`, `Trilha de leitura · ${t.chapters.length} capítulos`));
   DATA.story.forEach(c => add("História de Jesus", `${c.n}. ${c.title}`, `#/historia-de-jesus?s=cap-${c.id}`, `${c.subtitle}. ${c.lead} ${c.panels.map(p => p.title + ". " + p.text).join(" ")}`, "História de Jesus"));
+  (DATA.stories || []).forEach(x => add("Histórias", x.title, `#/historias/${x.id}`, `${x.tagline} ${x.question} ${x.story.join(" ")} ${x.meaning.join(" ")}`, `Histórias que Transformam · ${x.ref}`, (x.themes || []).join(" ")));
   DATA.prayers.forEach(p => add("Orações", p.title, `#/oracoes/${p.id}`, `${p.summary} ${p.occasion} ${p.pray}`, `Orações · ${p.who} · ${p.ref}`));
-  Object.entries(DATA.collections).forEach(([k, arr]) => arr.forEach(x => add(COLL[k][0] === "Eu sou" ? "Eu sou" : COLL[k][0], x.title, `#/eu-sou/${k}/${x.id}`, `${x.context} ${x.meaning || ""} ${x.reveals}`, `${COLL[k][0]} · ${x.ref}`)));
+  Object.entries(DATA.collections).forEach(([k, arr]) => arr.forEach(x => add(COLL[k][0] === "Eu sou" ? "Eu sou" : COLL[k][0], x.title, collUrl(k, x.id), `${x.context} ${x.meaning || ""} ${x.reveals}`, `${COLL[k][0]} · ${x.ref}`)));
   (DATA.journeys || []).forEach(j => add("Atlas", `Jornada: ${j.title}`, `#/atlas/${j.id}`, `${j.subtitle}. ${j.intro} ${j.steps.map(s => s[1]).join(" · ")}`, `Atlas · ${j.steps.length} etapas`));
   DATA.atlas.events.forEach(([id, , pl, title, ref, date, text]) => add("Atlas", title, `#/atlas/explorar?e=${id}`, `${text} (${ref})`, `Atlas · ${ATL.place[pl].name} · ${date}`));
   DATA.glossary.forEach(g => add("Glossário", g.term, `#/glossario/${g.id}`, g.def, `Glossário · ${g.cat}`, plain(g.original || "")));
@@ -16815,7 +17658,7 @@ const INDEX = [];
   DATA.timeline.events.forEach(e => add("Linha do tempo", `${e.title} (${e.date})`, `#/linha-do-tempo?s=p-${e.period}`, e.text, "Linha do tempo"));
   DATA.timeline.composition.forEach(e => add("Linha do tempo", `Composição de ${e.book ? BOOK[e.book].name : e.title} (${e.date})`, `#/linha-do-tempo?view=composicao`, e.text, "Linha do tempo · composição"));
 })();
-const TYPE_ORDER = ["Referência", "Livros", "Versículos", "História de Jesus", "Jesus nas Escrituras", "Orações", "Eu sou", "Parábolas", "Milagres", "Introduções de livros", "Personagens", "Temas", "Glossário", "Atlas", "Trilhas", "Visão geral", "Linha do tempo"];
+const TYPE_ORDER = ["Referência", "Livros", "Versículos", "Histórias", "História de Jesus", "Jesus nas Escrituras", "Orações", "Eu sou", "Parábolas", "Milagres", "Introduções de livros", "Personagens", "Temas", "Glossário", "Atlas", "Trilhas", "Visão geral", "Linha do tempo"];
 /* Índice do texto bíblico, montado só na primeira busca */
 let VF = null;
 function verseIndex() {
@@ -16981,8 +17824,8 @@ function bindSearch(form) {
 const ST = (id, ic, l) => ["#/estudos/" + id, ic, l, "estudo-" + id];
 const NAVG = [
   [null, [["#/", "home", "Início", "home"]]],
-  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/oracoes", "pray", "Orações e Salmos", "oracoes"], ["#/carta-do-pai", "scroll", "Carta do Pai", "carta-do-pai"]]],
-  ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ST("ensinamentos-de-jesus", "book", "Ensinamentos de Jesus"), ["#/eu-sou/parabolas", "seed", "Parábolas e milagres", "obras"]]],
+  ["Ler a Bíblia", [["#/biblia", "book", "Bíblia", "biblia"], ["#/livros", "library", "Livros da Bíblia", "livros"], ["#/historias", "sparkle", "Histórias que Transformam", "historias"], ["#/trilhas", "list", "Trilhas de leitura", "trilhas"], ["#/versiculos", "heart", "Versículos para a vida", "versiculos"], ["#/oracoes", "pray", "Orações e Salmos", "oracoes"], ["#/carta-do-pai", "scroll", "Carta do Pai", "carta-do-pai"]]],
+  ["Conhecer Jesus", [["#/historia-de-jesus", "cross", "História de Jesus", "historia-de-jesus"], ["#/jesus", "scroll", "Jesus nas Escrituras", "jesus"], ST("ensinamentos-de-jesus", "book", "Ensinamentos de Jesus"), ["#/parabolas", "seed", "Parábolas", "obras-parabolas"], ["#/milagres", "fish", "Milagres", "obras-milagres"], ["#/eu-sou", "sparkle", "Os “Eu sou”", "obras-eusou"]]],
   ["Pessoas, lugares e tempo", [["#/personagens", "users", "Personagens", "personagens"], ["#/atlas", "map", "Atlas Bíblico", "atlas"], ["#/linha-do-tempo", "clock", "Linha do Tempo", "linha-do-tempo"], ST("grandes-acontecimentos", "layers", "Grandes Acontecimentos"), ST("vida-no-tempo-da-biblia", "compass", "Vida no tempo da Bíblia")]],
   ["Vida com Deus", [ST("seguindo-jesus", "users", "Seguindo Jesus"), ST("oracao-e-jejum", "pray", "Oração e Jejum"), ["#/armadura-de-deus", "shield", "Armadura de Deus", "armadura"], ["#/mandamentos", "tablets", "Os Dez Mandamentos", "mandamentos"], ST("fruto-do-espirito", "seed", "Fruto do Espírito"), ST("provacoes-e-tentacoes", "alert", "Provações e Tentações"), ST("sabedoria-para-o-dia-a-dia", "compass", "Sabedoria para o dia a dia")]],
   ["Estudar", [["#/visao-geral", "compass", "Visão Geral", "visao-geral"], ["#/temas", "tag", "Temas Bíblicos", "temas"], ["#/conhecimento", "library", "Conhecimento Bíblico", "conhecimento"], ["#/glossario", "glossary", "Glossário", "glossario"]]],
@@ -16993,7 +17836,7 @@ const STUDY_GROUP = k => (DATA.studies || []).find(s => "estudo-" + s.id === k)?
 /* telas reunidas em uma só entrada do menu */
 /* estudos que viraram telas próprias */
 const STUDY_MOVED = { "armadura-de-deus": "#/armadura-de-deus", "leis-e-mandamentos": "#/mandamentos" };
-const NAV_ALIAS = { "contando-a-historia": "historia-de-jesus", "estudo-salmos-e-louvores": "oracoes", "estudo-armadura-de-deus": "armadura", sobre: "sobre-o-app", "obras-eusou": "obras", "obras-parabolas": "obras", "obras-milagres": "obras" };
+const NAV_ALIAS = { "contando-a-historia": "historia-de-jesus", "estudo-salmos-e-louvores": "oracoes", "estudo-armadura-de-deus": "armadura", sobre: "sobre-o-app" };
 const navKey = k => NAV_ALIAS[k] || (["conhecimento", "estudar"].includes(STUDY_GROUP(k)) ? "conhecimento" : k);
 /* uma frase para cada tela, usada na tela "Mais" */
 const NAV_DESC = {
@@ -17002,7 +17845,7 @@ const NAV_DESC = {
   "carta-do-pai": "Palavras do Pai para você, costuradas com versículos.",
   "historia-de-jesus": "A vida de Jesus em capítulos, em telas ou como livro.", "contando-a-historia": "A vida de Jesus contada como um livro.",
   jesus: "Como cada livro aponta para Jesus.", "obras-eusou": "As sete declarações de Jesus em João.", "obras-parabolas": "As histórias que Jesus contou.",
-  "obras-milagres": "Os sinais que Jesus realizou.", obras: "As parábolas, os milagres e os “Eu sou”.",
+  "obras-milagres": "Os sinais que Jesus realizou.", historias: "30 histórias da Bíblia contadas com contexto e sentido.",
   armadura: "As seis peças de Efésios 6, com contexto.", mandamentos: "Os Dez Mandamentos e o que Jesus ensinou sobre a Lei.", personagens: "Quem foram as pessoas da Bíblia.", atlas: "Jornadas bíblicas no mapa real.",
   "linha-do-tempo": "Quando cada acontecimento se deu.", "visao-geral": "A Bíblia inteira em um só olhar.", temas: "Os grandes temas de Gênesis a Apocalipse.",
   glossario: "Palavras e conceitos explicados.", sobre: "Como usar o app e as fontes consultadas.",
@@ -17143,6 +17986,8 @@ function route() {
   else if (a === "mais") { section = "mais"; view = V.more(); }
   else if (a === "oracoes") { const p = b && DATA.prayers.find(x => x.id === b); view = b ? (p ? V.prayer(p) : V.notFound()) : V.prayers(); }
   else if (a === "personagens") { const pp = b && PERSON()[b]; view = b ? (pp ? V.person(pp) : V.notFound()) : V.people(); }
+  else if (a === "parabolas" || a === "milagres") { section = "obras-" + a; const x = b && DATA.collections[a].find(y => y.id === b); view = b ? (x ? V.collItem(a, x) : V.notFound()) : V.collections(a); }
+  else if (a === "historias") { section = "historias"; const st = b && (DATA.stories || []).find(y => y.id === b); view = b ? (st ? V.storyItem(st) : V.notFound()) : V.stories(); }
   else if (a === "eu-sou") { section = "obras-" + (COLL[b] ? b : "eusou"); const k = COLL[b] ? b : "eusou", x = c && DATA.collections[k].find(y => y.id === c); view = c ? (x ? V.collItem(k, x) : V.notFound()) : V.collections(k); }
   else if (a === "trilhas") { section = "trilhas"; view = V.trails(); }
   else if (a === "sobre") view = V.about();
