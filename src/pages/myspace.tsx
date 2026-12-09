@@ -1,29 +1,113 @@
 /* Meu Espaço: favoritos, salvos, anotações, marcações, histórico, reflexões, orações e conquistas (privado por padrão). */
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Award, BookMarked, BookOpen, Calendar, CalendarCheck, Check, Feather, Flame, GraduationCap, HandHeart, Heart, Highlighter, History, Lock, PenLine, Plus, Sprout, Trash2, Trophy } from "lucide-react";
+import { Award, Bookmark, BookMarked, BookOpen, Calendar, CalendarCheck, Check, ChevronDown, Feather, Flame, GraduationCap, HandHeart, Heart, Highlighter, History, Lock, PenLine, Plus, Sprout, Trash2, Trophy, type LucideIcon } from "lucide-react";
 import { supabase, friendlyError } from "../lib/supabase";
 import { formatDate, timeAgo } from "../lib/format";
 import { useAchievements, useMine } from "../lib/queries";
 import { useAuth } from "../auth/AuthProvider";
 import { colorHex } from "../components/legacy";
 import { toast } from "../components/toast";
-import { Badge, Button, Card, EmptyState, ErrorState, Field, IconButton, Input, Modal, PageHeader, SkeletonList, Tabs, Textarea, cx } from "../components/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, Field, IconButton, Input, Modal, PageHeader, SkeletonList, Textarea, cx } from "../components/ui";
 import { useTitle } from "../hooks/useTitle";
 import type { Tables } from "../lib/database.types";
 
 type Tab = "favoritos" | "salvos" | "anotacoes" | "marcacoes" | "historico" | "reflexoes" | "oracoes" | "conquistas";
-const TABS: Array<{ id: Tab; label: string }> = [
-  { id: "favoritos", label: "Favoritos" },
-  { id: "salvos", label: "Salvos" },
-  { id: "anotacoes", label: "Anotações" },
-  { id: "marcacoes", label: "Marcações" },
-  { id: "historico", label: "Histórico" },
-  { id: "reflexoes", label: "Reflexões" },
-  { id: "oracoes", label: "Orações" },
-  { id: "conquistas", label: "Conquistas" },
+const TABS: Array<{ id: Tab; label: string; group: string; icon: LucideIcon; desc: string }> = [
+  { id: "favoritos", label: "Favoritos", group: "Guardados", icon: Heart, desc: "Versículos e conteúdos que tocaram você." },
+  { id: "salvos", label: "Salvos", group: "Guardados", icon: Bookmark, desc: "Para ler ou ouvir depois." },
+  { id: "anotacoes", label: "Anotações", group: "Estudo", icon: PenLine, desc: "O que você escreveu durante a leitura." },
+  { id: "marcacoes", label: "Marcações", group: "Estudo", icon: Highlighter, desc: "Versículos destacados com cor." },
+  { id: "historico", label: "Histórico", group: "Estudo", icon: History, desc: "Onde você esteve no guia e na biblioteca." },
+  { id: "reflexoes", label: "Reflexões", group: "Vida com Deus", icon: Feather, desc: "Seu diário com Deus." },
+  { id: "oracoes", label: "Orações", group: "Vida com Deus", icon: HandHeart, desc: "Pedidos e respostas de oração." },
+  { id: "conquistas", label: "Conquistas", group: "Progresso", icon: Trophy, desc: "Marcos da sua jornada." },
 ];
+const GROUPS = [...new Set(TABS.map(t => t.group))];
+
+/** Lista de seções agrupadas (menu lateral no desktop e conteúdo do menu suspenso no celular). */
+function SectionList({ value, onPick, compact }: { value: Tab; onPick: (t: Tab) => void; compact?: boolean }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {GROUPS.map(g => (
+        <div key={g}>
+          <p className="mb-1 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-muted">{g}</p>
+          <ul className="flex flex-col gap-0.5">
+            {TABS.filter(t => t.group === g).map(t => (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  aria-current={value === t.id ? "page" : undefined}
+                  onClick={() => onPick(t.id)}
+                  className={cx(
+                    "flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-[0.93rem] transition-colors",
+                    value === t.id ? "bg-primary-soft font-semibold text-primary" : "text-ink hover:bg-card-2",
+                  )}
+                >
+                  <t.icon className={cx("size-[19px] shrink-0", value === t.id ? "text-primary" : "text-muted")} aria-hidden />
+                  <span className="flex-1">{t.label}</span>
+                  {compact && value === t.id && <Check className="size-4" aria-hidden />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Celular: botão discreto com a seção atual que abre o menu das seções. */
+function SectionDropdown({ value, onPick }: { value: Tab; onPick: (t: Tab) => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const cur = TABS.find(t => t.id === value)!;
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: Event) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", off);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", off);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        aria-controls="me-secoes"
+        onClick={() => setOpen(v => !v)}
+        className="flex min-h-12 w-full items-center gap-3 rounded-[var(--radius)] border border-line bg-card-2/60 px-3.5 text-left"
+      >
+        <cur.icon className="size-5 shrink-0 text-primary" aria-hidden />
+        <span className="flex min-w-0 flex-1 flex-col leading-tight">
+          <span className="text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-muted">Seção</span>
+          <span className="truncate font-medium">{cur.label}</span>
+        </span>
+        <ChevronDown className={cx("size-5 shrink-0 text-muted transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && (
+        <div id="me-secoes" className="h-card absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-[60dvh] overflow-auto p-2 shadow-[var(--shadow-lg)]">
+          <SectionList
+            compact
+            value={value}
+            onPick={t => {
+              onPick(t);
+              setOpen(false);
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 
 function ItemLink({ link, children }: { link: string | null; children: React.ReactNode }) {
   return (
@@ -394,6 +478,8 @@ export function MySpacePage() {
   useTitle("Meu Espaço");
   const [params, setParams] = useSearchParams();
   const tab = (TABS.find(t => t.id === params.get("aba"))?.id ?? "favoritos") as Tab;
+  const current = TABS.find(t => t.id === tab)!;
+  const pick = (v: Tab) => setParams({ aba: v }, { replace: true });
   return (
     <>
       <PageHeader
@@ -405,10 +491,23 @@ export function MySpacePage() {
           </span>
         }
       />
-      <div className="mb-6">
-        <Tabs label="Seções do Meu Espaço" tabs={TABS} value={tab} onChange={v => setParams({ aba: v }, { replace: true })} />
-      </div>
-      <div role="tabpanel" aria-label={TABS.find(t => t.id === tab)?.label}>
+      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        <nav aria-label="Seções do Meu Espaço" className="lg:hidden">
+          <SectionDropdown value={tab} onPick={pick} />
+        </nav>
+        <nav aria-label="Seções do Meu Espaço" className="hidden lg:block">
+          <div className="sticky top-[calc(var(--header-h)+16px)]">
+            <SectionList value={tab} onPick={pick} />
+          </div>
+        </nav>
+        <section aria-labelledby="me-titulo" className="min-w-0">
+          <header className="mb-4 hidden border-b border-line pb-3 lg:block">
+            <h2 id="me-titulo" className="flex items-center gap-2 text-[1.45rem]">
+              <current.icon className="size-5 text-primary" aria-hidden /> {current.label}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{current.desc}</p>
+          </header>
+          <p className="mb-4 text-sm text-muted lg:hidden">{current.desc}</p>
         {tab === "favoritos" && <Collection table="favorites" />}
         {tab === "salvos" && <Collection table="saved_items" />}
         {tab === "anotacoes" && <Notes />}
@@ -417,6 +516,7 @@ export function MySpacePage() {
         {tab === "reflexoes" && <Reflections />}
         {tab === "oracoes" && <Prayers />}
         {tab === "conquistas" && <Achievements />}
+        </section>
       </div>
     </>
   );

@@ -92,11 +92,22 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...rest }, ref) {
   return <textarea ref={ref} className={cx(inputCls, "min-h-28 py-3 leading-relaxed", className)} {...rest} />;
 });
+/** Lista suspensa no padrão da marca: o <select> nativo continua (formulários e acessibilidade),
+ *  mas a abertura usa a lista própria do guia (folha inferior no celular, menu no desktop). */
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+  const ref = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    const el = ref.current as (HTMLSelectElement & { _sync?: () => void }) | null;
+    if (!el) return;
+    if (!el.dataset.enh) window.HonraDD?.enhance(el.parentElement!);
+    el._sync?.(); // valor ou opções mudaram pelo React (ex.: "Limpar filtros", categorias carregadas)
+  });
   return (
-    <select className={cx(inputCls, "pr-8", className)} {...rest}>
-      {children}
-    </select>
+    <div className={cx("dd grow h-dd", rest.value ? "on" : "", className)}>
+      <select ref={ref} className={cx("select", inputCls)} {...rest}>
+        {children}
+      </select>
+    </div>
   );
 }
 

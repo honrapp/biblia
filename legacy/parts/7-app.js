@@ -23,6 +23,7 @@ const fmtNum = n => n.toLocaleString("pt-BR");
 /* ---------- Ícones (outline) ---------- */
 const ICONS = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="m10 17-5-5 5-5"/><path d="M5 12h11"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
@@ -419,8 +420,27 @@ function passagePreview(ref, max = 3) {
 /* abas que ligam telas irmãs (ex.: em capítulos / como livro) */
 const tabs = (label, list) => `<nav class="tabs" aria-label="${esc(label)}">${list.map(([h, l, on, ic]) => `<a href="${h}"${on ? ' aria-current="page"' : ""}>${ic ? icon(ic) : ""}${esc(l)}</a>`).join("")}</nav>`;
 const storyTabs = on => tabs("Formas de ler a História de Jesus", [["#/historia-de-jesus", "Em capítulos", on === "telas", "layers"], ["#/contando-a-historia", "Como livro", on === "livro", "book"]]);
-const filterBar = (items, one, many, controls, after = "") =>
-  `<div class="filters glass" data-items="${items}" data-one="${one}" data-many="${many}" ${after ? `data-after="${after}"` : ""} role="search" aria-label="Filtros">${controls}<button type="button" class="icon-btn fclear" data-fclear hidden aria-label="Limpar filtros" title="Limpar filtros">${icon("broom")}</button><span class="fcount" data-count aria-live="polite"></span></div>`;
+/* Barra compacta: contagem + dois botões de ícone que abrem a busca e os filtros (economiza espaço) */
+let FBAR_ID = 0;
+const filterBar = (items, one, many, controls, after = "") => {
+  const id = ++FBAR_ID, m = controls.match(/<div class="field fsearch">[\s\S]*?<\/div>/);
+  const search = m ? m[0] : "", opts = m ? controls.replace(m[0], "") : controls;
+  return `<div class="filters glass fbar" data-items="${items}" data-one="${one}" data-many="${many}" ${after ? `data-after="${after}"` : ""} role="search" aria-label="Busca e filtros">
+    <div class="f-top"><span class="fcount" data-count aria-live="polite"></span>
+      ${search ? `<button type="button" class="icon-btn ftog" data-ftog="s" aria-expanded="false" aria-controls="fs-${id}" aria-label="Buscar" title="Buscar">${icon("search")}</button>` : ""}
+      ${opts.trim() ? `<button type="button" class="icon-btn ftog" data-ftog="o" aria-expanded="false" aria-controls="fo-${id}" aria-label="Filtros" title="Filtros">${icon("sliders")}<span class="ftog-n" hidden></span></button>` : ""}
+      <button type="button" class="icon-btn fclear" data-fclear hidden aria-label="Limpar filtros" title="Limpar filtros">${icon("broom")}</button></div>
+    ${search ? `<div class="f-panel f-search" id="fs-${id}" hidden>${search}</div>` : ""}
+    ${opts.trim() ? `<div class="f-panel f-opts" id="fo-${id}" hidden>${opts}</div>` : ""}</div>`;
+};
+function toggleFPanel(btn, open) {
+  const bar = btn.closest(".filters"), panel = $("#" + btn.getAttribute("aria-controls"));
+  if (!panel) return;
+  open = open ?? panel.hidden;
+  panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+  if (open) { placeAll(panel); if (btn.dataset.ftog === "s") $("input", panel)?.focus(); }
+  bar.classList.toggle("open", $$(".f-panel", bar).some(p => !p.hidden));
+}
 const fSearch = ph => `<div class="field fsearch">${icon("search")}<input type="search" data-f="q" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off"></div>`;
 const fSelect = (k, label, opts) => `<select class="select" data-f="${k}" aria-label="${esc(label)}"><option value="all">${esc(label)}</option>${opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select>`;
 const fSeg = (k, label, opts) => seg("f-" + k, opts, "all", label, `data-f="${k}"`);
@@ -443,6 +463,9 @@ function applyFilters() {
   $$("[data-group]", main).forEach(g => { g.hidden = !$$(bar.dataset.items, g).some(x => !x.hidden); });
   const any = ["t", "c", "p", "b", "k"].some(on) || !!q;
   $("[data-fclear]", bar).hidden = !any;
+  const nOpts = ["t", "c", "p", "b", "k"].filter(on).length, badge = $(".ftog-n", bar);
+  if (badge) { badge.hidden = !nOpts; badge.textContent = nOpts; }
+  $$("[data-ftog]", bar).forEach(b => b.classList.toggle("on", b.dataset.ftog === "s" ? !!q : nOpts > 0));
   $("[data-count]", bar).textContent = `${fmtNum(n)} ${n === 1 ? bar.dataset.one : bar.dataset.many}`;
   if (bar.dataset.after && typeof window[bar.dataset.after] === "function") window[bar.dataset.after](st);
 }
@@ -1032,20 +1055,57 @@ const CHEV = '<svg class="i dd-chev" viewBox="0 0 24 24" aria-hidden="true"><pat
 function enhanceSelects(root = document) {
   $$("select.select:not([data-enh])", root).forEach(sel => {
     sel.dataset.enh = "1";
-    const wrap = document.createElement("div"); wrap.className = "dd" + (sel.classList.contains("grow") ? " grow" : "");
-    sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel);
+    // Telas React já entregam o <select> dentro de um .dd (o React continua dono do elemento)
+    let wrap = sel.parentNode;
+    if (!wrap.classList || !wrap.classList.contains("dd")) { wrap = document.createElement("div"); wrap.className = "dd" + (sel.classList.contains("grow") ? " grow" : ""); sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel); }
     sel.classList.add("dd-native"); sel.tabIndex = -1; sel.setAttribute("aria-hidden", "true");
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "dd-btn";
     btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
-    if (sel.id) { const lab = document.querySelector(`label[for="${sel.id}"]`); if (lab) { lab.htmlFor = ""; lab.addEventListener("click", () => btn.focus()); } }
+    if (sel.id) { const lab = document.querySelector(`label[for="${sel.id}"]`); if (lab) { sel.dataset.lbl = lab.textContent.trim(); lab.htmlFor = ""; lab.addEventListener("click", e => { e.preventDefault(); btn.focus(); }); } }
     wrap.appendChild(btn);
-    const sync = () => { const o = sel.options[sel.selectedIndex]; btn.innerHTML = `<span>${esc(o ? o.text : "")}</span>${CHEV}`; btn.setAttribute("aria-label", `${sel.getAttribute("aria-label") || ""}: ${o ? o.text : ""}`); wrap.classList.toggle("on", !!sel.dataset.f && sel.value !== "all"); };
+    const sync = () => { const o = sel.options[sel.selectedIndex]; btn.innerHTML = `<span>${esc(o ? o.text : "")}</span>${CHEV}`; btn.setAttribute("aria-label", `${sel.getAttribute("aria-label") || sel.dataset.lbl || "Opções"}: ${o ? o.text : ""}`); btn.disabled = sel.disabled; wrap.classList.toggle("on", !!sel.dataset.f && sel.value !== "all"); };
     sync(); sel.addEventListener("change", sync); sel._sync = sync;
     btn.addEventListener("click", () => openDD(sel, btn));
     btn.addEventListener("keydown", e => { if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); openDD(sel, btn); } });
   });
 }
+window.HonraDD = { enhance: enhanceSelects };
 let DD = null;
+/* =====================================================================
+   TOOLTIP DA MARCA: substitui o balão nativo do navegador (title) e explica
+   os botões só de ícone. Aparece ao passar o mouse ou ao focar pelo teclado.
+   ===================================================================== */
+const TIP_SEL = "[title],[data-tip],.icon-btn[aria-label],#app-view button[aria-label]:not(:has(span:not(.sr-only)))";
+let TIP = null, TIP_EL = null, TIP_T = 0;
+function tipText(el) {
+  if (el.hasAttribute("title")) { const t = el.getAttribute("title"); el.removeAttribute("title"); if (t) el.dataset.tip = t; }
+  return (el.dataset.tip || el.getAttribute("aria-label") || "").trim();
+}
+function showTip(el) {
+  const t = tipText(el); if (!t || el.closest("#acctMenu,.dd-pop,dialog[open] .sheet-head") && !el.matches(".icon-btn")) return;
+  if (!TIP) { TIP = document.createElement("div"); TIP.className = "h-tip"; TIP.id = "honraTip"; TIP.setAttribute("role", "tooltip"); document.body.appendChild(TIP); }
+  TIP.textContent = t; TIP.classList.remove("on", "below"); TIP.style.left = "0px"; TIP.style.top = "0px";
+  const r = el.getBoundingClientRect(), w = TIP.offsetWidth, h = TIP.offsetHeight;
+  let top = r.top - h - 8, below = false;
+  if (top < 8) { top = r.bottom + 8; below = true; }
+  const left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  TIP.style.left = left + "px"; TIP.style.top = top + "px";
+  TIP.style.setProperty("--ax", (r.left + r.width / 2 - left) + "px");
+  TIP.classList.toggle("below", below); TIP_EL = el;
+  el.setAttribute("aria-describedby", "honraTip");
+  requestAnimationFrame(() => TIP && TIP.classList.add("on"));
+}
+function hideTip() { clearTimeout(TIP_T); if (TIP_EL) TIP_EL.removeAttribute("aria-describedby"); TIP_EL = null; TIP?.classList.remove("on"); }
+const HOVER = matchMedia("(hover: hover) and (pointer: fine)");
+document.addEventListener("mouseover", e => {
+  if (!HOVER.matches) return;
+  const el = e.target.closest?.(TIP_SEL); if (el === TIP_EL) return;
+  hideTip(); if (el) TIP_T = setTimeout(() => showTip(el), 350);
+});
+document.addEventListener("mouseout", e => { if (TIP_EL && !TIP_EL.contains(e.relatedTarget)) hideTip(); else if (!TIP_EL) clearTimeout(TIP_T); });
+document.addEventListener("focusin", e => { const el = e.target.closest?.(TIP_SEL); hideTip(); if (el && el.matches(":focus-visible")) showTip(el); });
+document.addEventListener("focusout", hideTip);
+["scroll", "pointerdown", "keydown", "hashchange", "honra:approute"].forEach(t => window.addEventListener(t, e => { if (t !== "keydown" || e.key === "Escape") hideTip(); }, { passive: true, capture: true }));
 function closeDD(focusBtn = true) { if (!DD) return; const { pop, btn } = DD; pop.remove(); $(".dd-scrim")?.remove(); btn.setAttribute("aria-expanded", "false"); if (focusBtn) btn.focus(); DD = null; }
 function openDD(sel, btn) {
   if (DD) { const same = DD.sel === sel; closeDD(false); if (same) return; }
@@ -1109,6 +1169,9 @@ const isStandalone = () => matchMedia("(display-mode: standalone)").matches || n
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 /* O evento de instalação é guardado pela camada React (window.HonraBridge); aqui só refletimos o estado. */
 const HB = () => window.HonraBridge || null;
+/* iOS (Safari) ignora user-scalable=no: bloqueia a pinça para o app se comportar como nativo
+   (o toque duplo já é desativado por touch-action no CSS) */
+["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 window.addEventListener("honra:installable", () => { INSTALL = !!HB()?.canInstall?.(); updateInstallUI(); });
 window.addEventListener("appinstalled", () => { INSTALL = null; updateInstallUI(); toast("Aplicativo instalado"); });
 function updateInstallUI() {
@@ -1425,13 +1488,13 @@ V.law = () => {
   const L = DATA.law; if (!L) return V.notFound();
   const C = L.commandments, groups = [...new Set(L.teachings.map(t => t.group))];
   const cmd = c => { const t = passageText(c.ex, { limit: 6, firstOnly: 0 }); return `<article class="lw-item lw-cmd glass" id="m-${c.n}" data-c="${c.table}" data-q="${esc(fold(c.n + " " + c.title + " " + c.ex + " " + c.dt + " " + plain(c.meaning + " " + c.jesus) + " " + t.text))}">
-      <header><span class="lw-n">${c.n}</span><h3>${esc(c.title)}</h3></header>
+      <div class="lw-a"><header><span class="lw-n">${c.n}</span><h3>${esc(c.title)}</h3></header>
       <blockquote class="lw-text">${t.html}</blockquote>
-      <p class="lw-refs">${refHTML(c.ex)}${refHTML(c.dt)}</p>
-      <p>${inl(c.meaning)}</p>
+      <p class="lw-refs">${refHTML(c.ex)}${refHTML(c.dt)}</p></div>
+      <div class="lw-b"><p>${inl(c.meaning)}</p></div>
       <div class="lw-jesus"><p class="eyebrow">${icon("cross")}Jesus e este mandamento</p><p>${inl(c.jesus)}</p>${refChips(c.nt)}</div></article>`; };
   const teach = x => { const t = passageText(x.ref, { limit: 4 }); return `<article class="lw-item lw-teach glass" data-c="jesus" data-q="${esc(fold(x.title + " " + x.ref + " " + x.group + " " + plain(x.text) + " " + t.text))}">
-      <p class="pref">${refHTML(x.ref)}</p><h3>${esc(x.title)}</h3><blockquote class="lw-text">${t.html}</blockquote><p>${inl(x.text)}</p>${refChips(x.related)}</article>`; };
+      <div class="lw-a"><p class="pref">${refHTML(x.ref)}</p><h3>${esc(x.title)}</h3><blockquote class="lw-text">${t.html}</blockquote></div><div class="lw-b"><p>${inl(x.text)}</p>${refChips(x.related)}</div></article>`; };
   const gt = passageText(L.greatest.ref, { limit: 6 });
   return {
     title: "Os Dez Mandamentos", crumbs: [["Início", "#/"], ["Vida com Deus", "#/vida-com-deus"], ["Os Dez Mandamentos"]],
@@ -2423,7 +2486,9 @@ function renderAccount() {
   if (acct) {
     acct.href = a.logged ? "/inicio" : "/entrar";
     acct.setAttribute("aria-label", a.logged ? "Sua área: " + (a.name || "conta") : "Entrar ou criar conta");
-    acct.title = a.logged ? "Sua área" : "Entrar";
+    acct.title = a.logged ? "Sua conta" : "Entrar";
+    if (a.logged) { acct.setAttribute("aria-haspopup", "menu"); acct.setAttribute("aria-expanded", String(!!$("#acctMenu") && !$("#acctMenu").hidden)); acct.setAttribute("aria-controls", "acctMenu"); }
+    else { acct.removeAttribute("aria-haspopup"); acct.removeAttribute("aria-expanded"); acct.removeAttribute("aria-controls"); closeAcctMenu(); }
     acct.innerHTML = a.logged && a.avatar ? `<img src="${esc(a.avatar)}" alt="" width="28" height="28" class="acct-av">` : a.logged ? `<span class="acct-in" aria-hidden="true">${esc((a.name || "?").trim().slice(0, 1).toUpperCase())}</span>` : icon("user");
   }
   if (bell) { bell.hidden = !a.logged; bell.innerHTML = icon("bell") + (a.unread ? `<span class="bell-n" aria-hidden="true">${a.unread > 9 ? "9+" : a.unread}</span>` : ""); bell.setAttribute("aria-label", a.unread ? `Notificações (${a.unread} não lidas)` : "Notificações"); }
@@ -2434,7 +2499,46 @@ function renderAccount() {
   const P = APP_PATH();
   box.innerHTML = `<p class="nav-group">${a.logged ? "Sua conta" : "Conta"}</p><ul class="nav-main">${items.map(([h, ic, l, d]) => `<li><a href="${h}"${P && (P === h || P.startsWith(h + "/")) ? ' aria-current="page"' : ""}><span class="nm-ic">${icon(ic)}</span><span class="nm-t"><span>${esc(l)}</span><small>${esc(d)}</small></span></a></li>`).join("")}</ul>`;
 }
-window.addEventListener("honra:account", () => { renderAccount(); updateBottomNav(); });
+window.addEventListener("honra:account", () => { renderAccount(); updateBottomNav(); if (!$("#acctMenu")?.hidden) renderAcctMenu(); });
+/* Menu "Sua conta": abre ao tocar na foto do perfil no cabeçalho */
+const ACCT_ITEMS = a => [["/inicio", "home", "Meu início"], ["/meu-espaco", "bookmark", "Meu Espaço"], ["/biblioteca", "library", "Biblioteca"], ["/notificacoes", "bell", "Notificações", a.unread || 0], ["/perfil", "user", "Perfil"], ["/configuracoes", "sliders", "Configurações"]].concat(a.admin ? [["/admin", "shieldk", "Administração"]] : []);
+function renderAcctMenu() {
+  let m = $("#acctMenu");
+  if (!m) { m = document.createElement("div"); m.id = "acctMenu"; m.className = "acct-menu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", "Sua conta"); m.hidden = true; document.body.appendChild(m); }
+  const a = ACCT(), P = APP_PATH();
+  const av = a.avatar ? `<img src="${esc(a.avatar)}" alt="" width="40" height="40" class="am-av">` : `<span class="am-av am-in" aria-hidden="true">${esc((a.name || "?").trim().slice(0, 1).toUpperCase())}</span>`;
+  m.innerHTML = `<div class="am-head">${av}<div class="am-id"><strong>${esc(a.name || "Sua conta")}</strong>${a.email ? `<small>${esc(a.email)}</small>` : ""}</div></div>
+    <p class="am-label">Sua conta</p>
+    ${ACCT_ITEMS(a).map(([h, ic, l, n]) => `<a role="menuitem" href="${h}"${P === h ? ' aria-current="page"' : ""}>${icon(ic)}<span>${esc(l)}</span>${n ? `<span class="am-n" aria-label="${n} não lidas">${n > 9 ? "9+" : n}</span>` : ""}</a>`).join("")}
+    <hr><button type="button" role="menuitem" data-acct-out>${icon("logout")}<span>Sair da conta</span></button>`;
+}
+function openAcctMenu() {
+  renderAcctMenu();
+  const m = $("#acctMenu"); m.hidden = false;
+  $("#acctBtn")?.setAttribute("aria-expanded", "true");
+  if (!TOUCH) setTimeout(() => $("[role=menuitem]", m)?.focus(), 30);
+}
+function closeAcctMenu(focusBtn) {
+  const m = $("#acctMenu"); if (!m || m.hidden) return;
+  m.hidden = true; $("#acctBtn")?.setAttribute("aria-expanded", "false");
+  if (focusBtn) $("#acctBtn")?.focus();
+}
+document.addEventListener("click", e => {
+  const btn = e.target.closest("#acctBtn");
+  if (btn && ACCT().logged) { e.preventDefault(); $("#acctMenu") && !$("#acctMenu").hidden ? closeAcctMenu() : openAcctMenu(); return; }
+  const m = $("#acctMenu"); if (!m || m.hidden) return;
+  if (e.target.closest("[data-acct-out]")) { e.preventDefault(); closeAcctMenu(); HB()?.signOut?.(); return; }
+  if (e.target.closest("#acctMenu a") || !e.target.closest("#acctMenu")) closeAcctMenu();
+}, true);
+document.addEventListener("keydown", e => {
+  const m = $("#acctMenu"); if (!m || m.hidden) return;
+  if (e.key === "Escape") { e.preventDefault(); closeAcctMenu(true); return; }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    const items = $$("[role=menuitem]", m), i = items.indexOf(document.activeElement);
+    e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+  }
+});
+window.addEventListener("hashchange", () => closeAcctMenu());
 /* A área da conta trocou de tela (ou voltou ao guia): atualiza menus sem recarregar a página */
 let WAS_APP = false;
 window.addEventListener("honra:approute", () => {
@@ -2718,6 +2822,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#rmGo")) { $("#refModal").close(); return; }
   if (e.target.closest("[data-rm-copy]")) { copyText(REFMODAL.text).then(ok => toast(ok ? "Texto copiado" : "Não foi possível copiar")); return; }
   if (e.target.closest("[data-fclear]")) { clearFilters(); return; }
+  const ft = e.target.closest("[data-ftog]"); if (ft) { toggleFPanel(ft); return; }
   const ce = e.target.closest("[data-cert]"); if (ce) { const [t, d] = CERT_INFO[ce.dataset.cert]; openInfo(t, `<p class="cert-big"><span class="cert ${ce.dataset.cert}">${t}</span></p><p>${d}</p><h3>Todas as etiquetas</h3><dl class="def">${Object.entries(CERT_INFO).map(([k, [tt, dd]]) => `<dt><span class="cert ${k}">${tt}</span></dt><dd>${dd}</dd>`).join("")}</dl>`); return; }
   const sk = e.target.closest("[data-skind]"); if (sk) { const [t, d] = STORY_KIND[sk.dataset.skind]; openInfo(`Profecia cumprida · ${t}`, `<p>${d}</p><dl class="def">${Object.entries(STORY_KIND).map(([k, [tt, dd]]) => `<dt>${tt}</dt><dd>${dd}</dd>`).join("")}</dl>`); return; }
   const ji = e.target.closest("[data-jinfo]"); if (ji) { const [t, d] = JKIND[ji.dataset.jinfo]; openInfo(t, `<p>${d}</p><dl class="def">${Object.entries(JKIND).map(([k, [tt, dd]]) => `<dt>${jBadge(k)}</dt><dd>${dd}</dd>`).join("")}</dl>`); return; }

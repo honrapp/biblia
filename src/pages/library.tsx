@@ -1,7 +1,7 @@
 /* Biblioteca: conteúdos publicados (busca e filtros) e página de leitura com favoritos, salvos, anotações, marcações e progresso. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, Bookmark, BookmarkCheck, Clock, FileText, Headphones, Heart, Highlighter, Image as ImageIcon, PenLine, Search, Share2, Trash2, Video, X } from "lucide-react";
+import { ArrowLeft, Bookmark, BookmarkCheck, Clock, FileText, Headphones, Heart, Highlighter, Image as ImageIcon, PenLine, Search, Share2, SlidersHorizontal, Trash2, Video, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase, friendlyError } from "../lib/supabase";
 import { CONTENT_TYPE_LABEL, INTERESTS } from "../lib/catalog";
@@ -78,20 +78,62 @@ export function LibraryPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
   const active = Object.values(filters).some(Boolean);
+  const nFilters = [filters.category, filters.theme, filters.type, filters.author].filter(Boolean).length;
+  const [showSearch, setShowSearch] = useState(!!filters.q);
+  const [showFilters, setShowFilters] = useState(nFilters > 0);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const toolBtn = (on: boolean) =>
+    cx("relative inline-grid size-11 place-items-center rounded-full transition-colors", on ? "bg-primary-soft text-primary" : "text-ink hover:bg-card-2");
 
   return (
     <>
       <PageHeader eyebrow="Biblioteca" title="Conteúdos para crescer na fé" lead="Devocionais, estudos e guias preparados pela equipe Honra. Salve, anote e continue de onde parou." />
-      <form role="search" onSubmit={e => e.preventDefault()} className="mb-4">
+      <div className="mb-4 flex items-center gap-1 border-b border-line pb-2">
+        <p className="mr-auto text-sm text-muted" role="status">
+          {list.data ? `${list.data.length} ${list.data.length === 1 ? "conteúdo" : "conteúdos"}` : "Carregando…"}
+        </p>
+        <button
+          type="button"
+          className={toolBtn(showSearch || !!filters.q)}
+          aria-expanded={showSearch}
+          aria-controls="bib-busca"
+          aria-label="Buscar"
+          onClick={() => {
+            const open = !showSearch;
+            setShowSearch(open);
+            if (open) requestAnimationFrame(() => searchRef.current?.focus());
+          }}
+        >
+          <Search className="size-[21px]" aria-hidden />
+        </button>
+        <button type="button" className={toolBtn(showFilters || nFilters > 0)} aria-expanded={showFilters} aria-controls="bib-filtros" aria-label="Filtros" onClick={() => setShowFilters(v => !v)}>
+          <SlidersHorizontal className="size-[21px]" aria-hidden />
+          {nFilters > 0 && <span className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.62rem] font-semibold leading-4 text-on-primary">{nFilters}</span>}
+        </button>
+        {active && (
+          <button
+            type="button"
+            className={toolBtn(false)}
+            aria-label="Limpar busca e filtros"
+            onClick={() => {
+              setQ("");
+              setParams(new URLSearchParams(), { replace: true });
+            }}
+          >
+            <X className="size-[21px]" aria-hidden />
+          </button>
+        )}
+      </div>
+      <form role="search" id="bib-busca" hidden={!showSearch} onSubmit={e => e.preventDefault()} className="mb-4">
         <label htmlFor="busca-bib" className="sr-only">
           Buscar na biblioteca
         </label>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden />
-          <Input id="busca-bib" type="search" inputMode="search" enterKeyHint="search" placeholder="Buscar por título, tema ou autor" value={q} onChange={e => setQ(e.target.value)} className="pl-11" />
+          <Input ref={searchRef} id="busca-bib" type="search" inputMode="search" enterKeyHint="search" placeholder="Buscar por título, tema ou autor" value={q} onChange={e => setQ(e.target.value)} className="pl-11" />
         </div>
       </form>
-      <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div id="bib-filtros" className={cx("h-filters mb-6 grid-cols-2 gap-2 sm:grid-cols-4", showFilters ? "grid" : "hidden")}>
         <Select aria-label="Categoria" value={filters.category} onChange={e => set("categoria", e.target.value)}>
           <option value="">Categorias</option>
           {cats.data?.map(c => (
@@ -121,23 +163,6 @@ export function LibraryPage() {
           ))}
         </Select>
       </div>
-      {active && (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <p className="text-sm text-muted" role="status">
-            {list.data ? `${list.data.length} ${list.data.length === 1 ? "resultado" : "resultados"}` : "Buscando…"}
-          </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setQ("");
-              setParams(new URLSearchParams(), { replace: true });
-            }}
-          >
-            <X className="size-4" aria-hidden /> Limpar filtros
-          </Button>
-        </div>
-      )}
       {list.isLoading ? (
         <SkeletonList rows={4} />
       ) : list.error ? (
@@ -350,7 +375,7 @@ export function ContentPage() {
           )}
           {c.duration_minutes ? <span>· {c.duration_minutes} min</span> : null}
         </div>
-        <h1 tabIndex={-1} className="text-3xl outline-none sm:text-[2.6rem]">{c.title}</h1>
+        <h1 tabIndex={-1} className="h-title outline-none">{c.title}</h1>
         {c.summary && <p className="mt-3 text-lg text-muted">{c.summary}</p>}
         <p className="mt-3 text-sm text-muted">
           {c.author && (

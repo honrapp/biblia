@@ -2,6 +2,7 @@
 export interface BridgeAccount {
   logged: boolean;
   name?: string;
+  email?: string;
   avatar?: string | null;
   admin?: boolean;
   unread?: number;
@@ -11,6 +12,8 @@ export interface HonraBridgeApi {
   canInstall: () => boolean;
   install: () => Promise<boolean>;
   showIosHelp: () => void;
+  /** Encerra a sessão (usado pelo menu da conta no cabeçalho do guia). */
+  signOut?: () => Promise<void>;
 }
 export interface RouteDetail {
   path: string;
@@ -35,6 +38,8 @@ export interface VersesDetail {
 declare global {
   interface Window {
     HonraBridge?: HonraBridgeApi;
+    /** Lista suspensa da marca (definida pelo guia em legacy/parts/7-app.js). */
+    HonraDD?: { enhance: (root: ParentNode) => void };
   }
   interface WindowEventMap {
     "honra:route": CustomEvent<RouteDetail>;

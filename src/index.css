@@ -179,6 +179,39 @@
 }
 
 @layer components {
+  /* Lista suspensa da marca nas telas da conta (o reset da área React zera bordas e fundos) */
+  .h-dd {
+    width: 100%;
+  }
+  .h-dd .dd-btn {
+    min-height: 44px;
+    height: auto;
+    min-width: 0;
+    padding: 0 12px 0 14px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--ink);
+    font-size: max(16px, 0.95rem);
+    font-weight: 400;
+  }
+  .h-dd .dd-btn:hover,
+  .h-dd .dd-btn[aria-expanded="true"] {
+    border-color: var(--primary);
+  }
+  .h-dd .dd-btn[aria-expanded="true"] {
+    box-shadow: 0 0 0 4px var(--primary-soft);
+  }
+  .h-filters .h-dd.on .dd-btn {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+    font-weight: 500;
+  }
+  .h-dd .dd-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
   /* Cartão no padrão do guia (fundo translúcido, borda fina, raio da marca) */
   .h-card {
     background: var(--glass-strong);
@@ -192,8 +225,11 @@
     text-transform: uppercase;
     color: var(--gold);
   }
+  /* mesmo tamanho do título das telas do guia (3px menor que o original) */
   .h-title {
-    font-size: clamp(2rem, 1.4rem + 2.4vw, 2.9rem);
+    font-size: clamp(calc(1.9rem - 3px), calc(1.3rem + 2.2vw - 3px), calc(2.8rem - 3px));
+    line-height: 1.12;
+    letter-spacing: -0.015em;
   }
   .h-lede {
     font-size: 1.12rem;
