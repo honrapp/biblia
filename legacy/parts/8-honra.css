@@ -74,9 +74,11 @@
 /* ============================ APP MOBILE ============================
    Comportamento de aplicativo: sem zoom por pinça ou toque duplo, largura travada na tela
    do aparelho e sem "puxar" a página além das bordas. */
-html{touch-action:pan-x pan-y;overflow-x:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+/* overflow-x:clip (e não hidden): hidden em html e body transformava o body numa área de rolagem
+   própria e a roda do mouse/dedo deixava de rolar a página */
+html{touch-action:pan-x pan-y;overflow-x:clip;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 html,body{max-width:100%}
-body{overflow-x:hidden;overscroll-behavior:none}
+body{overflow-x:clip}
 #legacy-root,#app-view,.shell{max-width:100vw}
 img,video,iframe{max-width:100%}
 
@@ -164,3 +166,33 @@ h1{font-size:clamp(calc(2rem - 3px),calc(1.4rem + 2.4vw - 3px),calc(2.9rem - 3px
   .lw-cmd{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,.95fr)}
   .lw-cmd .lw-jesus{grid-column:auto;margin-top:0}
 }
+
+/* ============================ MENU LATERAL ============================ */
+/* títulos dos módulos em destaque */
+.side .nav-group{color:var(--gold);font-weight:700;letter-spacing:.1em}
+/* botão sutil para recolher/expandir o menu (só no computador) */
+.side-btn{display:none;color:var(--ink-3)}
+.side-btn:hover{color:var(--ink)}
+.side-btn svg{transition:transform .25s var(--ease)}
+:root:not(.drawer) .side-btn{display:inline-grid;margin-right:2px}
+:root.drawer .side-btn{display:none}
+/* celular/gaveta: só o nome de cada tela, sem descrição */
+:root.drawer .nav-main .nm-t small{display:none}
+:root.drawer .nav-main a{padding:9px 12px}
+#sideAccount:empty{display:none}
+:root[data-theme="light"] .side .nav-group{color:#86662a} /* dourado mais escuro: contraste AA no fundo claro */
+
+/* ============================ ABERTURA DO APP INSTALADO ============================ */
+#splash{display:none}
+#splash.on{display:grid;place-items:center;position:fixed;inset:0;z-index:9999;background:#141A16;transition:opacity .4s ease}
+#splash.on img{width:min(34vw,148px);height:auto;animation:splash-in .5s ease both}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes splash-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash.on img{animation:none}}
+
+/* ============================ ESCOLHER LIVRO ============================ */
+.pass-tools{align-items:center}
+.pass-tools .pass-sbtn{margin-left:auto}
+.pass-tools .pass-sbtn[aria-expanded="true"]{color:var(--primary);background:var(--primary-soft)}
+.pass-tools .pass-find{flex:1 1 100%;min-width:0}
+.pass-tools .pass-find[hidden]{display:none}

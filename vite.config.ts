@@ -41,7 +41,7 @@ export default defineConfig({
         display: "standalone",
         display_override: ["standalone", "minimal-ui"],
         orientation: "any",
-        background_color: "#F4F2E9",
+        background_color: "#141A16",
         theme_color: "#344D3C",
         categories: ["books", "education", "lifestyle"],
         icons: [
@@ -63,6 +63,8 @@ export default defineConfig({
       injectManifest: {
         // App shell em cache (precache); o texto bíblico tem ~4 MB
         globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2,webmanifest}"],
+        // telas de abertura do iOS: o sistema baixa só a do aparelho; não vão para o cache do app
+        globIgnores: ["splash/**"],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       },
       devOptions: { enabled: false },
