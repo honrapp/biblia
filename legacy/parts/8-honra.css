@@ -60,13 +60,13 @@
 
 /* Telas da conta (React) dentro do mesmo layout do guia: cabeçalho, menu lateral e menu inferior
    continuam; só a área de conteúdo troca. */
-#app-view{display:none;min-width:0;padding:calc(var(--s)*2) calc(var(--s)*2) 96px}
+#app-view{display:none;min-width:0;padding:calc(var(--s)*2) 2.5vw 96px} /* 95% da área, igual às telas do guia */
 :root.app-mode #app-view{display:block}
 :root.app-mode #conteudo,:root.app-mode #toc,:root.app-mode .fab,:root.app-mode #legendBtn,:root.app-mode #focusBtn,:root.app-mode .st-progress{display:none!important}
 :root.app-mode:not(.drawer) .shell.has-toc{grid-template-columns:288px minmax(0,1fr)}
 :root.app-mode.side-closed:not(.drawer) .shell.has-toc{grid-template-columns:0 minmax(0,1fr)}
 @media (max-width:1023px){ #app-view{padding:calc(var(--s)*1.5) var(--s) calc(96px + env(safe-area-inset-bottom))} }
-.app-page{max-width:980px;margin:0 auto}
+.app-page{max-width:none;margin:0 auto}
 .app-page.narrow{max-width:440px}
 .app-page.medium{max-width:760px}
 #legacy-root{min-height:100dvh}
@@ -174,7 +174,7 @@ h1{font-size:clamp(calc(2rem - 3px),calc(1.4rem + 2.4vw - 3px),calc(2.9rem - 3px
 .side-btn{display:none;color:var(--ink-3)}
 .side-btn:hover{color:var(--ink)}
 .side-btn svg{transition:transform .25s var(--ease)}
-:root:not(.drawer) .side-btn{display:inline-grid;margin-right:2px}
+:root:not(.drawer) .side-btn{display:inline-grid}
 :root.drawer .side-btn{display:none}
 /* celular/gaveta: só o nome de cada tela, sem descrição */
 :root.drawer .nav-main .nm-t small{display:none}
@@ -196,3 +196,15 @@ h1{font-size:clamp(calc(2rem - 3px),calc(1.4rem + 2.4vw - 3px),calc(2.9rem - 3px
 .pass-tools .pass-sbtn[aria-expanded="true"]{color:var(--primary);background:var(--primary-soft)}
 .pass-tools .pass-find{flex:1 1 100%;min-width:0}
 .pass-tools .pass-find[hidden]{display:none}
+/* desktop com poucos filtros: tudo aberto numa linha só (busca, filtros, limpar e contagem) */
+@media (min-width:1024px){
+  .fbar.fbar-inline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px}
+  .fbar.fbar-inline .f-panel,.fbar.fbar-inline .f-panel[hidden]{display:flex!important;flex-wrap:nowrap;border:0;margin:0;padding:0}
+  .fbar.fbar-inline .f-search{flex:1 1 240px;min-width:200px;order:1}
+  .fbar.fbar-inline .f-opts{flex:0 1 auto;order:2}
+  .fbar.fbar-inline .f-opts .dd{flex:0 1 200px;min-width:150px}
+  .fbar.fbar-inline .f-search .fsearch{height:36px}
+  .fbar.fbar-inline .f-top{order:3;min-height:0;gap:6px}
+  .fbar.fbar-inline .ftog{display:none}
+  .fbar.fbar-inline .fcount{margin-right:0;white-space:nowrap}
+}

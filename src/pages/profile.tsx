@@ -411,7 +411,7 @@ export function EditProfilePage() {
   const { profile } = useAuth();
   const navigate = useNavigate();
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <BackLink to="/perfil">Perfil</BackLink>
       <PageHeader title="Editar perfil" lead="Essas informações aparecem no seu perfil." />
       <div className="flex flex-col gap-6">
@@ -433,7 +433,7 @@ export function SettingsPage() {
   useTitle("Configurações");
   const { signOut } = useAuth();
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <BackLink to="/perfil">Perfil</BackLink>
       <PageHeader eyebrow="Sua conta" title="Configurações" lead="Privacidade, notificações, senha, aplicativo e seus dados." />
       <div className="flex flex-col gap-6">
