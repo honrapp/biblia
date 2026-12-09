@@ -30,8 +30,8 @@ function NoticeBanner() {
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cx("inline-flex items-center", className)}>
-      <img src="/brand/Logotipo-H-Honra-01.svg" alt="Honra" width={112} height={32} className="h-8 w-auto dark:hidden" />
-      <img src="/brand/Logotipo-H-Honra-02.svg" alt="Honra" width={112} height={32} className="hidden h-8 w-auto dark:block" />
+      <img src="/brand/Logotipo-Honra-001.svg" alt="Honra" width={112} height={32} className="h-8 w-auto dark:hidden" />
+      <img src="/brand/Logotipo-Honra-002.svg" alt="Honra" width={112} height={32} className="hidden h-8 w-auto dark:block" />
     </span>
   );
 }

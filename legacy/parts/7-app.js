@@ -42,6 +42,7 @@ const ICONS = {
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  panel: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15.5 10l-2 2 2 2"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   left: '<path d="m15 6-6 6 6 6"/>',
@@ -2447,7 +2448,7 @@ function renderSide(section, cur) {
   const side = $("#side");
   if (cur && cur.book) sideTestament = cur.book.testament;
   if (!side.dataset.built) {
-    side.innerHTML = `<div class="side-top"><a class="side-brand" href="#/" aria-label="Honra — página inicial do guia"><img class="brand-logo logo-light" src="/brand/Logotipo-H-Honra-01.svg" alt="" width="132" height="30"><img class="brand-logo logo-dark" src="/brand/Logotipo-H-Honra-02.svg" alt="" width="132" height="30"></a><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
+    side.innerHTML = `<div class="side-top"><a class="side-brand" href="#/" aria-label="Honra — página inicial do guia"><img class="brand-logo logo-light" src="/brand/Logotipo-Honra-001.svg" alt="" width="133" height="30"><img class="brand-logo logo-dark" src="/brand/Logotipo-Honra-002.svg" alt="" width="133" height="30"></a><button class="icon-btn side-close" type="button" data-close-side aria-label="Fechar menu">${icon("x")}</button></div>
     <div id="sideAccount"></div>
     ${NAVG.map(([g, items]) => `${g ? `<p class="nav-group">${esc(g)}</p>` : ""}<ul class="nav-main">${items.map(([h, ic, l, k]) => `<li><a href="${h}" data-nav="${k}"><span class="nm-ic">${icon(ic)}</span><span class="nm-t"><span>${l}</span><small>${esc(NAV_DESC[k] || "")}</small></span></a></li>`).join("")}</ul>`).join("")}
     <div class="side-books"><p class="side-label" id="sideBooksLbl">Livros</p><div id="sideSeg"></div><div id="sideList"></div></div>`;
@@ -2472,6 +2473,14 @@ const isDrawer = () => document.documentElement.classList.contains("drawer");
 function updateDrawer() {
   const r = document.documentElement, narrow = innerWidth < 1024;
   r.classList.toggle("drawer", narrow);
+  r.classList.toggle("side-closed", !narrow && prefs.side === "closed");
+  const sb = $("#sideBtn");
+  if (sb) {
+    const open = prefs.side !== "closed";
+    sb.setAttribute("aria-expanded", String(open));
+    sb.setAttribute("aria-label", open ? "Recolher menu lateral" : "Expandir menu lateral");
+    sb.dataset.tip = open ? "Recolher menu" : "Expandir menu";
+  }
   updateBottomNav();
 }
 /* navegação inferior (celular) */
@@ -2493,6 +2502,8 @@ function renderAccount() {
   }
   if (bell) { bell.hidden = !a.logged; bell.innerHTML = icon("bell") + (a.unread ? `<span class="bell-n" aria-hidden="true">${a.unread > 9 ? "9+" : a.unread}</span>` : ""); bell.setAttribute("aria-label", a.unread ? `Notificações (${a.unread} não lidas)` : "Notificações"); }
   const box = $("#sideAccount"); if (!box) return;
+  /* logado: as telas da conta ficam no menu da foto do perfil (cabeçalho), não no menu lateral */
+  if (a.logged) { box.innerHTML = ""; return; }
   const items = a.logged
     ? [["/inicio", "home", "Meu início", "Saudação, progresso e recomendações."], ["/meu-espaco", "bookmark", "Meu Espaço", "Favoritos, anotações, marcações e histórico."], ["/biblioteca", "library", "Biblioteca", "Conteúdos publicados pela equipe Honra."], ["/notificacoes", "bell", "Notificações", a.unread ? a.unread + " não lidas" : "Avisos e lembretes."], ["/perfil", "user", "Perfil", "Sua foto, informações e progresso."], ["/configuracoes", "sliders", "Configurações", "Privacidade, notificações, senha e dados."]].concat(a.admin ? [["/admin", "shieldk", "Administração", "Conteúdos, usuários e plataforma."]] : [])
     : [["/entrar", "user", "Entrar ou criar conta", "Salve favoritos, anotações e seu progresso."], ["/biblioteca", "library", "Biblioteca", "Conteúdos publicados pela equipe Honra."]];
@@ -2844,7 +2855,16 @@ document.addEventListener("click", e => {
   const pc = e.target.closest("[data-pass-ch]"); if (pc) { PASS.ch = +pc.dataset.passCh; renderPassage(); return; }
   if (e.target.closest("[data-pass-back]")) { if (PASS.ch) PASS.ch = 0; else PASS.book = null; renderPassage(); return; }
   if (e.target.closest("[data-side-close]")) { openSide(false); return; }
-  const bb = e.target.closest('#bottomNav a[href="#/biblia"]'); if (bb && isDrawer()) { e.preventDefault(); openPassage(); return; }
+  /* Bíblia (menu inferior ou lateral): abre o seletor de livro em qualquer tamanho de tela */
+  const bb = e.target.closest('#bottomNav a[href="#/biblia"], #side a[data-nav="biblia"]');
+  if (bb && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); openSide(false); openPassage(); return; }
+  const ps = e.target.closest("[data-pass-search]");
+  if (ps) {
+    const f = $("#passFind"), open = f.hidden;
+    f.hidden = !open; ps.setAttribute("aria-expanded", String(open));
+    if (open) $("#passFilter").focus(); else if (PASS.filter) { PASS.filter = ""; $("#passFilter").value = ""; renderPassage(true); }
+    return;
+  }
   const mb = e.target.closest("#moreBtn"); if (mb) { e.preventDefault(); openSide(!$("#side").classList.contains("open")); return; }
   if (e.target.closest("#passage a")) { $("#passage").close(); }
   const sa = e.target.closest("[data-sel]"); if (sa) { selAction(sa.dataset.sel); return; }
@@ -2982,7 +3002,7 @@ function openPassage() {
   const body = $(".rbody"), cur = body ? BOOK[body.dataset.book] : null;
   PASS.t = cur ? cur.testament : "at"; PASS.book = null; PASS.ch = 0; PASS.filter = "";
   renderPassage(); $("#passage").showModal();
-  requestAnimationFrame(() => { placeAll($("#passage")); if (!TOUCH) $("#passFilter")?.focus(); });
+  requestAnimationFrame(() => placeAll($("#passage")));
 }
 function renderPassage(listOnly) {
   const body = $(".rbody"), curB = body ? body.dataset.book : null, curC = body ? +body.dataset.ch : 0;
@@ -3016,12 +3036,15 @@ function renderPassage(listOnly) {
   if (listOnly && $("#passList")) { $("#passList").innerHTML = html; return; }
   const L0 = loadLast();
   $("#passBody").innerHTML = (L0 ? `<a class="pass-cont" href="#/biblia/${L0.b.id}/${L0.c}">${icon("book")}<span><small>Continuar leitura</small><strong>${esc(L0.b.name)} ${L0.c}</strong></span>${icon("right")}</a>` : "") + `<div class="pass-tools">${seg("pass-test", [["at", "Antigo"], ["nt", "Novo"], ["az", "A-Z"]], PASS.t, "Ordem dos livros")}
-    <div class="field">${icon("search")}<input id="passFilter" type="search" placeholder="Filtrar livros" autocomplete="off" aria-label="Filtrar livros" value="${esc(PASS.filter)}"></div></div>
+    <button type="button" class="icon-btn pass-sbtn" data-pass-search aria-controls="passFind" aria-expanded="${!!PASS.filter}" aria-label="Buscar livro" title="Buscar livro">${icon("search")}</button>
+    <div class="field pass-find" id="passFind" ${PASS.filter ? "" : "hidden"}>${icon("search")}<input id="passFilter" type="search" placeholder="Buscar livro" autocomplete="off" aria-label="Buscar livro" value="${esc(PASS.filter)}"></div></div>
     <div id="passList">${html}</div>`;
   placeAll($("#passage"));
 }
 
 $("#menuBtn").addEventListener("click", () => openSide(!$("#side").classList.contains("open")));
+$("#sideBtn").innerHTML = icon("panel");
+$("#sideBtn").addEventListener("click", () => { prefs.side = prefs.side === "closed" ? "open" : "closed"; savePrefs(); });
 $("#themeBtn").addEventListener("click", () => { prefs.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; savePrefs(); buildSettings(); });
 $("#settingsBtn").addEventListener("click", () => { buildSettings(); $("#settings").showModal(); requestAnimationFrame(() => placeAll($("#settings"))); });
 $("#fab").addEventListener("click", () => { $("#sheet").showModal(); });
