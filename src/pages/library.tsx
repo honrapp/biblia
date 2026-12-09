@@ -94,7 +94,7 @@ export function LibraryPage() {
         </p>
         <button
           type="button"
-          className={toolBtn(showSearch || !!filters.q)}
+          className={cx(toolBtn(showSearch || !!filters.q), "lg:hidden")}
           aria-expanded={showSearch}
           aria-controls="bib-busca"
           aria-label="Buscar"
@@ -106,7 +106,7 @@ export function LibraryPage() {
         >
           <Search className="size-[21px]" aria-hidden />
         </button>
-        <button type="button" className={toolBtn(showFilters || nFilters > 0)} aria-expanded={showFilters} aria-controls="bib-filtros" aria-label="Filtros" onClick={() => setShowFilters(v => !v)}>
+        <button type="button" className={cx(toolBtn(showFilters || nFilters > 0), "lg:hidden")} aria-expanded={showFilters} aria-controls="bib-filtros" aria-label="Filtros" onClick={() => setShowFilters(v => !v)}>
           <SlidersHorizontal className="size-[21px]" aria-hidden />
           {nFilters > 0 && <span className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.62rem] font-semibold leading-4 text-on-primary">{nFilters}</span>}
         </button>
@@ -124,7 +124,9 @@ export function LibraryPage() {
           </button>
         )}
       </div>
-      <form role="search" id="bib-busca" hidden={!showSearch} onSubmit={e => e.preventDefault()} className="mb-4">
+      {/* desktop: busca e filtros sempre visíveis, na mesma linha */}
+      <div className="mb-6 lg:flex lg:items-center lg:gap-2">
+      <form role="search" id="bib-busca" onSubmit={e => e.preventDefault()} className={cx("mb-4 lg:mb-0 lg:block lg:min-w-60 lg:flex-1", showSearch ? "block" : "hidden")}>
         <label htmlFor="busca-bib" className="sr-only">
           Buscar na biblioteca
         </label>
@@ -133,7 +135,7 @@ export function LibraryPage() {
           <Input ref={searchRef} id="busca-bib" type="search" inputMode="search" enterKeyHint="search" placeholder="Buscar por título, tema ou autor" value={q} onChange={e => setQ(e.target.value)} className="pl-11" />
         </div>
       </form>
-      <div id="bib-filtros" className={cx("h-filters mb-6 grid-cols-2 gap-2 sm:grid-cols-4", showFilters ? "grid" : "hidden")}>
+      <div id="bib-filtros" className={cx("h-filters grid-cols-2 gap-2 sm:grid-cols-4 lg:flex lg:flex-[0_1_auto] lg:[&>.h-dd]:w-44", showFilters ? "grid" : "hidden")}>
         <Select aria-label="Categoria" value={filters.category} onChange={e => set("categoria", e.target.value)}>
           <option value="">Categorias</option>
           {cats.data?.map(c => (
@@ -162,6 +164,7 @@ export function LibraryPage() {
             <option key={a}>{a}</option>
           ))}
         </Select>
+      </div>
       </div>
       {list.isLoading ? (
         <SkeletonList rows={4} />
@@ -361,7 +364,7 @@ export function ContentPage() {
   const isSaved = state.data?.saved ?? false;
 
   return (
-    <article className="mx-auto max-w-3xl">
+    <article>
       <Link to="/biblioteca" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden /> Biblioteca
       </Link>

@@ -426,7 +426,9 @@ let FBAR_ID = 0;
 const filterBar = (items, one, many, controls, after = "") => {
   const id = ++FBAR_ID, m = controls.match(/<div class="field fsearch">[\s\S]*?<\/div>/);
   const search = m ? m[0] : "", opts = m ? controls.replace(m[0], "") : controls;
-  return `<div class="filters glass fbar" data-items="${items}" data-one="${one}" data-many="${many}" ${after ? `data-after="${after}"` : ""} role="search" aria-label="Busca e filtros">
+  /* poucos filtros: no desktop busca e filtros ficam sempre visíveis, na mesma linha */
+  const nF = (opts.match(/<select|class="seg/g) || []).length, inline = nF <= 3 ? " fbar-inline" : "";
+  return `<div class="filters glass fbar${inline}" data-items="${items}" data-one="${one}" data-many="${many}" ${after ? `data-after="${after}"` : ""} role="search" aria-label="Busca e filtros">
     <div class="f-top"><span class="fcount" data-count aria-live="polite"></span>
       ${search ? `<button type="button" class="icon-btn ftog" data-ftog="s" aria-expanded="false" aria-controls="fs-${id}" aria-label="Buscar" title="Buscar">${icon("search")}</button>` : ""}
       ${opts.trim() ? `<button type="button" class="icon-btn ftog" data-ftog="o" aria-expanded="false" aria-controls="fo-${id}" aria-label="Filtros" title="Filtros">${icon("sliders")}<span class="ftog-n" hidden></span></button>` : ""}
