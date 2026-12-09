@@ -15,7 +15,7 @@ function Legal({ title, children }: { title: string; children: ReactNode }) {
     <AuthLayout wide>
       <article className="prose-honra max-w-none">
         <p className="mb-1 text-sm text-muted">Atualizado em {UPDATED}</p>
-        <h1 tabIndex={-1} className="mb-6 text-3xl outline-none sm:text-4xl">
+        <h1 tabIndex={-1} className="h-title mb-6 outline-none">
           {title}
         </h1>
         {children}

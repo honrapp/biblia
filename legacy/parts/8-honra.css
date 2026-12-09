@@ -70,3 +70,97 @@
 .app-page.narrow{max-width:440px}
 .app-page.medium{max-width:760px}
 #legacy-root{min-height:100dvh}
+
+/* ============================ APP MOBILE ============================
+   Comportamento de aplicativo: sem zoom por pinça ou toque duplo, largura travada na tela
+   do aparelho e sem "puxar" a página além das bordas. */
+html{touch-action:pan-x pan-y;overflow-x:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+html,body{max-width:100%}
+body{overflow-x:hidden;overscroll-behavior:none}
+#legacy-root,#app-view,.shell{max-width:100vw}
+img,video,iframe{max-width:100%}
+
+/* ============================ MENU DA CONTA (foto no cabeçalho) ============================ */
+.acct-menu{position:fixed;z-index:80;top:calc(var(--header-h) + 6px);right:max(10px,env(safe-area-inset-right));width:min(300px,calc(100vw - 20px));
+  max-height:calc(100dvh - var(--header-h) - 90px - env(safe-area-inset-bottom));overflow:auto;padding:8px;
+  background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow-lg);
+  transform-origin:top right;animation:am-in .16s var(--ease)}
+.acct-menu[hidden]{display:none}
+@keyframes am-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.am-head{display:flex;align-items:center;gap:12px;padding:8px 8px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.am-av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.am-in{display:grid;place-items:center;background:var(--primary);color:var(--primary-ink);font:600 1rem var(--sans)}
+.am-id{min-width:0;display:flex;flex-direction:column}
+.am-id strong{font:600 .95rem var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-id small{font-size:.8rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-label{font:600 .68rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:8px 10px 4px}
+.acct-menu a,.acct-menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;
+  color:var(--ink);font:500 .93rem var(--sans);text-decoration:none;text-align:left;cursor:pointer}
+.acct-menu a svg,.acct-menu button svg{width:19px;height:19px;color:var(--ink-3);flex:none}
+.acct-menu a:hover,.acct-menu button:hover,.acct-menu a:focus-visible,.acct-menu button:focus-visible{background:var(--primary-soft);outline:none}
+.acct-menu a[aria-current="page"]{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.acct-menu a[aria-current="page"] svg{color:var(--primary)}
+.am-n{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#B64D4D;color:#fff;font:600 .7rem/20px var(--sans);text-align:center}
+.acct-menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.acct-menu [data-acct-out]{color:var(--ink-2)}
+
+/* ============================ TOOLTIP DA MARCA ============================ */
+.h-tip{position:fixed;z-index:90;max-width:min(260px,calc(100vw - 16px));padding:6px 10px;border-radius:8px;pointer-events:none;
+  background:var(--ink);color:var(--bg);font:500 .78rem/1.35 var(--sans);letter-spacing:.01em;box-shadow:0 6px 18px rgb(0 0 0 / 18%);
+  opacity:0;transform:translateY(3px);transition:opacity .12s var(--ease),transform .12s var(--ease)}
+.h-tip.below{transform:translateY(-3px)}
+.h-tip.on{opacity:1;transform:none}
+.h-tip::after{content:"";position:absolute;left:var(--ax,50%);bottom:-4px;width:8px;height:8px;margin-left:-4px;background:inherit;transform:rotate(45deg);border-radius:1px}
+.h-tip.below::after{bottom:auto;top:-4px}
+
+/* ============================ TÍTULOS (3px menores) ============================ */
+h1{font-size:clamp(calc(2rem - 3px),calc(1.4rem + 2.4vw - 3px),calc(2.9rem - 3px))}
+.page-head h1{font-size:clamp(calc(1.9rem - 3px),calc(1.3rem + 2.2vw - 3px),calc(2.8rem - 3px))}
+
+/* ============================ CARDS COM ALTURA UNIFORME ============================ */
+/* História de Jesus: capítulos */
+.st-index{grid-auto-rows:1fr}
+.st-index li{display:flex;min-width:0}
+.st-index a{flex:1;min-width:0;min-height:76px}
+.st-index a > span:last-child{min-width:0}
+.st-index strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-index small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+/* Personagens: destaques e cartões */
+.pc-list{grid-auto-rows:1fr}
+.pc-list li{display:flex;min-width:0}
+.pc-list a{flex:1;min-width:0}
+.pc-list a > span:last-child{min-width:0}
+.pc-list strong,.pc-list small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* conteúdo recortado deixa todos com a mesma altura; 1fr + content-visibility gerava alturas diferentes */
+.pcard{min-width:0;contain-intrinsic-size:auto 140px}
+.pc-body{min-width:0;flex:1}
+.pc-body strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-body > span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(4 * 1.45em)}
+
+/* ============================ JESUS NAS ESCRITURAS (desktop): cartões na horizontal ============================ */
+@media (min-width:1024px){
+  .jlist .jbook{grid-template-columns:minmax(190px,240px) minmax(0,1fr);row-gap:14px;align-items:center}
+  .jlist .jbook > header{grid-column:1;grid-row:1}
+  .jlist .jbook > .jsum{grid-column:2;grid-row:1;margin:0;font-size:.92rem}
+  .jlist .jbook > .jitems{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(310px,1fr);
+    align-items:stretch;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0;scrollbar-width:thin}
+  .jlist .jbook .jitem{scroll-snap-align:start;display:flex;flex-direction:column;min-width:0}
+}
+
+/* ============================ DEZ MANDAMENTOS (desktop): cartões na horizontal ============================ */
+.lw-b > p{font-size:.94rem;line-height:1.6}
+.lw-a > :last-child,.lw-b > :last-child{margin-bottom:0}
+/* as colunas dependem da largura real do conteúdo (muda com o menu e o índice lateral) */
+.lw-sec{container-type:inline-size}
+@container (min-width:620px){
+  .lw-grid:has(> .lw-cmd),.lw-grid:has(> .lw-teach){grid-template-columns:1fr}
+  .lw-cmd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;align-items:start}
+  .lw-cmd .lw-jesus{grid-column:1 / -1;margin-top:4px}
+  .lw-cmd .lw-b{padding-top:44px}
+  .lw-teach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+  .lw-teach .lw-b{padding-top:24px}
+}
+@container (min-width:900px){
+  .lw-cmd{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,.95fr)}
+  .lw-cmd .lw-jesus{grid-column:auto;margin-top:0}
+}

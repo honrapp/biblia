@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { Outlet, useLocation } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
 import { useUnreadCount } from "../lib/queries";
-import { setAccount } from "../lib/bridge";
+import { bridge, setAccount } from "../lib/bridge";
 import { supabase } from "../lib/supabase";
 import { registerActivityOnce } from "../lib/queries";
 import { PageLoader, cx } from "./ui";
@@ -38,10 +38,13 @@ export function Logo({ className }: { className?: string }) {
 
 /** Mantém o guia bíblico informado sobre a conta e executa rotinas diárias ao entrar. */
 export function AccountSync() {
-  const { user, profile, isAdmin } = useAuth();
+  const { user, profile, isAdmin, signOut } = useAuth();
   const unread = useUnreadCount();
   useEffect(() => {
-    setAccount(user ? { logged: true, name: profile?.full_name || user.email || "", avatar: profile?.avatar_url ?? null, admin: isAdmin, unread: unread.data ?? 0 } : { logged: false });
+    bridge.signOut = signOut;
+  }, [signOut]);
+  useEffect(() => {
+    setAccount(user ? { logged: true, name: profile?.full_name || user.email || "", email: user.email ?? "", avatar: profile?.avatar_url ?? null, admin: isAdmin, unread: unread.data ?? 0 } : { logged: false });
   }, [user, profile?.full_name, profile?.avatar_url, isAdmin, unread.data]);
   useEffect(() => {
     if (!user) return;
