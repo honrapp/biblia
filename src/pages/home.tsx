@@ -279,7 +279,7 @@ export function HomePage() {
               <ul className="flex flex-col gap-2">
                 {inProgress.slice(1, 5).map(p => (
                   <li key={p.ref}>
-                    <Link to={p.link || "/biblioteca"} className="flex flex-col gap-2 rounded-xl border border-line bg-card p-4 hover:border-line-strong">
+                    <Link to={p.link || "/biblioteca"} className="flex flex-col gap-2 h-card p-4 hover:border-line-strong">
                       <span className="font-medium">{p.title}</span>
                       <Progress value={Number(p.position) * 100} label={`Progresso em ${p.title}`} />
                     </Link>
@@ -343,7 +343,7 @@ export function HomePage() {
                 const Icon = shortcutIcon[s.icon];
                 return (
                   <li key={s.href}>
-                    <a href={s.href} className="flex h-full min-h-24 flex-col gap-2 rounded-xl border border-line bg-card p-4 hover:border-line-strong">
+                    <a href={s.href} className="flex h-full min-h-24 flex-col gap-2 h-card p-4 hover:border-line-strong">
                       <Icon className="size-6 text-primary" aria-hidden />
                       <span className="font-semibold leading-tight">{s.label}</span>
                       <span className="text-sm leading-snug text-muted">{s.desc}</span>

@@ -58,6 +58,15 @@
 .rbody .v.u-mark{background:color-mix(in srgb,var(--mc,#D2A84E) 30%,transparent);border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .rbody .v.u-fav .vn::after{content:"♥";margin-left:2px;color:var(--wj);font-size:.8em}
 
-/* convivência com a camada React: o guia some quando uma página da conta está aberta */
-:root.app-mode #legacy-root{display:none}
+/* Telas da conta (React) dentro do mesmo layout do guia: cabeçalho, menu lateral e menu inferior
+   continuam; só a área de conteúdo troca. */
+#app-view{display:none;min-width:0;padding:calc(var(--s)*2) calc(var(--s)*2) 96px}
+:root.app-mode #app-view{display:block}
+:root.app-mode #conteudo,:root.app-mode #toc,:root.app-mode .fab,:root.app-mode #legendBtn,:root.app-mode #focusBtn,:root.app-mode .st-progress{display:none!important}
+:root.app-mode:not(.drawer) .shell.has-toc{grid-template-columns:288px minmax(0,1fr)}
+:root.app-mode.side-closed:not(.drawer) .shell.has-toc{grid-template-columns:0 minmax(0,1fr)}
+@media (max-width:1023px){ #app-view{padding:calc(var(--s)*1.5) var(--s) calc(96px + env(safe-area-inset-bottom))} }
+.app-page{max-width:980px;margin:0 auto}
+.app-page.narrow{max-width:440px}
+.app-page.medium{max-width:760px}
 #legacy-root{min-height:100dvh}

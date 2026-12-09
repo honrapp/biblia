@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, BookOpen, Camera, CheckCheck, Download, Heart, Highlighter, LogOut, PenLine, Trash2, Trophy } from "lucide-react";
+import { ArrowLeft, Bell, BookOpen, Camera, CheckCheck, Database, Download, Heart, Highlighter, KeyRound, LogOut, PenLine, Settings, ShieldCheck, Smartphone, Trash2, Trophy, UserPen } from "lucide-react";
 import { supabase, friendlyError } from "../lib/supabase";
 import { GOALS, INTERESTS } from "../lib/catalog";
 import { formatDate, passwordProblem, timeAgo } from "../lib/format";
@@ -10,7 +10,7 @@ import { useMine } from "../lib/queries";
 import { useAuth } from "../auth/AuthProvider";
 import { InstallButton } from "../pwa/PwaProvider";
 import { toast } from "../components/toast";
-import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Field, IconButton, Input, Modal, PageHeader, SectionTitle, Skeleton, SkeletonList, Switch, Textarea, cx } from "../components/ui";
+import { Avatar, Badge, Button, ButtonLink, Card, EmptyState, ErrorState, Field, IconButton, Input, Modal, PageHeader, SectionTitle, Skeleton, SkeletonList, Switch, Textarea, cx } from "../components/ui";
 import { Chips } from "./home";
 import { PasswordInput } from "./auth";
 import { useTitle } from "../hooks/useTitle";
@@ -84,7 +84,7 @@ function AvatarUpload() {
   );
 }
 
-function EditInfo() {
+function EditInfo({ onSaved }: { onSaved?: () => void }) {
   const { user, profile, refreshProfile } = useAuth();
   const [name, setName] = useState(profile?.full_name ?? "");
   const [bio, setBio] = useState(profile?.bio ?? "");
@@ -102,6 +102,7 @@ function EditInfo() {
     if (error) return toast(friendlyError(error), "error");
     await refreshProfile();
     toast("Perfil atualizado");
+    onSaved?.();
   }
   return (
     <form onSubmit={save} className="flex flex-col gap-4">
@@ -274,14 +275,11 @@ function DangerZone() {
   );
 }
 
-export function ProfilePage() {
-  useTitle("Perfil");
-  const { user, profile, role, refreshProfile, signOut } = useAuth();
-  const stats = useStats();
-  const history = useMine("history", { limit: 5 });
+/** Preferência de perfil público (usada na tela de Configurações). */
+function PrivacySetting() {
+  const { user, profile, refreshProfile } = useAuth();
   const [publicProfile, setPublicProfile] = useState(profile?.profile_public ?? false);
   useEffect(() => setPublicProfile(profile?.profile_public ?? false), [profile?.profile_public]);
-
   async function setPrivacy(v: boolean) {
     if (!user) return;
     setPublicProfile(v);
@@ -292,6 +290,34 @@ export function ProfilePage() {
     }
     await refreshProfile();
   }
+  return (
+    <Switch label="Perfil visível para outros usuários" description="Mostra nome, foto e bio para pessoas com conta. Suas anotações, orações e histórico continuam privados." checked={publicProfile} onChange={v => void setPrivacy(v)} />
+  );
+}
+
+function BackLink({ to, children }: { to: string; children: string }) {
+  return (
+    <Link to={to} className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-primary">
+      <ArrowLeft className="size-4" aria-hidden /> {children}
+    </Link>
+  );
+}
+
+function CardTitle({ icon: Icon, children }: { icon: typeof Bell; children: string }) {
+  return (
+    <SectionTitle>
+      <span className="flex items-center gap-2">
+        <Icon className="size-5 text-primary" aria-hidden /> {children}
+      </span>
+    </SectionTitle>
+  );
+}
+
+export function ProfilePage() {
+  useTitle("Perfil");
+  const { user, profile, role } = useAuth();
+  const stats = useStats();
+  const history = useMine("history", { limit: 5 });
 
   const statItems = [
     { label: "Capítulos lidos", value: stats.data?.chapters, icon: BookOpen },
@@ -303,11 +329,11 @@ export function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="Perfil" />
+      <PageHeader eyebrow="Sua conta" title="Perfil" />
       <div className="flex flex-col gap-6">
         <Card>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <AvatarUpload />
+            <Avatar name={profile?.full_name || user?.email || ""} url={profile?.avatar_url} size={88} />
             <div className="min-w-0 flex-1">
               <h2 className="text-2xl">{profile?.full_name || "Sem nome"}</h2>
               <p className="truncate text-sm text-muted">{user?.email}</p>
@@ -317,6 +343,14 @@ export function ProfilePage() {
                   <Badge tone="primary">{role === "superadmin" ? "Superadministrador" : "Administrador"}</Badge>
                 </div>
               )}
+            </div>
+            <div className="flex flex-wrap gap-2 sm:flex-col sm:items-stretch">
+              <ButtonLink to="/perfil/editar">
+                <UserPen className="size-4" aria-hidden /> Editar perfil
+              </ButtonLink>
+              <ButtonLink to="/configuracoes" variant="outline">
+                <Settings className="size-4" aria-hidden /> Configurações
+              </ButtonLink>
             </div>
           </div>
           {profile?.bio && <p className="mt-4 whitespace-pre-wrap">{profile.bio}</p>}
@@ -329,7 +363,7 @@ export function ProfilePage() {
           )}
           <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
             {statItems.map(s => (
-              <div key={s.label} className="rounded-lg bg-card-2 p-3">
+              <div key={s.label} className="rounded-[var(--radius)] bg-card-2 p-3">
                 <dt className="flex items-center gap-1.5 text-xs text-muted">
                   <s.icon className="size-3.5" aria-hidden /> {s.label}
                 </dt>
@@ -366,33 +400,58 @@ export function ProfilePage() {
             <p className="text-sm text-muted">Nenhuma atividade ainda.</p>
           )}
         </Card>
+      </div>
+    </>
+  );
+}
 
+/** Edição do perfil em tela própria: foto, nome, bio, interesses e objetivos. */
+export function EditProfilePage() {
+  useTitle("Editar perfil");
+  const { profile } = useAuth();
+  const navigate = useNavigate();
+  return (
+    <div className="mx-auto max-w-2xl">
+      <BackLink to="/perfil">Perfil</BackLink>
+      <PageHeader title="Editar perfil" lead="Essas informações aparecem no seu perfil." />
+      <div className="flex flex-col gap-6">
         <Card>
-          <SectionTitle>Editar informações</SectionTitle>
-          <EditInfo key={profile?.updated_at} />
+          <SectionTitle>Foto</SectionTitle>
+          <AvatarUpload />
         </Card>
-
         <Card>
-          <SectionTitle>Privacidade</SectionTitle>
-          <Switch label="Perfil visível para outros usuários" description="Mostra nome, foto e bio para pessoas com conta. Suas anotações, orações e histórico continuam privados." checked={publicProfile} onChange={v => void setPrivacy(v)} />
+          <SectionTitle>Informações</SectionTitle>
+          <EditInfo key={profile?.updated_at} onSaved={() => navigate("/perfil")} />
         </Card>
+      </div>
+    </div>
+  );
+}
 
+/** Configurações do aplicativo e da conta. */
+export function SettingsPage() {
+  useTitle("Configurações");
+  const { signOut } = useAuth();
+  return (
+    <div className="mx-auto max-w-3xl">
+      <BackLink to="/perfil">Perfil</BackLink>
+      <PageHeader eyebrow="Sua conta" title="Configurações" lead="Privacidade, notificações, senha, aplicativo e seus dados." />
+      <div className="flex flex-col gap-6">
         <Card>
-          <SectionTitle>
-            <span className="flex items-center gap-2">
-              <Bell className="size-5 text-primary" aria-hidden /> Notificações
-            </span>
-          </SectionTitle>
+          <CardTitle icon={ShieldCheck}>Privacidade</CardTitle>
+          <PrivacySetting />
+        </Card>
+        <Card>
+          <CardTitle icon={Bell}>Notificações</CardTitle>
           <NotificationPrefs />
         </Card>
-
         <Card>
-          <SectionTitle>Senha</SectionTitle>
+          <CardTitle icon={KeyRound}>Senha</CardTitle>
           <ChangePassword />
         </Card>
-
         <Card>
-          <SectionTitle>Aplicativo</SectionTitle>
+          <CardTitle icon={Smartphone}>Aplicativo</CardTitle>
+          <p className="mb-3 text-sm text-muted">Tema, cor de destaque, tamanho do texto e voz da leitura ficam em Ajustes, no ícone do cabeçalho.</p>
           <div className="flex flex-wrap gap-2">
             <InstallButton />
             <Button variant="outline" onClick={() => void signOut()}>
@@ -400,13 +459,12 @@ export function ProfilePage() {
             </Button>
           </div>
         </Card>
-
         <Card className="border-danger/40">
-          <SectionTitle>Seus dados</SectionTitle>
+          <CardTitle icon={Database}>Seus dados</CardTitle>
           <DangerZone />
         </Card>
       </div>
-    </>
+    </div>
   );
 }
 

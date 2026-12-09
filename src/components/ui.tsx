@@ -14,7 +14,7 @@ const variants: Record<Variant, string> = {
   danger: "bg-danger text-white hover:opacity-90",
 };
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-11 font-medium text-[0.95rem] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed select-none";
+  "inline-flex items-center justify-center gap-2 rounded-[var(--radius)] px-4 min-h-11 font-medium text-[0.95rem] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed select-none";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -135,7 +135,7 @@ export function Checkbox({ checked, onChange, children, required }: { checked: b
 
 /* ---------- Superfícies ---------- */
 export function Card({ className, children, as: As = "section" }: { className?: string; children: ReactNode; as?: "section" | "div" | "article" | "li" }) {
-  return <As className={cx("rounded-xl border border-line bg-card p-4 shadow-card sm:p-5", className)}>{children}</As>;
+  return <As className={cx("h-card p-4 sm:p-5", className)}>{children}</As>;
 }
 
 export function SectionTitle({ children, action, id }: { children: ReactNode; action?: ReactNode; id?: string }) {
@@ -149,11 +149,11 @@ export function SectionTitle({ children, action, id }: { children: ReactNode; ac
 
 export function PageHeader({ eyebrow, title, lead, action }: { eyebrow?: string; title: string; lead?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <header className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {eyebrow && <p className="mb-1 text-sm font-medium uppercase tracking-wide text-earth">{eyebrow}</p>}
-        <h1 tabIndex={-1} className="text-[1.9rem] outline-none sm:text-4xl">{title}</h1>
-        {lead && <p className="mt-2 max-w-[60ch] text-muted">{lead}</p>}
+        {eyebrow && <p className="h-eyebrow mb-2.5">{eyebrow}</p>}
+        <h1 tabIndex={-1} className="h-title outline-none">{title}</h1>
+        {lead && <p className="h-lede mt-2 max-w-[60ch]">{lead}</p>}
       </div>
       {action}
     </header>
