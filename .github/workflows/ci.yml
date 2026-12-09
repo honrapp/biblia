@@ -1,0 +1,38 @@
+# Integração contínua: lint, checagem de tipos, testes e build em cada PR e em cada push na main.
+# O deploy é feito pelo Cloudflare Pages (integração Git): produção ao mesclar na main e
+# deploy de pré-visualização automático para cada PR. Veja README.md, seção "Deploy".
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    name: Lint, tipos, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run guia
+      - name: Lint
+        run: npm run lint
+      - name: Checagem de tipos
+        run: npm run typecheck
+      - name: Testes
+        run: npm test
+      - name: Build
+        run: npm run build

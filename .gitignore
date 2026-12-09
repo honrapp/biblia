@@ -1,4 +1,21 @@
-.claude/
+# dependências e build
 node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+# guia gerado a partir de legacy/ (npm run guia)
+public/legacy/
+# ambiente: nunca versionar segredos
+.env
+.env.local
+.env.*.local
+# Supabase CLI local
+supabase/.branches/
+supabase/.temp/
+# editores e sistema
+.claude/
+.vscode/*
+!.vscode/extensions.json
 .DS_Store
 Thumbs.db
+coverage/
