@@ -1,0 +1,63 @@
+
+/* ============================ HONRA ============================
+   Camada da marca Honra (Brand Guidelines & Design System v2.0) sobre o guia.
+   Mapeia os tokens antigos para os tokens Honra sem alterar a estrutura das telas. */
+:root{
+  --bg:#F4F2E9;            /* Warm Ivory */
+  --bg-2:#ECEADF;
+  --ink:#252C27;           /* Charcoal */
+  --ink-2:#4A574C;
+  --ink-3:#59685A;         /* texto secundário (4,9:1 sobre o marfim) */
+  --primary:#344D3C;       /* Forest */
+  --primary-ink:#FFFFFF;
+  --primary-soft:rgba(52,77,60,.09);
+  --gold:#9D8062;          /* Earth Brown */
+  --gold-soft:rgba(157,128,98,.14);
+  --glass:rgba(255,255,255,.65);
+  --glass-strong:rgba(244,242,233,.86);
+  --line:rgba(37,44,39,.08);
+  --line-2:rgba(37,44,39,.14);
+  --mark:rgba(137,156,133,.32);
+  --shadow:0 1px 2px rgb(20 26 22 / 4%),0 8px 24px rgb(20 26 22 / 6%);
+  --shadow-lg:0 16px 48px rgb(0 0 0 / 12%);
+  --radius:12px;
+  --blur:saturate(160%) blur(16px);
+  --wj:#A34B45;            /* --color-scripture-jesus */
+}
+:root[data-theme="dark"]{
+  --bg:#141A16; --bg-2:#202A23;
+  --ink:#F1F0E9; --ink-2:#C9CEC6; --ink-3:#9DA99F;
+  --primary:#A8BEA0; --primary-ink:#141A16; --primary-soft:rgba(168,190,160,.13);
+  --gold:#D2B48C; --gold-soft:rgba(157,128,98,.16);
+  --glass:rgba(32,42,35,.75); --glass-strong:rgba(20,26,22,.88);
+  --line:rgba(157,169,159,.14); --line-2:rgba(157,169,159,.24);
+  --mark:rgba(137,156,133,.30);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.4);
+  --wj:#E6A29B;
+}
+:root[data-accent="green"]{ --primary-soft:rgba(52,77,60,.09); }
+:root[data-theme="dark"][data-accent="green"]{ --primary-soft:rgba(168,190,160,.13); }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:0ms!important;transition-duration:0ms!important} }
+
+/* logotipo oficial (SVG original): Forest no claro, Sage no escuro */
+.brand-logo{width:auto;height:28px;border-radius:0;box-shadow:none;max-width:none}
+.side-brand .brand-logo{height:30px}
+.logo-dark{display:none}
+:root[data-theme="dark"] .logo-light{display:none}
+:root[data-theme="dark"] .logo-dark{display:block}
+@media (max-width:420px){ .top .brand-logo{height:22px} }
+
+/* conta e notificações no cabeçalho */
+.acct-btn,.bell-btn{position:relative;text-decoration:none}
+.acct-av{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block}
+.acct-in{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--primary);color:var(--primary-ink);font:600 .8rem var(--sans)}
+.bell-n{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#B64D4D;color:#fff;font:600 .65rem/18px var(--sans);text-align:center}
+@media (max-width:767px){ #focusBtn,#legendBtn:not([hidden]) + #focusBtn{display:none} }
+
+/* marcações do usuário no leitor */
+.rbody .v.u-mark{background:color-mix(in srgb,var(--mc,#D2A84E) 30%,transparent);border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.rbody .v.u-fav .vn::after{content:"♥";margin-left:2px;color:var(--wj);font-size:.8em}
+
+/* convivência com a camada React: o guia some quando uma página da conta está aberta */
+:root.app-mode #legacy-root{display:none}
+#legacy-root{min-height:100dvh}

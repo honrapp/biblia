@@ -1,0 +1,223 @@
+/* Honra · Design System v2.0 (tokens) + Tailwind CSS v4
+   O guia bíblico (public/legacy/guia.css) ocupa a camada `legacy`, de menor prioridade.
+   Sem o preflight global do Tailwind, para não alterar o guia: o reset fica restrito à área React (#root). */
+@layer legacy, theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  /* Primitivos da marca (verificados nos SVGs) */
+  --brand-primary: #344d3c; /* Forest */
+  --brand-secondary: #899c85; /* Sage */
+  --brand-accent: #9d8062; /* Earth Brown */
+  --brand-sage-ui: #5e7a63;
+  --brand-ivory: #f4f2e9;
+  --brand-charcoal: #252c27;
+  --brand-stone: #e2e3da;
+
+  /* Semânticos · claro */
+  --color-background: #f4f2e9;
+  --color-surface: #ffffff;
+  --color-surface-2: #eceadf;
+  --color-text: #252c27;
+  --color-text-muted: #59685a;
+  --color-border: #e2e3da;
+  --color-border-strong: rgb(37 44 39 / 22%);
+  --color-action: #344d3c;
+  --color-action-hover: #2a3f31;
+  --color-on-action: #ffffff;
+  --color-action-soft: rgb(52 77 60 / 9%);
+  --color-scripture-jesus: #a34b45;
+  --color-success: #39805b;
+  --color-warning: #c08b37;
+  --color-error: #b64d4d;
+  --color-info: #527fa5;
+  --glass-surface: rgb(255 255 255 / 72%);
+  --honra-shadow: 0 1px 2px rgb(20 26 22 / 4%), 0 8px 24px rgb(20 26 22 / 6%);
+  --focus-ring: color-mix(in srgb, var(--color-action) 55%, transparent);
+}
+:root[data-theme="dark"] {
+  --color-background: #141a16;
+  --color-surface: #202a23;
+  --color-surface-2: #29342c;
+  --color-text: #f1f0e9;
+  --color-text-muted: #9da99f;
+  --color-border: #354039;
+  --color-border-strong: rgb(157 169 159 / 32%);
+  --color-action: #a8bea0;
+  --color-action-hover: #bccfb4;
+  --color-on-action: #141a16;
+  --color-action-soft: rgb(168 190 160 / 13%);
+  --color-scripture-jesus: #e6a29b;
+  --color-success: #6fb58d;
+  --color-warning: #e0b05f;
+  --color-error: #e08a84;
+  --color-info: #8fb3d3;
+  --glass-surface: rgb(32 42 35 / 78%);
+  --honra-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+@theme inline {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: "Lora", Georgia, serif;
+  --color-bg: var(--color-background);
+  --color-card: var(--color-surface);
+  --color-card-2: var(--color-surface-2);
+  --color-ink: var(--color-text);
+  --color-muted: var(--color-text-muted);
+  --color-line: var(--color-border);
+  --color-line-strong: var(--color-border-strong);
+  --color-primary: var(--color-action);
+  --color-primary-hover: var(--color-action-hover);
+  --color-on-primary: var(--color-on-action);
+  --color-primary-soft: var(--color-action-soft);
+  --color-forest: var(--brand-primary);
+  --color-sage: var(--brand-secondary);
+  --color-earth: var(--brand-accent);
+  --color-jesus: var(--color-scripture-jesus);
+  --color-ok: var(--color-success);
+  --color-warn: var(--color-warning);
+  --color-danger: var(--color-error);
+  --color-note: var(--color-info);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --shadow-card: var(--honra-shadow);
+}
+
+@layer base {
+  html.app-mode body {
+    background: var(--color-background);
+  }
+  #root {
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root *,
+  #root *::before,
+  #root *::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--color-border);
+  }
+  #root :where(h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dd) {
+    margin: 0;
+  }
+  #root :where(ul, ol) {
+    list-style: none;
+    padding: 0;
+  }
+  #root :where(h1, h2, h3) {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+  #root :where(img, video, svg) {
+    display: block;
+    max-width: 100%;
+  }
+  #root :where(img, video) {
+    height: auto;
+  }
+  #root :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+  }
+  #root :where(button) {
+    cursor: pointer;
+  }
+  #root :where(a) {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* iOS: 16px evita zoom automático nos campos */
+  #root :where(input, select, textarea) {
+    font-size: max(16px, 1rem);
+  }
+  #root :where(:focus-visible) {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #root *,
+    #root *::before,
+    #root *::after {
+      animation-duration: 0ms !important;
+      transition-duration: 0ms !important;
+    }
+  }
+}
+
+@layer components {
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .glass {
+    background: var(--glass-surface);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    backdrop-filter: saturate(160%) blur(16px);
+  }
+  :root[data-solid="1"] .glass {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .scripture {
+    font-family: var(--font-serif);
+    line-height: 1.85;
+  }
+  .prose-honra {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    max-width: 65ch;
+  }
+  .prose-honra h2 {
+    font-size: 1.4rem;
+    margin: 1.8em 0 0.6em;
+  }
+  .prose-honra p {
+    margin: 0 0 1em;
+  }
+  .prose-honra ul {
+    list-style: disc;
+    padding-left: 1.3em;
+    margin: 0 0 1em;
+  }
+  .prose-honra li {
+    margin: 0.3em 0;
+  }
+  .prose-honra blockquote {
+    font-family: var(--font-serif);
+    border-left: 3px solid var(--brand-secondary);
+    padding: 0.4em 0 0.4em 1em;
+    margin: 1.2em 0;
+    color: var(--color-text);
+    font-style: italic;
+  }
+  .prose-honra mark {
+    background: color-mix(in srgb, #d2a84e 35%, transparent);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
