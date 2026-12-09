@@ -181,7 +181,7 @@ function HistoryList() {
   return (
     <Loading q={q} empty={<EmptyState icon={<History className="size-6" aria-hidden />} title="Histórico vazio">Os capítulos e conteúdos que você abrir aparecem aqui.</EmptyState>}>
       {rows => (
-        <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-card">
+        <ul className="flex flex-col divide-y divide-line h-card">
           {rows.map(h => (
             <li key={h.id} className="flex items-center gap-3 px-4 py-2">
               {h.kind === "capitulo" ? <BookOpen className="size-5 shrink-0 text-primary" aria-hidden /> : <History className="size-5 shrink-0 text-muted" aria-hidden />}

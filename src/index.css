@@ -59,6 +59,24 @@
   --honra-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%);
 }
 
+/* Mesma identidade do guia: as cores vêm das variáveis do guia (legacy/parts/8-honra.css),
+   que também seguem a cor de destaque escolhida em Ajustes. */
+:root,
+:root[data-theme="dark"] {
+  --color-background: var(--bg);
+  --color-surface-2: var(--bg-2);
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-3);
+  --color-border: var(--line-2);
+  --color-action: var(--primary);
+  --color-on-action: var(--primary-ink);
+  --color-action-soft: var(--primary-soft);
+  --color-action-hover: color-mix(in srgb, var(--primary) 88%, var(--ink));
+  --brand-accent: var(--gold);
+  --honra-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  --glass-surface: var(--glass-strong);
+}
+
 @theme inline {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-serif: "Lora", Georgia, serif;
@@ -93,66 +111,67 @@
   html.app-mode body {
     background: var(--color-background);
   }
-  #root {
+  #root,
+  #app-view {
     color: var(--color-text);
     font-family: var(--font-sans);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
-  #root *,
-  #root *::before,
-  #root *::after {
+  :is(#root, #app-view) *,
+  :is(#root, #app-view) *::before,
+  :is(#root, #app-view) *::after {
     box-sizing: border-box;
     border-width: 0;
     border-style: solid;
     border-color: var(--color-border);
   }
-  #root :where(h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dd) {
+  :is(#root, #app-view) :where(h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dd) {
     margin: 0;
   }
-  #root :where(ul, ol) {
+  :is(#root, #app-view) :where(ul, ol) {
     list-style: none;
     padding: 0;
   }
-  #root :where(h1, h2, h3) {
+  :is(#root, #app-view) :where(h1, h2, h3) {
     font-family: var(--font-serif);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.01em;
     color: var(--color-text);
   }
-  #root :where(img, video, svg) {
+  :is(#root, #app-view) :where(img, video, svg) {
     display: block;
     max-width: 100%;
   }
-  #root :where(img, video) {
+  :is(#root, #app-view) :where(img, video) {
     height: auto;
   }
-  #root :where(button, input, select, textarea) {
+  :is(#root, #app-view) :where(button, input, select, textarea) {
     font: inherit;
     color: inherit;
     background: transparent;
   }
-  #root :where(button) {
+  :is(#root, #app-view) :where(button) {
     cursor: pointer;
   }
-  #root :where(a) {
+  :is(#root, #app-view) :where(a) {
     color: inherit;
     text-decoration: none;
   }
   /* iOS: 16px evita zoom automático nos campos */
-  #root :where(input, select, textarea) {
+  :is(#root, #app-view) :where(input, select, textarea) {
     font-size: max(16px, 1rem);
   }
-  #root :where(:focus-visible) {
+  :is(#root, #app-view) :where(:focus-visible) {
     outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
     border-radius: 8px;
   }
   @media (prefers-reduced-motion: reduce) {
-    #root *,
-    #root *::before,
-    #root *::after {
+    :is(#root, #app-view) *,
+    :is(#root, #app-view) *::before,
+    :is(#root, #app-view) *::after {
       animation-duration: 0ms !important;
       transition-duration: 0ms !important;
     }
@@ -160,6 +179,27 @@
 }
 
 @layer components {
+  /* Cartão no padrão do guia (fundo translúcido, borda fina, raio da marca) */
+  .h-card {
+    background: var(--glass-strong);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  }
+  .h-eyebrow {
+    font: 600 0.74rem var(--font-sans);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .h-title {
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 2.9rem);
+  }
+  .h-lede {
+    font-size: 1.12rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
   .pt-safe {
     padding-top: env(safe-area-inset-top, 0px);
   }

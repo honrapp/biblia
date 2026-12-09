@@ -1,9 +1,8 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { Route, Routes } from "react-router";
 import { AccountSync, AppShell } from "./components/AppShell";
-import { LegacyHost, LegacySync, LinkInterceptor } from "./components/legacy";
+import { AppRouteSync, LegacyHost, LegacySync, LinkInterceptor } from "./components/legacy";
 import { Toaster } from "./components/toast";
-import { PageLoader } from "./components/ui";
 import { GuestOnly, RequireAuth, RequireRole } from "./auth/guards";
 
 /* Páginas carregadas sob demanda (o guia bíblico já é grande; a área React fica leve). */
@@ -26,6 +25,8 @@ const MySpacePage = page(() => import("./pages/myspace"), "MySpacePage");
 const profile = () => import("./pages/profile");
 const ProfilePage = page(profile, "ProfilePage");
 const NotificationsPage = page(profile, "NotificationsPage");
+const EditProfilePage = page(profile, "EditProfilePage");
+const SettingsPage = page(profile, "SettingsPage");
 const AdminPage = page(() => import("./pages/admin"), "AdminPage");
 const statics = () => import("./pages/static");
 const TermsPage = page(statics, "TermsPage");
@@ -37,26 +38,27 @@ export default function App() {
   return (
     <>
       <LinkInterceptor />
+      <AppRouteSync />
       <AccountSync />
       <LegacySync />
       <Toaster />
-      <Suspense fallback={<PageLoader />}>
+      <Suspense fallback={null}>
         <Routes>
           {/* Visitante e usuário: guia bíblico completo (conteúdo público) */}
           <Route path="/" element={<LegacyHost />} />
           <Route path="/index.html" element={<LegacyHost />} />
 
-          {/* Autenticação e páginas institucionais */}
-          <Route path="/entrar" element={<GuestOnly><LoginPage /></GuestOnly>} />
-          <Route path="/cadastro" element={<GuestOnly><SignupPage /></GuestOnly>} />
-          <Route path="/recuperar-senha" element={<ForgotPasswordPage />} />
-          <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
-          <Route path="/auth/callback" element={<AuthCallbackPage />} />
-          <Route path="/boas-vindas" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
-          <Route path="/termos" element={<TermsPage />} />
-          <Route path="/privacidade" element={<PrivacyPage />} />
-
+          {/* Demais telas: desenhadas dentro do layout do guia (mesmo menu e cabeçalho) */}
           <Route element={<AppShell />}>
+            {/* Autenticação e páginas institucionais */}
+            <Route path="/entrar" element={<GuestOnly><LoginPage /></GuestOnly>} />
+            <Route path="/cadastro" element={<GuestOnly><SignupPage /></GuestOnly>} />
+            <Route path="/recuperar-senha" element={<ForgotPasswordPage />} />
+            <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+            <Route path="/auth/callback" element={<AuthCallbackPage />} />
+            <Route path="/boas-vindas" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
+            <Route path="/termos" element={<TermsPage />} />
+            <Route path="/privacidade" element={<PrivacyPage />} />
             {/* Público */}
             <Route path="/biblioteca" element={<LibraryPage />} />
             <Route path="/biblioteca/:slug" element={<ContentPage />} />
@@ -64,6 +66,8 @@ export default function App() {
             <Route path="/inicio" element={<RequireAuth><HomePage /></RequireAuth>} />
             <Route path="/meu-espaco" element={<RequireAuth><MySpacePage /></RequireAuth>} />
             <Route path="/perfil" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+            <Route path="/perfil/editar" element={<RequireAuth><EditProfilePage /></RequireAuth>} />
+            <Route path="/configuracoes" element={<RequireAuth><SettingsPage /></RequireAuth>} />
             <Route path="/notificacoes" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
             {/* Administração: o banco também valida o papel em cada operação */}
             <Route path="/admin" element={<RequireRole roles={["admin", "superadmin"]}><AdminPage /></RequireRole>} />

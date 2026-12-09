@@ -61,6 +61,16 @@ export function LegacyHost() {
   return null;
 }
 
+/** Avisa o guia a cada troca de tela, para marcar o menu e fechar a gaveta. */
+export function AppRouteSync() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const id = requestAnimationFrame(() => window.dispatchEvent(new CustomEvent("honra:approute", { detail: { path: pathname } })));
+    return () => cancelAnimationFrame(id);
+  }, [pathname]);
+  return null;
+}
+
 /** Intercepta links internos (do guia e do React) para navegar sem recarregar a página. */
 export function LinkInterceptor() {
   const navigate = useNavigate();
@@ -73,9 +83,12 @@ export function LinkInterceptor() {
       if (url.origin !== location.origin) return;
       if (/\.[a-z0-9]{2,5}$/i.test(url.pathname)) return; // arquivos
       const raw = a.getAttribute("href") || "";
+      if (a.id === "moreBtn" || a.getAttribute("role") === "button") return; // botões do guia (ex.: "Mais")
       if (raw.startsWith("#") && location.pathname === "/") return; // navegação interna do guia
       if (url.pathname === "/" && location.pathname === "/") return;
       e.preventDefault();
+      // Links do guia ("#/biblia") clicados numa tela da conta voltam ao guia, não a "/inicio#/biblia"
+      if (raw.startsWith("#/")) return navigate("/" + raw);
       navigate(url.pathname + url.search + url.hash);
     };
     document.addEventListener("click", onClick);

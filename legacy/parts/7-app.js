@@ -2392,7 +2392,7 @@ function renderSide(section, cur) {
   }
   renderAccount();
   const k = navKey(section);
-  $$("[data-nav]", side).forEach(a => { if (a.dataset.nav === k) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  $$("[data-nav]", side).forEach(a => { if (a.dataset.nav === k && !APP_PATH()) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const key = sideTestament + "|" + (cur?.book?.id || "") + "|" + (cur?.ch || "");
   if (key !== SIDE_KEY) {
     SIDE_KEY = key;
@@ -2414,6 +2414,8 @@ function updateDrawer() {
 /* navegação inferior (celular) */
 const BOTTOM = [["#/", "home", "Início", "home"], ["#/biblia", "book", "Bíblia", "biblia"], ["#/historia-de-jesus", "cross", "Jesus", "historia-de-jesus"]];
 const ACCT = () => (window.HonraBridge && window.HonraBridge.account) || { logged: false };
+/* Rota da área da conta (React) quando ela ocupa a área de conteúdo; null quando o guia está visível */
+const APP_PATH = () => document.documentElement.classList.contains("app-mode") ? location.pathname : null;
 /* Conta do usuário (preenchida pela camada React): cabeçalho, menu lateral e navegação inferior */
 function renderAccount() {
   const a = ACCT();
@@ -2427,22 +2429,36 @@ function renderAccount() {
   if (bell) { bell.hidden = !a.logged; bell.innerHTML = icon("bell") + (a.unread ? `<span class="bell-n" aria-hidden="true">${a.unread > 9 ? "9+" : a.unread}</span>` : ""); bell.setAttribute("aria-label", a.unread ? `Notificações (${a.unread} não lidas)` : "Notificações"); }
   const box = $("#sideAccount"); if (!box) return;
   const items = a.logged
-    ? [["/inicio", "home", "Meu início", "Saudação, progresso e recomendações."], ["/meu-espaco", "bookmark", "Meu Espaço", "Favoritos, anotações, marcações e histórico."], ["/biblioteca", "library", "Biblioteca", "Conteúdos publicados pela equipe Honra."], ["/notificacoes", "bell", "Notificações", a.unread ? a.unread + " não lidas" : "Avisos e lembretes."], ["/perfil", "user", "Perfil", "Seus dados, privacidade e preferências."]].concat(a.admin ? [["/admin", "shieldk", "Administração", "Conteúdos, usuários e plataforma."]] : [])
+    ? [["/inicio", "home", "Meu início", "Saudação, progresso e recomendações."], ["/meu-espaco", "bookmark", "Meu Espaço", "Favoritos, anotações, marcações e histórico."], ["/biblioteca", "library", "Biblioteca", "Conteúdos publicados pela equipe Honra."], ["/notificacoes", "bell", "Notificações", a.unread ? a.unread + " não lidas" : "Avisos e lembretes."], ["/perfil", "user", "Perfil", "Sua foto, informações e progresso."], ["/configuracoes", "sliders", "Configurações", "Privacidade, notificações, senha e dados."]].concat(a.admin ? [["/admin", "shieldk", "Administração", "Conteúdos, usuários e plataforma."]] : [])
     : [["/entrar", "user", "Entrar ou criar conta", "Salve favoritos, anotações e seu progresso."], ["/biblioteca", "library", "Biblioteca", "Conteúdos publicados pela equipe Honra."]];
-  box.innerHTML = `<p class="nav-group">${a.logged ? "Sua conta" : "Conta"}</p><ul class="nav-main">${items.map(([h, ic, l, d]) => `<li><a href="${h}"><span class="nm-ic">${icon(ic)}</span><span class="nm-t"><span>${esc(l)}</span><small>${esc(d)}</small></span></a></li>`).join("")}</ul>`;
+  const P = APP_PATH();
+  box.innerHTML = `<p class="nav-group">${a.logged ? "Sua conta" : "Conta"}</p><ul class="nav-main">${items.map(([h, ic, l, d]) => `<li><a href="${h}"${P && (P === h || P.startsWith(h + "/")) ? ' aria-current="page"' : ""}><span class="nm-ic">${icon(ic)}</span><span class="nm-t"><span>${esc(l)}</span><small>${esc(d)}</small></span></a></li>`).join("")}</ul>`;
 }
 window.addEventListener("honra:account", () => { renderAccount(); updateBottomNav(); });
+/* A área da conta trocou de tela (ou voltou ao guia): atualiza menus sem recarregar a página */
+let WAS_APP = false;
+window.addEventListener("honra:approute", () => {
+  const app = !!APP_PATH();
+  openSide(false);
+  if (app) {
+    $$("[data-nav]", $("#side")).forEach(a => a.removeAttribute("aria-current"));
+    renderAccount(); updateBottomNav();
+  } else if (WAS_APP) { STATE.key = null; route(); }
+  WAS_APP = app;
+});
 function updateBottomNav(section) {
   const nav = $("#bottomNav"); if (!nav) return;
   if (section !== undefined) nav.dataset.section = section;
   const cur = nav.dataset.section || "";
   const grp = k => k === "vida-com-deus" ? NAVG.find(g => g[0] === "Vida com Deus") : NAVG.find(g => g[1].some(x => x[3] === navKey(k)));
   const on = k => k === navKey(cur) || (k !== "home" && grp(k) && grp(k) === grp(cur));
-  const inMain = BOTTOM.some(x => on(x[3]));
-  const A = ACCT();
-  nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${k === "home" && A.logged ? "/inicio" : h}" ${on(k) ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
-    (A.logged ? `<a href="/meu-espaco">${icon("bookmark")}<span>Meu Espaço</span></a>` : `<a href="/entrar">${icon("user")}<span>Entrar</span></a>`) +
-    `<a href="#/mais" id="moreBtn" role="button" aria-controls="side" aria-expanded="${$("#side")?.classList.contains("open") ? "true" : "false"}" ${!inMain && cur ? 'class="on"' : ""}>${icon("menu")}<span>Mais</span></a>`;
+  const A = ACCT(), P = APP_PATH();
+  const isOn = k => P ? (k === "home" && P === "/inicio") : on(k);
+  const acctOn = P && (A.logged ? P === "/meu-espaco" : P === "/entrar" || P === "/cadastro");
+  const inMain = P ? (P === "/inicio" || acctOn) : BOTTOM.some(x => on(x[3]));
+  nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${k === "home" && A.logged ? "/inicio" : h}" ${isOn(k) ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
+    (A.logged ? `<a href="/meu-espaco"${acctOn ? ' aria-current="page"' : ""}>${icon("bookmark")}<span>Meu Espaço</span></a>` : `<a href="/entrar"${acctOn ? ' aria-current="page"' : ""}>${icon("user")}<span>Entrar</span></a>`) +
+    `<a href="#/mais" id="moreBtn" role="button" aria-controls="side" aria-expanded="${$("#side")?.classList.contains("open") ? "true" : "false"}" ${!inMain && (cur || P) ? 'class="on"' : ""}>${icon("menu")}<span>Mais</span></a>`;
 }
 function openSide(open) {
   const side = $("#side"), btn = $("#menuBtn");

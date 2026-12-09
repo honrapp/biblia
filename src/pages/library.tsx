@@ -19,7 +19,7 @@ const typeIcon = { texto: FileText, audio: Headphones, video: Video, imagem: Ima
 export function ContentCard({ c, compact }: { c: Content; compact?: boolean }) {
   const Icon = typeIcon[c.type] ?? FileText;
   return (
-    <Link to={`/biblioteca/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card shadow-card transition-colors hover:border-line-strong">
+    <Link to={`/biblioteca/${c.slug}`} className="group flex h-full flex-col overflow-hidden h-card transition-colors hover:border-line-strong">
       {c.cover_url && !compact && (
         <img src={c.cover_url} alt="" loading="lazy" decoding="async" width={640} height={360} sizes="(min-width: 1024px) 400px, 90vw" className="aspect-video w-full object-cover" />
       )}
@@ -93,7 +93,7 @@ export function LibraryPage() {
       </form>
       <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Select aria-label="Categoria" value={filters.category} onChange={e => set("categoria", e.target.value)}>
-          <option value="">Todas as categorias</option>
+          <option value="">Categorias</option>
           {cats.data?.map(c => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -101,13 +101,13 @@ export function LibraryPage() {
           ))}
         </Select>
         <Select aria-label="Tema" value={filters.theme} onChange={e => set("tema", e.target.value)}>
-          <option value="">Todos os temas</option>
+          <option value="">Temas</option>
           {INTERESTS.map(t => (
             <option key={t}>{t}</option>
           ))}
         </Select>
         <Select aria-label="Formato" value={filters.type} onChange={e => set("tipo", e.target.value)}>
-          <option value="">Todos os formatos</option>
+          <option value="">Formatos</option>
           {Object.entries(CONTENT_TYPE_LABEL).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
@@ -115,7 +115,7 @@ export function LibraryPage() {
           ))}
         </Select>
         <Select aria-label="Autor" value={filters.author} onChange={e => set("autor", e.target.value)}>
-          <option value="">Todos os autores</option>
+          <option value="">Autores</option>
           {authors.data?.map(a => (
             <option key={a}>{a}</option>
           ))}
