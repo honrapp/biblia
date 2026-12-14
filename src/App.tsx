@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ComponentType } from "react";
-import { Route, Routes } from "react-router";
-import { AccountSync, AppShell } from "./components/AppShell";
+import { Navigate, Route, Routes } from "react-router";
+import { AccountSync, AppShell, ScreenGate } from "./components/AppShell";
 import { AppRouteSync, LegacyHost, LegacySync, LinkInterceptor } from "./components/legacy";
 import { Toaster } from "./components/toast";
 import { GuestOnly, RequireAuth, RequireRole } from "./auth/guards";
@@ -16,7 +16,6 @@ const ForgotPasswordPage = page(auth, "ForgotPasswordPage");
 const ResetPasswordPage = page(auth, "ResetPasswordPage");
 const AuthCallbackPage = page(auth, "AuthCallbackPage");
 const home = () => import("./pages/home");
-const HomePage = page(home, "HomePage");
 const OnboardingPage = page(home, "OnboardingPage");
 const library = () => import("./pages/library");
 const LibraryPage = page(library, "LibraryPage");
@@ -60,11 +59,12 @@ export default function App() {
             <Route path="/termos" element={<TermsPage />} />
             <Route path="/privacidade" element={<PrivacyPage />} />
             {/* Público */}
-            <Route path="/biblioteca" element={<LibraryPage />} />
-            <Route path="/biblioteca/:slug" element={<ContentPage />} />
+            <Route path="/biblioteca" element={<ScreenGate screen="biblioteca"><LibraryPage /></ScreenGate>} />
+            <Route path="/biblioteca/:slug" element={<ScreenGate screen="biblioteca"><ContentPage /></ScreenGate>} />
             {/* Área do usuário (USER, ADMIN e SUPERADMIN) */}
-            <Route path="/inicio" element={<RequireAuth><HomePage /></RequireAuth>} />
-            <Route path="/meu-espaco" element={<RequireAuth><MySpacePage /></RequireAuth>} />
+            {/* "Meu início" foi removido: os quadros estão no Perfil e a tela inicial é o Início do guia */}
+            <Route path="/inicio" element={<Navigate to="/" replace />} />
+            <Route path="/meu-espaco" element={<RequireAuth><ScreenGate screen="meu-espaco"><MySpacePage /></ScreenGate></RequireAuth>} />
             <Route path="/perfil" element={<RequireAuth><ProfilePage /></RequireAuth>} />
             <Route path="/perfil/editar" element={<RequireAuth><EditProfilePage /></RequireAuth>} />
             <Route path="/configuracoes" element={<RequireAuth><SettingsPage /></RequireAuth>} />

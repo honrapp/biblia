@@ -14,9 +14,9 @@ describe("format", () => {
 
   it("aceita apenas redirecionamentos internos (evita open redirect)", () => {
     expect(safeNext("/meu-espaco")).toBe("/meu-espaco");
-    expect(safeNext("//evil.com")).toBe("/inicio");
-    expect(safeNext("https://evil.com")).toBe("/inicio");
-    expect(safeNext("/\\evil.com")).toBe("/inicio");
+    expect(safeNext("//evil.com")).toBe("/");
+    expect(safeNext("https://evil.com")).toBe("/");
+    expect(safeNext("/\\evil.com")).toBe("/");
     expect(safeNext(null, "/x")).toBe("/x");
   });
 

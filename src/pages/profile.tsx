@@ -11,7 +11,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { InstallButton } from "../pwa/PwaProvider";
 import { toast } from "../components/toast";
 import { Avatar, Badge, Button, ButtonLink, Card, EmptyState, ErrorState, Field, IconButton, Input, Modal, PageHeader, SectionTitle, Skeleton, SkeletonList, Switch, Textarea, cx } from "../components/ui";
-import { Chips } from "./home";
+import { Chips, ProfileDashboard } from "./home";
 import { PasswordInput } from "./auth";
 import { useTitle } from "../hooks/useTitle";
 import type { Tables } from "../lib/database.types";
@@ -317,7 +317,6 @@ export function ProfilePage() {
   useTitle("Perfil");
   const { user, profile, role } = useAuth();
   const stats = useStats();
-  const history = useMine("history", { limit: 5 });
 
   const statItems = [
     { label: "Capítulos lidos", value: stats.data?.chapters, icon: BookOpen },
@@ -373,33 +372,7 @@ export function ProfilePage() {
           </dl>
         </Card>
 
-        <Card>
-          <SectionTitle
-            action={
-              <Link to="/meu-espaco?aba=historico" className="inline-flex min-h-11 items-center text-sm font-medium text-primary">
-                Ver tudo
-              </Link>
-            }
-          >
-            Atividade recente
-          </SectionTitle>
-          {history.isLoading ? (
-            <Skeleton className="h-20" />
-          ) : history.data?.length ? (
-            <ul className="flex flex-col">
-              {history.data.map(h => (
-                <li key={h.id}>
-                  <a href={h.link || "/"} className="flex min-h-11 items-center justify-between gap-3 rounded-lg hover:bg-card-2">
-                    <span className="truncate">{h.title}</span>
-                    <span className="shrink-0 text-xs text-muted">{timeAgo(h.visited_at)}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted">Nenhuma atividade ainda.</p>
-          )}
-        </Card>
+        <ProfileDashboard />
       </div>
     </>
   );

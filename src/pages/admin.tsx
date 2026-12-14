@@ -12,9 +12,10 @@ import { toast } from "../components/toast";
 import { Badge, Button, Card, EmptyState, ErrorState, Field, IconButton, Input, Modal, PageHeader, Select, SkeletonList, Switch, Tabs, Textarea } from "../components/ui";
 import { Chips } from "./home";
 import { useTitle } from "../hooks/useTitle";
+import { OFF_KEY, navCatalog, useOffConfig, type OffConfig } from "../lib/screens";
 import type { Enums, Tables, TablesInsert } from "../lib/database.types";
 
-type Tab = "visao" | "conteudos" | "categorias" | "palavra" | "comunicados" | "usuarios" | "plataforma" | "auditoria";
+type Tab = "visao" | "conteudos" | "categorias" | "palavra" | "comunicados" | "usuarios" | "modulos" | "plataforma" | "auditoria";
 
 function Overview() {
   const q = useQuery({
@@ -666,6 +667,58 @@ function PlatformAdmin() {
   );
 }
 
+/** Liga e desliga módulos inteiros ou telas específicas para os usuários.
+ *  Administradores continuam vendo tudo (para conferir antes de religar). */
+function ModulesAdmin() {
+  const qc = useQueryClient();
+  const q = useOffConfig();
+  const [busy, setBusy] = useState(false);
+  const groups = navCatalog();
+  async function save(next: OffConfig) {
+    setBusy(true);
+    const { error } = await supabase.from("platform_settings").upsert({ key: OFF_KEY, value: next as never });
+    setBusy(false);
+    if (error) return toast(friendlyError(error), "error");
+    toast("Disponibilidade atualizada");
+    void qc.invalidateQueries({ queryKey: ["settings", OFF_KEY] });
+  }
+  if (q.isLoading) return <SkeletonList rows={3} />;
+  if (q.error) return <ErrorState message={friendlyError(q.error)} onRetry={() => void q.refetch()} />;
+  const cfg = q.data!;
+  const toggle = (list: string[], v: string, on: boolean) => (on ? list.filter(x => x !== v) : [...new Set([...list, v])]);
+  const offCount = cfg.modules.length + cfg.screens.length;
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted">
+        Desligue um módulo inteiro ou só algumas telas. Para os usuários, o que estiver desligado some dos menus e, se alguém abrir o endereço, vê “Tela indisponível”.
+        Administradores continuam vendo tudo. O Início não pode ser desligado.
+      </p>
+      {offCount > 0 && (
+        <Button variant="outline" size="sm" className="self-start" disabled={busy} onClick={() => void save({ modules: [], screens: [] })}>
+          Religar tudo
+        </Button>
+      )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {groups.map(g => {
+          const modOn = !cfg.modules.includes(g.group);
+          return (
+            <Card key={g.group}>
+              <Switch label={g.group} description={modOn ? `Módulo ligado · ${g.items.length} ${g.items.length === 1 ? "tela" : "telas"}` : "Módulo desligado: todas as telas ficam indisponíveis"} checked={modOn} disabled={busy} onChange={on => void save({ ...cfg, modules: toggle(cfg.modules, g.group, on) })} />
+              <ul className="mt-2 border-t border-line pt-1">
+                {g.items.map(i => (
+                  <li key={i.key} className={modOn ? "" : "opacity-50"}>
+                    <Switch label={i.label} checked={modOn && !cfg.screens.includes(i.key)} disabled={busy || !modOn} onChange={on => void save({ ...cfg, screens: toggle(cfg.screens, i.key, on) })} />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function AuditAdmin() {
   const q = useQuery({
     queryKey: ["admin-audit"],
@@ -716,6 +769,7 @@ export function AdminPage() {
     { id: "palavra", label: "Palavra do dia" },
     { id: "comunicados", label: "Comunicados" },
     { id: "usuarios", label: "Usuários" },
+    { id: "modulos", label: "Módulos e telas" },
     { id: "auditoria", label: "Auditoria" },
     ...(isSuperadmin ? [{ id: "plataforma" as Tab, label: "Plataforma" }] : []),
   ];
@@ -733,6 +787,7 @@ export function AdminPage() {
         {tab === "palavra" && <DailyAdmin />}
         {tab === "comunicados" && <AnnouncementsAdmin />}
         {tab === "usuarios" && <UsersAdmin />}
+        {tab === "modulos" && <ModulesAdmin />}
         {tab === "auditoria" && <AuditAdmin />}
         {tab === "plataforma" && isSuperadmin && <PlatformAdmin />}
       </div>

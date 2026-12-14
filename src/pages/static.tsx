@@ -5,7 +5,6 @@ import { ShieldAlert } from "lucide-react";
 import { AuthLayout } from "../components/AppShell";
 import { ButtonLink, EmptyState } from "../components/ui";
 import { useTitle } from "../hooks/useTitle";
-import { useAuth } from "../auth/AuthProvider";
 
 const UPDATED = "9 de dezembro de 2026";
 
@@ -112,13 +111,12 @@ export function PrivacyPage() {
 
 export function ForbiddenPage() {
   useTitle("Acesso negado");
-  const { user } = useAuth();
   return (
     <div className="py-10">
       <h1 tabIndex={-1} className="sr-only">
         Acesso negado
       </h1>
-      <EmptyState icon={<ShieldAlert className="size-6" aria-hidden />} title="Você não tem acesso a esta área" action={<ButtonLink to={user ? "/inicio" : "/"}>Ir para o início</ButtonLink>}>
+      <EmptyState icon={<ShieldAlert className="size-6" aria-hidden />} title="Você não tem acesso a esta área" action={<ButtonLink to="/">Ir para o início</ButtonLink>}>
         Esta página é restrita à equipe de administração da Honra.
       </EmptyState>
     </div>

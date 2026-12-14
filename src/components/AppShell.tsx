@@ -7,7 +7,9 @@ import { useUnreadCount } from "../lib/queries";
 import { bridge, setAccount } from "../lib/bridge";
 import { supabase } from "../lib/supabase";
 import { registerActivityOnce } from "../lib/queries";
-import { PageLoader, cx } from "./ui";
+import { ButtonLink, EmptyState, PageLoader, cx } from "./ui";
+import { screenOff, useOffConfig } from "../lib/screens";
+import { Ban } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 function NoticeBanner() {
@@ -43,6 +45,13 @@ export function AccountSync() {
   useEffect(() => {
     bridge.signOut = signOut;
   }, [signOut]);
+  // Telas desativadas pela administração: o guia esconde dos menus e bloqueia a rota
+  const off = useOffConfig();
+  useEffect(() => {
+    if (!off.data) return;
+    bridge.disabled = off.data;
+    window.dispatchEvent(new Event("honra:disabled"));
+  }, [off.data]);
   useEffect(() => {
     setAccount(user ? { logged: true, name: profile?.full_name || user.email || "", email: user.email ?? "", avatar: profile?.avatar_url ?? null, admin: isAdmin, unread: unread.data ?? 0 } : { logged: false });
   }, [user, profile?.full_name, profile?.avatar_url, isAdmin, unread.data]);
@@ -88,6 +97,19 @@ export function AppShell() {
     </div>
   );
   return host ? createPortal(content, host) : content;
+}
+
+/** Bloqueia uma tela da conta desativada pela administração (administradores continuam acessando). */
+export function ScreenGate({ screen, children }: { screen: string; children: ReactNode }) {
+  const { isAdmin } = useAuth();
+  const off = useOffConfig();
+  if (!isAdmin && screenOff(off.data, screen))
+    return (
+      <EmptyState icon={<Ban className="size-6" aria-hidden />} title="Tela indisponível" action={<ButtonLink to="/">Voltar ao Início</ButtonLink>}>
+        Esta área foi desativada temporariamente pela equipe Honra.
+      </EmptyState>
+    );
+  return <>{children}</>;
 }
 
 /** Largura estreita para entrar, cadastrar e recuperar senha (dentro do mesmo layout). */
