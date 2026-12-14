@@ -690,8 +690,8 @@ function ModulesAdmin() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted">
-        Desligue um módulo inteiro ou só algumas telas. Para os usuários, o que estiver desligado some dos menus e, se alguém abrir o endereço, vê “Tela indisponível”.
-        Administradores continuam vendo tudo. O Início não pode ser desligado.
+        Desligue um módulo inteiro ou só algumas telas. O que estiver desligado some do app para todos (menus, Início, busca e atalhos) e, se alguém abrir o endereço, vê “Tela indisponível”.
+        Para religar, volte aqui. O Início não pode ser desligado.
       </p>
       {offCount > 0 && (
         <Button variant="outline" size="sm" className="self-start" disabled={busy} onClick={() => void save({ modules: [], screens: [] })}>

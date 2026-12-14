@@ -6,6 +6,7 @@ import { supabase, friendlyError } from "../lib/supabase";
 import { GOALS, GUIDE_SHORTCUTS, INTERESTS } from "../lib/catalog";
 import { firstName, timeAgo } from "../lib/format";
 import { useActivityDays, useMine } from "../lib/queries";
+import { hrefOff, screenOff, useOffConfig } from "../lib/screens";
 import { useAuth } from "../auth/AuthProvider";
 import { AuthLayout } from "../components/AppShell";
 import { Badge, Button, ButtonLink, Card, Checkbox, EmptyState, ErrorState, Progress, SectionTitle, Skeleton, cx } from "../components/ui";
@@ -183,6 +184,8 @@ export function ProfileDashboard() {
   const progress = useMine("reading_progress", { limit: 12 });
   const history = useMine("history", { limit: 6 });
   const notifications = useMine("notifications", { limit: 3 });
+  const off = useOffConfig();
+  const shortcuts = GUIDE_SHORTCUTS.filter(s => !hrefOff(off.data, s.href));
 
   const inProgress = (progress.data ?? []).filter(p => p.kind === "conteudo" && !p.completed);
   const lastChapter = (progress.data ?? []).find(p => p.kind === "capitulo");
@@ -232,7 +235,7 @@ export function ProfileDashboard() {
         <section aria-labelledby="h-rapido">
           <SectionTitle id="h-rapido">Acesso rápido</SectionTitle>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {GUIDE_SHORTCUTS.map(s => {
+            {shortcuts.map(s => {
               const Icon = shortcutIcon[s.icon];
               return (
                 <li key={s.href}>
@@ -284,9 +287,11 @@ export function ProfileDashboard() {
         <Card>
           <SectionTitle
             action={
-              <Link to="/meu-espaco?aba=historico" className="inline-flex min-h-11 items-center text-sm font-medium text-primary">
-                Ver tudo
-              </Link>
+              screenOff(off.data, "meu-espaco") ? undefined : (
+                <Link to="/meu-espaco?aba=historico" className="inline-flex min-h-11 items-center text-sm font-medium text-primary">
+                  Ver tudo
+                </Link>
+              )
             }
           >
             <span className="font-sans text-base font-semibold">Atividade recente</span>

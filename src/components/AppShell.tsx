@@ -99,11 +99,10 @@ export function AppShell() {
   return host ? createPortal(content, host) : content;
 }
 
-/** Bloqueia uma tela da conta desativada pela administração (administradores continuam acessando). */
+/** Bloqueia uma tela da conta desativada pela administração. */
 export function ScreenGate({ screen, children }: { screen: string; children: ReactNode }) {
-  const { isAdmin } = useAuth();
   const off = useOffConfig();
-  if (!isAdmin && screenOff(off.data, screen))
+  if (screenOff(off.data, screen))
     return (
       <EmptyState icon={<Ban className="size-6" aria-hidden />} title="Tela indisponível" action={<ButtonLink to="/">Voltar ao Início</ButtonLink>}>
         Esta área foi desativada temporariamente pela equipe Honra.

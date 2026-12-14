@@ -2311,7 +2311,7 @@ function search(q) {
       if (++verseTotal <= VERSE_LIMIT) results.push({ type: "Versículos", title: `${b.name} ${c}:${v}`, url: `#/biblia/${b.id}/${c}?v=${v}`, score: 0, preview: highlight(t, terms).replace(/SENHOR/g, '<span class="sc">Senhor</span>'), path: `${TEST[b.testament]} · NVI` });
     }
   }
-  const groups = TYPE_ORDER.map(type => ({ type, items: results.filter(r => r.type === type).sort((a, b) => b.score - a.score) })).filter(g => g.items.length);
+  const groups = TYPE_ORDER.map(type => ({ type, items: results.filter(r => r.type === type && !hrefOff(r.url)).sort((a, b) => b.score - a.score) })).filter(g => g.items.length);
   const vg = groups.find(g => g.type === "Versículos"); if (vg) vg.total = verseTotal;
   return { q, groups, total: results.length - Math.min(verseTotal, VERSE_LIMIT) + verseTotal, terms };
 }
@@ -2410,18 +2410,37 @@ const ACCT_SCREENS = [["/biblioteca", "library", "Biblioteca", "biblioteca"], ["
 window.HonraNav = () => [...NAVG.filter(g => g[0]), ["Sua conta", ACCT_SCREENS]].map(([group, items]) => ({ group, items: items.map(([href, , label, key]) => ({ key, label, href })) }));
 const OFFCFG = () => (window.HonraBridge && window.HonraBridge.disabled) || { modules: [], screens: [] };
 const navGroupOf = k => ACCT_SCREENS.some(x => x[3] === k) ? "Sua conta" : NAVG.find(g => g[0] && g[1].some(x => x[3] === k))?.[0];
-/* desativada para o usuário atual (administradores continuam vendo tudo) */
+/* desativada pela administração: some para todos (o painel de administração religa) */
 const isOff = k => {
   if (!k || k === "home" || k === "mais") return false;
-  const c = OFFCFG(), off = (c.screens || []).includes(k) || (c.modules || []).includes(navGroupOf(k));
-  return off && !(window.HonraBridge && window.HonraBridge.account && window.HonraBridge.account.admin);
+  const c = OFFCFG();
+  return (c.screens || []).includes(k) || (c.modules || []).includes(navGroupOf(k));
 };
+/* link interno ("#/personagens/pedro") → tela desativada? */
+const hrefOff = h => {
+  if (!h || !h.startsWith("#/")) return false;
+  const seg = h.slice(2).split(/[?/]/)[0]; if (!seg) return false;
+  const it = NAV.find(x => x[0] === h) || NAV.find(x => x[0].slice(2).split(/[?/]/)[0] === seg);
+  return isOff(navKey(it ? it[3] : seg));
+};
+/* esconde no conteúdo os cartões e itens de lista que levam a telas desativadas */
+function hideOffLinks(root) {
+  const c = OFFCFG(); if (!root || !((c.screens || []).length || (c.modules || []).length)) return;
+  root.querySelectorAll('a[href^="#/"]').forEach(a => {
+    if (!hrefOff(a.getAttribute("href"))) return;
+    const box = a.closest("li") || (/card|path|tile|item|res|sug/.test(a.className) ? a : null);
+    if (box) box.hidden = true;
+  });
+  root.querySelectorAll(".home-mod").forEach(m => { m.hidden = ![...m.querySelectorAll("li")].some(li => !li.hidden); });
+}
 function applyOff() {
   const side = $("#side"); if (!side) return;
   $$("[data-nav]", side).forEach(a => { a.closest("li").hidden = isOff(a.dataset.nav); });
   $$(".nav-main", side).forEach(ul => { const p = ul.previousElementSibling; if (p && p.classList.contains("nav-group")) p.hidden = !$$("li", ul).some(li => !li.hidden); });
 }
 window.addEventListener("honra:disabled", () => { applyOff(); renderAccount(); updateBottomNav(); if (!APP_PATH()) { STATE.key = null; route(); } });
+/* conteúdo desenhado pelo guia (telas, sugestões da busca, filtros) também passa pelo filtro */
+new MutationObserver(() => hideOffLinks(document.getElementById("conteudo"))).observe(document.getElementById("conteudo") || document.body, { childList: true, subtree: true });
 const STUDY_GROUP = k => (DATA.studies || []).find(s => "estudo-" + s.id === k)?.group;
 /* telas reunidas em uma só entrada do menu */
 /* estudos que viraram telas próprias */
