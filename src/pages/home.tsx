@@ -1,15 +1,14 @@
-/* Boas-vindas (onboarding) e Início personalizado. */
+/* Boas-vindas (onboarding) e quadros pessoais exibidos no Perfil. */
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, Bell, BookOpen, Compass, Cross, Flame, HandHeart, Heart, Library, ScrollText, Sparkles } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, Compass, Cross, Flame, HandHeart, Heart, Library, ScrollText } from "lucide-react";
 import { supabase, friendlyError } from "../lib/supabase";
 import { GOALS, GUIDE_SHORTCUTS, INTERESTS } from "../lib/catalog";
-import { firstName, greeting, timeAgo } from "../lib/format";
-import { useActivityDays, useAnnouncements, useContents, useDailyMessage, useMine, type Content } from "../lib/queries";
+import { firstName, timeAgo } from "../lib/format";
+import { useActivityDays, useMine } from "../lib/queries";
 import { useAuth } from "../auth/AuthProvider";
 import { AuthLayout } from "../components/AppShell";
-import { Avatar, Badge, Button, ButtonLink, Card, Checkbox, EmptyState, ErrorState, Progress, SectionTitle, Skeleton, cx } from "../components/ui";
-import { ContentCard } from "./library";
+import { Badge, Button, ButtonLink, Card, Checkbox, EmptyState, ErrorState, Progress, SectionTitle, Skeleton, cx } from "../components/ui";
 import { useTitle } from "../hooks/useTitle";
 
 function Chips({ options, value, onChange, label }: { options: readonly string[]; value: string[]; onChange: (v: string[]) => void; label: string }) {
@@ -66,7 +65,7 @@ export function OnboardingPage() {
     await supabase.rpc("refresh_achievements");
     await refreshProfile();
     setBusy(false);
-    navigate("/inicio", { replace: true });
+    navigate("/", { replace: true });
   }
 
   return (
@@ -177,26 +176,13 @@ function StreakCard() {
   );
 }
 
-export function HomePage() {
-  useTitle("Início");
-  const { user, profile } = useAuth();
-  const daily = useDailyMessage();
-  const featured = useContents({}, { featured: true, limit: 6 });
-  const latest = useContents({}, { limit: 30 });
+/** Quadros pessoais exibidos no Perfil: leitura em andamento, sequência, notificações,
+ *  atividade recente, objetivos e acesso rápido (antes ficavam na tela "Meu início"). */
+export function ProfileDashboard() {
+  const { profile } = useAuth();
   const progress = useMine("reading_progress", { limit: 12 });
   const history = useMine("history", { limit: 6 });
   const notifications = useMine("notifications", { limit: 3 });
-  const announcements = useAnnouncements(2);
-
-  const name = firstName(profile?.full_name) || "";
-  const dm = daily.data;
-  const recommended = useMemo(() => {
-    const ints = profile?.interests ?? [];
-    const all = latest.data ?? [];
-    const scored = all.map(c => ({ c, s: c.themes.filter(t => ints.includes(t)).length })).filter(x => x.s > 0);
-    scored.sort((a, b) => b.s - a.s);
-    return (scored.length ? scored.map(x => x.c) : all).slice(0, 4);
-  }, [latest.data, profile?.interests]);
 
   const inProgress = (progress.data ?? []).filter(p => p.kind === "conteudo" && !p.completed);
   const lastChapter = (progress.data ?? []).find(p => p.kind === "capitulo");
@@ -204,243 +190,145 @@ export function HomePage() {
   const unreadNotes = (notifications.data ?? []).filter(n => !n.read_at);
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex items-center gap-4">
-        <Avatar name={profile?.full_name || user?.email || ""} url={profile?.avatar_url} size={56} />
-        <div className="min-w-0">
-          <p className="text-sm text-muted">{new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p>
-          <h1 tabIndex={-1} className="truncate text-[1.75rem] outline-none sm:text-4xl">
-            {greeting()}
-            {name ? `, ${name}` : ""}!
-          </h1>
-        </div>
-      </header>
-
-      {/* Conteúdo do dia */}
-      <section aria-labelledby="h-dia">
-        {daily.isLoading ? (
-          <Skeleton className="h-48 w-full rounded-2xl" />
-        ) : dm ? (
-          <article className="relative overflow-hidden rounded-2xl bg-forest p-6 text-[#F4F2E9] shadow-card sm:p-8">
-            <img src="/brand/Isotipo-Honra-003.svg" alt="" aria-hidden className="pointer-events-none absolute -right-8 -top-8 size-48 opacity-10" />
-            <p id="h-dia" className="mb-3 flex items-center gap-2 text-sm font-medium uppercase tracking-wide text-[#C9D3C5]">
-              <Sparkles className="size-4" aria-hidden /> Palavra do dia
-            </p>
-            <h2 className="mb-3 text-2xl text-[#F4F2E9] sm:text-3xl">{dm.title}</h2>
-            {dm.verse_text && (
-              <blockquote className="scripture mb-2 max-w-[60ch] text-lg">
-                “{dm.verse_text}”<footer className="mt-1 font-sans text-sm text-[#C9D3C5]">{dm.verse_ref}</footer>
-              </blockquote>
-            )}
-            {dm.reflection && <p className="mt-3 max-w-[60ch] text-[#E2E3DA]">{dm.reflection}</p>}
-          </article>
-        ) : (
-          <article className="rounded-2xl bg-forest p-6 text-[#F4F2E9] shadow-card sm:p-8">
-            <p id="h-dia" className="mb-3 flex items-center gap-2 text-sm font-medium uppercase tracking-wide text-[#C9D3C5]">
-              <Sparkles className="size-4" aria-hidden /> Palavra do dia
-            </p>
-            <blockquote className="scripture max-w-[60ch] text-xl">
-              “Eu sou o caminho, a verdade e a vida. Ninguém vem ao Pai, a não ser por mim.”
-              <footer className="mt-1 font-sans text-sm text-[#C9D3C5]">João 14:6</footer>
-            </blockquote>
-          </article>
-        )}
-      </section>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="flex min-w-0 flex-col gap-8">
-          {/* Continue de onde parou */}
-          <section aria-labelledby="h-continue">
-            <SectionTitle id="h-continue">Continue de onde parou</SectionTitle>
-            {progress.isLoading ? (
-              <Skeleton className="h-24 w-full" />
-            ) : resume ? (
-              <Card className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">{resume.kind === "capitulo" ? <BookOpen className="size-6" aria-hidden /> : <Library className="size-6" aria-hidden />}</div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-muted">{resume.kind === "capitulo" ? "Último capítulo lido" : "Leitura em andamento"}</p>
-                  <p className="truncate text-lg font-semibold">{resume.title}</p>
-                  {resume.kind === "conteudo" && <Progress value={Number(resume.position) * 100} label={`Progresso em ${resume.title}`} />}
-                </div>
-                <ButtonLink to={resume.link || "/"} className="sm:w-auto">
-                  Continuar <ArrowRight className="size-4" aria-hidden />
-                </ButtonLink>
-              </Card>
-            ) : (
-              <EmptyState icon={<BookOpen className="size-6" aria-hidden />} title="Comece sua primeira leitura" action={<ButtonLink to="/#/biblia">Abrir a Bíblia</ButtonLink>}>
-                Quando você ler um capítulo ou conteúdo, ele aparece aqui para continuar depois.
-              </EmptyState>
-            )}
-          </section>
-
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex min-w-0 flex-col gap-6">
+        {/* Leitura em andamento */}
+        <section aria-labelledby="h-continue">
+          <SectionTitle id="h-continue">Leitura em andamento</SectionTitle>
+          {progress.isLoading ? (
+            <Skeleton className="h-24 w-full" />
+          ) : resume ? (
+            <Card className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">{resume.kind === "capitulo" ? <BookOpen className="size-6" aria-hidden /> : <Library className="size-6" aria-hidden />}</div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-muted">{resume.kind === "capitulo" ? "Último capítulo lido" : "Continue de onde parou"}</p>
+                <p className="truncate text-lg font-semibold">{resume.title}</p>
+                {resume.kind === "conteudo" && <Progress value={Number(resume.position) * 100} label={`Progresso em ${resume.title}`} />}
+              </div>
+              <ButtonLink to={resume.link || "/"} className="sm:w-auto">
+                Continuar <ArrowRight className="size-4" aria-hidden />
+              </ButtonLink>
+            </Card>
+          ) : (
+            <EmptyState icon={<BookOpen className="size-6" aria-hidden />} title="Comece sua primeira leitura" action={<ButtonLink to="/#/biblia">Abrir a Bíblia</ButtonLink>}>
+              Quando você ler um capítulo ou conteúdo, ele aparece aqui para continuar depois.
+            </EmptyState>
+          )}
           {inProgress.length > 1 && (
-            <section aria-labelledby="h-andamento">
-              <SectionTitle id="h-andamento">Em andamento</SectionTitle>
-              <ul className="flex flex-col gap-2">
-                {inProgress.slice(1, 5).map(p => (
-                  <li key={p.ref}>
-                    <Link to={p.link || "/biblioteca"} className="flex flex-col gap-2 h-card p-4 hover:border-line-strong">
-                      <span className="font-medium">{p.title}</span>
-                      <Progress value={Number(p.position) * 100} label={`Progresso em ${p.title}`} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {/* Recomendados */}
-          <section aria-labelledby="h-rec">
-            <SectionTitle
-              id="h-rec"
-              action={
-                <Link to="/biblioteca" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
-                  Ver biblioteca <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              }
-            >
-              {profile?.interests?.length ? "Para você" : "Recomendados"}
-            </SectionTitle>
-            {latest.isLoading ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Skeleton className="h-40" />
-                <Skeleton className="h-40" />
-              </div>
-            ) : latest.error ? (
-              <ErrorState message={friendlyError(latest.error)} onRetry={() => void latest.refetch()} />
-            ) : recommended.length ? (
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {recommended.map(c => (
-                  <li key={c.id}>
-                    <ContentCard c={c} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState title="Em breve, novos conteúdos">A equipe Honra está preparando conteúdos para você.</EmptyState>
-            )}
-          </section>
-
-          {/* Destaques */}
-          {(featured.data?.length ?? 0) > 0 && (
-            <section aria-labelledby="h-dest">
-              <SectionTitle id="h-dest">Destaques</SectionTitle>
-              <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-                {featured.data!.map((c: Content) => (
-                  <li key={c.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] lg:w-[40%]">
-                    <ContentCard c={c} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {/* Acesso rápido */}
-          <section aria-labelledby="h-rapido">
-            <SectionTitle id="h-rapido">Acesso rápido</SectionTitle>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {GUIDE_SHORTCUTS.map(s => {
-                const Icon = shortcutIcon[s.icon];
-                return (
-                  <li key={s.href}>
-                    <a href={s.href} className="flex h-full min-h-24 flex-col gap-2 h-card p-4 hover:border-line-strong">
-                      <Icon className="size-6 text-primary" aria-hidden />
-                      <span className="font-semibold leading-tight">{s.label}</span>
-                      <span className="text-sm leading-snug text-muted">{s.desc}</span>
-                    </a>
-                  </li>
-                );
-              })}
+            <ul className="mt-3 flex flex-col gap-2">
+              {inProgress.slice(1, 5).map(p => (
+                <li key={p.ref}>
+                  <Link to={p.link || "/biblioteca"} className="flex flex-col gap-2 h-card p-4 hover:border-line-strong">
+                    <span className="font-medium">{p.title}</span>
+                    <Progress value={Number(p.position) * 100} label={`Progresso em ${p.title}`} />
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </section>
-        </div>
-
-        <aside className="flex flex-col gap-6" aria-label="Seu resumo">
-          <StreakCard />
-
-          <Card>
-            <SectionTitle
-              action={
-                <Link to="/notificacoes" className="inline-flex min-h-11 items-center text-sm font-medium text-primary">
-                  Ver todas
-                </Link>
-              }
-            >
-              <span className="flex items-center gap-2 font-sans text-base font-semibold">
-                <Bell className="size-5 text-primary" aria-hidden /> Notificações
-              </span>
-            </SectionTitle>
-            {notifications.isLoading ? (
-              <Skeleton className="h-16" />
-            ) : unreadNotes.length ? (
-              <ul className="flex flex-col gap-3">
-                {unreadNotes.map(n => (
-                  <li key={n.id}>
-                    <Link to={n.link || "/notificacoes"} className="block rounded-lg p-1 hover:bg-card-2">
-                      <p className="text-sm font-medium">{n.title}</p>
-                      <p className="text-xs text-muted">{timeAgo(n.created_at)}</p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted">Tudo em dia por aqui.</p>
-            )}
-          </Card>
-
-          <Card>
-            <h2 className="mb-3 font-sans text-base font-semibold">Atividade recente</h2>
-            {history.isLoading ? (
-              <Skeleton className="h-24" />
-            ) : history.data?.length ? (
-              <ul className="flex flex-col gap-1">
-                {history.data.map(h => (
-                  <li key={h.id}>
-                    <a href={h.link || "/"} className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-1 hover:bg-card-2">
-                      <span className="truncate text-sm">{h.title}</span>
-                      <span className="shrink-0 text-xs text-muted">{timeAgo(h.visited_at)}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted">Suas leituras recentes aparecem aqui.</p>
-            )}
-          </Card>
-
-          {(announcements.data?.length ?? 0) > 0 && (
-            <Card>
-              <h2 className="mb-3 font-sans text-base font-semibold">Comunicados</h2>
-              <ul className="flex flex-col gap-3">
-                {announcements.data!.map(a => (
-                  <li key={a.id}>
-                    <p className="font-medium">{a.title}</p>
-                    {a.body && <p className="text-sm text-muted">{a.body}</p>}
-                    {a.link && (
-                      <Link to={a.link} className="text-sm font-medium text-primary underline">
-                        Saiba mais
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </Card>
           )}
+        </section>
 
-          {(profile?.goals?.length ?? 0) > 0 && (
-            <Card>
-              <h2 className="mb-3 font-sans text-base font-semibold">Seus objetivos</h2>
-              <div className="flex flex-wrap gap-2">
-                {profile!.goals.map(g => (
-                  <Badge key={g} tone="primary">
-                    {g}
-                  </Badge>
-                ))}
-              </div>
-            </Card>
-          )}
-        </aside>
+        {/* Acesso rápido */}
+        <section aria-labelledby="h-rapido">
+          <SectionTitle id="h-rapido">Acesso rápido</SectionTitle>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {GUIDE_SHORTCUTS.map(s => {
+              const Icon = shortcutIcon[s.icon];
+              return (
+                <li key={s.href}>
+                  <a href={s.href} className="flex h-full min-h-24 flex-col gap-2 h-card p-4 hover:border-line-strong">
+                    <Icon className="size-6 text-primary" aria-hidden />
+                    <span className="font-semibold leading-tight">{s.label}</span>
+                    <span className="text-sm leading-snug text-muted">{s.desc}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
+
+      <aside className="flex flex-col gap-6" aria-label="Seu resumo">
+        <StreakCard />
+
+        <Card>
+          <SectionTitle
+            action={
+              <Link to="/notificacoes" className="inline-flex min-h-11 items-center text-sm font-medium text-primary">
+                Ver todas
+              </Link>
+            }
+          >
+            <span className="flex items-center gap-2 font-sans text-base font-semibold">
+              <Bell className="size-5 text-primary" aria-hidden /> Notificações
+            </span>
+          </SectionTitle>
+          {notifications.isLoading ? (
+            <Skeleton className="h-16" />
+          ) : unreadNotes.length ? (
+            <ul className="flex flex-col gap-3">
+              {unreadNotes.map(n => (
+                <li key={n.id}>
+                  <Link to={n.link || "/notificacoes"} className="block rounded-lg p-1 hover:bg-card-2">
+                    <p className="text-sm font-medium">{n.title}</p>
+                    <p className="text-xs text-muted">{timeAgo(n.created_at)}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted">Tudo em dia por aqui.</p>
+          )}
+        </Card>
+
+        <Card>
+          <SectionTitle
+            action={
+              <Link to="/meu-espaco?aba=historico" className="inline-flex min-h-11 items-center text-sm font-medium text-primary">
+                Ver tudo
+              </Link>
+            }
+          >
+            <span className="font-sans text-base font-semibold">Atividade recente</span>
+          </SectionTitle>
+          {history.isLoading ? (
+            <Skeleton className="h-24" />
+          ) : history.data?.length ? (
+            <ul className="flex flex-col gap-1">
+              {history.data.map(h => (
+                <li key={h.id}>
+                  <a href={h.link || "/"} className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-1 hover:bg-card-2">
+                    <span className="truncate text-sm">{h.title}</span>
+                    <span className="shrink-0 text-xs text-muted">{timeAgo(h.visited_at)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted">Suas leituras recentes aparecem aqui.</p>
+          )}
+        </Card>
+
+        <Card>
+          <h2 className="mb-3 font-sans text-base font-semibold">Seus objetivos</h2>
+          {(profile?.goals?.length ?? 0) > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {profile!.goals.map(g => (
+                <Badge key={g} tone="primary">
+                  {g}
+                </Badge>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted">
+              Nenhum objetivo escolhido.{" "}
+              <Link to="/perfil/editar" className="font-medium text-primary underline">
+                Definir objetivos
+              </Link>
+            </p>
+          )}
+        </Card>
+      </aside>
     </div>
   );
 }

@@ -169,6 +169,21 @@ export function LegacySync() {
     async (d: VersesDetail) => {
     if (!user) return;
     const ref = verseRef(d.book, d.ch, d.verses);
+    // Favoritar de novo um trecho que já está nos favoritos remove o favorito (alternância)
+    const existing = await supabase.from("favorites").select("id, ref").eq("user_id", user.id).eq("kind", "versiculo").like("ref", `${d.book}.${d.ch}:%`);
+    const sel = new Set(d.verses);
+    const overlap = (existing.data ?? []).filter(f => expandVerses(f.ref.split(":")[1] ?? "").some(v => sel.has(v)));
+    const covered = new Set(overlap.flatMap(f => expandVerses(f.ref.split(":")[1] ?? "")));
+    if (overlap.length && d.verses.every(v => covered.has(v))) {
+      const del = await supabase.from("favorites").delete().in("id", overlap.map(f => f.id));
+      guideToast(del.error ? friendlyError(del.error) : "Removido dos favoritos");
+      if (!del.error) {
+        void qc.invalidateQueries({ queryKey: ["mine", "favorites"] });
+        const r = lastGuideRoute();
+        if (r) void paint(r);
+      }
+      return;
+    }
     const { error } = await supabase
       .from("favorites")
       .upsert({ user_id: user.id, kind: "versiculo", ref, title: d.label.slice(0, 200), excerpt: d.text.slice(0, 1200), link: toInternalLink(d.url) }, { onConflict: "user_id,kind,ref", ignoreDuplicates: true });

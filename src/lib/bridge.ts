@@ -14,6 +14,8 @@ export interface HonraBridgeApi {
   showIosHelp: () => void;
   /** Encerra a sessão (usado pelo menu da conta no cabeçalho do guia). */
   signOut?: () => Promise<void>;
+  /** Módulos e telas desativados pela administração (o guia esconde dos menus e bloqueia a rota). */
+  disabled?: { modules: string[]; screens: string[] };
 }
 export interface RouteDetail {
   path: string;
@@ -40,6 +42,8 @@ declare global {
     HonraBridge?: HonraBridgeApi;
     /** Lista suspensa da marca (definida pelo guia em legacy/parts/7-app.js). */
     HonraDD?: { enhance: (root: ParentNode) => void };
+    /** Catálogo de módulos e telas do app (definido pelo guia). */
+    HonraNav?: () => Array<{ group: string; items: Array<{ key: string; label: string; href: string }> }>;
   }
   interface WindowEventMap {
     "honra:route": CustomEvent<RouteDetail>;

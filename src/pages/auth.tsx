@@ -304,7 +304,7 @@ export function ResetPasswordPage() {
     setBusy(false);
     if (error) return setError(friendlyError(error));
     toast("Senha alterada com sucesso.");
-    navigate("/inicio", { replace: true });
+    navigate("/", { replace: true });
   }
 
   if (loading || (!user && !waited))

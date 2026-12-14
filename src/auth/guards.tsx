@@ -27,7 +27,7 @@ export function GuestOnly({ children }: { children: ReactNode }) {
   if (loading) return <PageLoader />;
   if (user) {
     const next = new URLSearchParams(loc.search).get("next");
-    return <Navigate to={next && next.startsWith("/") && !next.startsWith("//") ? next : "/inicio"} replace />;
+    return <Navigate to={next && next.startsWith("/") && !next.startsWith("//") ? next : "/"} replace />;
   }
   return <>{children}</>;
 }

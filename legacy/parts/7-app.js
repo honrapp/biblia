@@ -28,6 +28,7 @@ const ICONS = {
   bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
   marker: '<path d="m9 15-4 4h5l2-2"/><path d="m9 15 8.5-8.5a2.1 2.1 0 0 1 3 3L12 18z"/>',
+  roller: '<rect x="3" y="3" width="15" height="6" rx="2"/><path d="M18 6h1.5A1.5 1.5 0 0 1 21 7.5v2a2 2 0 0 1-2 2h-6.5a1.5 1.5 0 0 0-1.5 1.5V15"/><rect x="9" y="15" width="4" height="6" rx="1"/>',
   shieldk: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
@@ -1015,6 +1016,10 @@ V.about = () => {
   };
 };
 
+V.off = () => ({
+  title: "Tela indisponível", crumbs: [["Início", "#/"], ["Tela indisponível"]],
+  html: `<header class="page-head"><h1 tabindex="-1">Tela indisponível</h1><p class="lede">Esta área foi desativada temporariamente pela equipe Honra.</p></header><p><a class="btn primary" href="#/">${icon("home")}Voltar ao Início</a></p>`
+});
 V.notFound = () => ({
   title: "Página não encontrada", crumbs: [["Início", "#/"], ["Página não encontrada"]],
   html: `<header class="page-head"><h1 tabindex="-1">Página não encontrada</h1><p class="lede">O endereço não corresponde a nenhuma área do guia. Verifique o link ou use um dos caminhos abaixo.</p></header>
@@ -2400,6 +2405,23 @@ const NAVG = [
   ["Sobre", [["#/sobre-o-app", "info", "Sobre a Honra", "sobre-o-app"]]]
 ];
 const NAV = NAVG.flatMap(g => g[1]);
+/* Módulos e telas que a administração pode desativar (o React lê este catálogo no painel) */
+const ACCT_SCREENS = [["/biblioteca", "library", "Biblioteca", "biblioteca"], ["/meu-espaco", "bookmark", "Meu Espaço", "meu-espaco"]];
+window.HonraNav = () => [...NAVG.filter(g => g[0]), ["Sua conta", ACCT_SCREENS]].map(([group, items]) => ({ group, items: items.map(([href, , label, key]) => ({ key, label, href })) }));
+const OFFCFG = () => (window.HonraBridge && window.HonraBridge.disabled) || { modules: [], screens: [] };
+const navGroupOf = k => ACCT_SCREENS.some(x => x[3] === k) ? "Sua conta" : NAVG.find(g => g[0] && g[1].some(x => x[3] === k))?.[0];
+/* desativada para o usuário atual (administradores continuam vendo tudo) */
+const isOff = k => {
+  if (!k || k === "home" || k === "mais") return false;
+  const c = OFFCFG(), off = (c.screens || []).includes(k) || (c.modules || []).includes(navGroupOf(k));
+  return off && !(window.HonraBridge && window.HonraBridge.account && window.HonraBridge.account.admin);
+};
+function applyOff() {
+  const side = $("#side"); if (!side) return;
+  $$("[data-nav]", side).forEach(a => { a.closest("li").hidden = isOff(a.dataset.nav); });
+  $$(".nav-main", side).forEach(ul => { const p = ul.previousElementSibling; if (p && p.classList.contains("nav-group")) p.hidden = !$$("li", ul).some(li => !li.hidden); });
+}
+window.addEventListener("honra:disabled", () => { applyOff(); renderAccount(); updateBottomNav(); if (!APP_PATH()) { STATE.key = null; route(); } });
 const STUDY_GROUP = k => (DATA.studies || []).find(s => "estudo-" + s.id === k)?.group;
 /* telas reunidas em uma só entrada do menu */
 /* estudos que viraram telas próprias */
@@ -2430,7 +2452,7 @@ V.more = () => ({
   title: "Mais", crumbs: null,
   html: `<header class="page-head"><p class="eyebrow">Todas as telas</p><h1 tabindex="-1">Explore a Honra</h1><p class="lede">Tudo o que o app oferece, organizado por módulos.</p></header>
     ${filterBar(".mcard", "tela", "telas", fSearch("Buscar uma tela"))}
-    ${NAVG.filter(g => g[0]).map(([t, items]) => `<section class="more-grp" data-group aria-label="${esc(t)}"><h2 class="more-h">${esc(t)}</h2><div class="more-grid">${items.map(([h, ic, l, k]) => `<a class="ucard glass mcard" href="${h}" data-q="${esc(fold(t + " " + l + " " + (NAV_DESC[k] || "")))}"><span class="hp-ic">${icon(ic)}</span><strong>${esc(l)}</strong><span>${esc(NAV_DESC[k] || "")}</span></a>`).join("")}</div></section>`).join("")}`
+    ${NAVG.filter(g => g[0]).map(([t, items]) => [t, items.filter(x => !isOff(x[3]))]).filter(g => g[1].length).map(([t, items]) => `<section class="more-grp" data-group aria-label="${esc(t)}"><h2 class="more-h">${esc(t)}</h2><div class="more-grid">${items.map(([h, ic, l, k]) => `<a class="ucard glass mcard" href="${h}" data-q="${esc(fold(t + " " + l + " " + (NAV_DESC[k] || "")))}"><span class="hp-ic">${icon(ic)}</span><strong>${esc(l)}</strong><span>${esc(NAV_DESC[k] || "")}</span></a>`).join("")}</div></section>`).join("")}`
 });
 let sideTestament = "at";
 function sideBooks(cur) {
@@ -2456,7 +2478,7 @@ function renderSide(section, cur) {
     <div class="side-books"><p class="side-label" id="sideBooksLbl">Livros</p><div id="sideSeg"></div><div id="sideList"></div></div>`;
     side.dataset.built = "1";
   }
-  renderAccount();
+  renderAccount(); applyOff();
   const k = navKey(section);
   $$("[data-nav]", side).forEach(a => { if (a.dataset.nav === k && !APP_PATH()) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const key = sideTestament + "|" + (cur?.book?.id || "") + "|" + (cur?.ch || "");
@@ -2495,7 +2517,7 @@ function renderAccount() {
   const a = ACCT();
   const acct = $("#acctBtn"), bell = $("#bellBtn");
   if (acct) {
-    acct.href = a.logged ? "/inicio" : "/entrar";
+    acct.href = a.logged ? "/perfil" : "/entrar";
     acct.setAttribute("aria-label", a.logged ? "Sua área: " + (a.name || "conta") : "Entrar ou criar conta");
     acct.title = a.logged ? "Sua conta" : "Entrar";
     if (a.logged) { acct.setAttribute("aria-haspopup", "menu"); acct.setAttribute("aria-expanded", String(!!$("#acctMenu") && !$("#acctMenu").hidden)); acct.setAttribute("aria-controls", "acctMenu"); }
@@ -2506,15 +2528,20 @@ function renderAccount() {
   const box = $("#sideAccount"); if (!box) return;
   /* logado: as telas da conta ficam no menu da foto do perfil (cabeçalho), não no menu lateral */
   if (a.logged) { box.innerHTML = ""; return; }
-  const items = a.logged
-    ? [["/inicio", "home", "Meu início", "Saudação, progresso e recomendações."], ["/meu-espaco", "bookmark", "Meu Espaço", "Favoritos, anotações, marcações e histórico."], ["/biblioteca", "library", "Biblioteca", "Conteúdos publicados pela equipe Honra."], ["/notificacoes", "bell", "Notificações", a.unread ? a.unread + " não lidas" : "Avisos e lembretes."], ["/perfil", "user", "Perfil", "Sua foto, informações e progresso."], ["/configuracoes", "sliders", "Configurações", "Privacidade, notificações, senha e dados."]].concat(a.admin ? [["/admin", "shieldk", "Administração", "Conteúdos, usuários e plataforma."]] : [])
-    : [["/entrar", "user", "Entrar ou criar conta", "Salve favoritos, anotações e seu progresso."], ["/biblioteca", "library", "Biblioteca", "Conteúdos publicados pela equipe Honra."]];
+  const items = (a.logged
+    ? [["/meu-espaco", "bookmark", "Meu Espaço", "Favoritos, anotações, marcações e histórico."], ["/biblioteca", "library", "Biblioteca", "Conteúdos publicados pela equipe Honra."], ["/notificacoes", "bell", "Notificações", a.unread ? a.unread + " não lidas" : "Avisos e lembretes."], ["/perfil", "user", "Perfil", "Sua foto, informações e progresso."], ["/configuracoes", "sliders", "Configurações", "Privacidade, notificações, senha e dados."]].concat(a.admin ? [["/admin", "shieldk", "Administração", "Conteúdos, usuários e plataforma."]] : [])
+    : [["/entrar", "user", "Entrar ou criar conta", "Salve favoritos, anotações e seu progresso."], ["/biblioteca", "library", "Biblioteca", "Conteúdos publicados pela equipe Honra."]]).filter(x => !isOff(x[0].slice(1)));
   const P = APP_PATH();
   box.innerHTML = `<p class="nav-group">${a.logged ? "Sua conta" : "Conta"}</p><ul class="nav-main">${items.map(([h, ic, l, d]) => `<li><a href="${h}"${P && (P === h || P.startsWith(h + "/")) ? ' aria-current="page"' : ""}><span class="nm-ic">${icon(ic)}</span><span class="nm-t"><span>${esc(l)}</span><small>${esc(d)}</small></span></a></li>`).join("")}</ul>`;
 }
-window.addEventListener("honra:account", () => { renderAccount(); updateBottomNav(); if (!$("#acctMenu")?.hidden) renderAcctMenu(); });
+let WAS_ADMIN = false;
+window.addEventListener("honra:account", () => {
+  renderAccount(); updateBottomNav(); applyOff(); if (!$("#acctMenu")?.hidden) renderAcctMenu();
+  /* virou (ou deixou de ser) administrador: telas desativadas passam a aparecer (ou somem) */
+  const adm = !!ACCT().admin; if (adm !== WAS_ADMIN) { WAS_ADMIN = adm; if (!APP_PATH() && (OFFCFG().screens.length || OFFCFG().modules.length)) { STATE.key = null; route(); } }
+});
 /* Menu "Sua conta": abre ao tocar na foto do perfil no cabeçalho */
-const ACCT_ITEMS = a => [["/inicio", "home", "Meu início"], ["/meu-espaco", "bookmark", "Meu Espaço"], ["/biblioteca", "library", "Biblioteca"], ["/notificacoes", "bell", "Notificações", a.unread || 0], ["/perfil", "user", "Perfil"], ["/configuracoes", "sliders", "Configurações"]].concat(a.admin ? [["/admin", "shieldk", "Administração"]] : []);
+const ACCT_ITEMS = a => [["/meu-espaco", "bookmark", "Meu Espaço"], ["/biblioteca", "library", "Biblioteca"], ["/notificacoes", "bell", "Notificações", a.unread || 0], ["/perfil", "user", "Perfil"], ["/configuracoes", "sliders", "Configurações"]].filter(x => !isOff(x[0].slice(1))).concat(a.admin ? [["/admin", "shieldk", "Administração"]] : []);
 function renderAcctMenu() {
   let m = $("#acctMenu");
   if (!m) { m = document.createElement("div"); m.id = "acctMenu"; m.className = "acct-menu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", "Sua conta"); m.hidden = true; document.body.appendChild(m); }
@@ -2570,11 +2597,13 @@ function updateBottomNav(section) {
   const grp = k => k === "vida-com-deus" ? NAVG.find(g => g[0] === "Vida com Deus") : NAVG.find(g => g[1].some(x => x[3] === navKey(k)));
   const on = k => k === navKey(cur) || (k !== "home" && grp(k) && grp(k) === grp(cur));
   const A = ACCT(), P = APP_PATH();
-  const isOn = k => P ? (k === "home" && P === "/inicio") : on(k);
-  const acctOn = P && (A.logged ? P === "/meu-espaco" : P === "/entrar" || P === "/cadastro");
-  const inMain = P ? (P === "/inicio" || acctOn) : BOTTOM.some(x => on(x[3]));
-  nav.innerHTML = BOTTOM.map(([h, ic, l, k]) => `<a href="${k === "home" && A.logged ? "/inicio" : h}" ${isOn(k) ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
-    (A.logged ? `<a href="/meu-espaco"${acctOn ? ' aria-current="page"' : ""}>${icon("bookmark")}<span>Meu Espaço</span></a>` : `<a href="/entrar"${acctOn ? ' aria-current="page"' : ""}>${icon("user")}<span>Entrar</span></a>`) +
+  const isOn = k => P ? false : on(k);
+  const BOT = BOTTOM.filter(x => !isOff(x[3])), mine = A.logged && !isOff("meu-espaco");
+  const acctOn = P && (A.logged ? P === (mine ? "/meu-espaco" : "/perfil") : P === "/entrar" || P === "/cadastro");
+  const inMain = P ? acctOn : BOTTOM.some(x => on(x[3]));
+  nav.style.gridTemplateColumns = `repeat(${BOT.length + 2},1fr)`;
+  nav.innerHTML = BOT.map(([h, ic, l, k]) => `<a href="${h}" ${isOn(k) ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("") +
+    (mine ? `<a href="/meu-espaco"${acctOn ? ' aria-current="page"' : ""}>${icon("bookmark")}<span>Meu Espaço</span></a>` : A.logged ? `<a href="/perfil"${acctOn ? ' aria-current="page"' : ""}>${icon("user")}<span>Perfil</span></a>` : `<a href="/entrar"${acctOn ? ' aria-current="page"' : ""}>${icon("user")}<span>Entrar</span></a>`) +
     `<a href="#/mais" id="moreBtn" role="button" aria-controls="side" aria-expanded="${$("#side")?.classList.contains("open") ? "true" : "false"}" ${!inMain && (cur || P) ? 'class="on"' : ""}>${icon("menu")}<span>Mais</span></a>`;
 }
 function openSide(open) {
@@ -2651,14 +2680,15 @@ function route() {
   else if (a === "sobre") view = V.about();
   else if (a === "busca") view = V.search(r.q.get("q") || "");
   else { view = V.notFound(); section = ""; }
+  if (isOff(navKey(section))) { view = V.off(); cur = null; }
   render(view, r, section, cur);
 }
 
 let observer;
 function modNav(section) {
   const g = NAVG.find(g => g[0] && g[1].some(x => x[3] === section));
-  if (!g || g[1].length < 2) return "";
-  return `<nav class="modnav" aria-label="${esc(g[0])}"><span class="modnav-t">${esc(g[0])}</span>${g[1].map(([h, ic, l, k]) => `<a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("")}</nav>`;
+  if (!g || g[1].filter(x => !isOff(x[3])).length < 2) return "";
+  return `<nav class="modnav" aria-label="${esc(g[0])}"><span class="modnav-t">${esc(g[0])}</span>${g[1].filter(x => !isOff(x[3])).map(([h, ic, l, k]) => `<a href="${h}" ${k === section ? 'aria-current="page"' : ""}>${icon(ic)}<span>${l}</span></a>`).join("")}</nav>`;
 }
 document.addEventListener("input", e => { if (e.target.matches("[data-vsearch]")) versesFilter(); });
 document.addEventListener("change", e => { if (e.target.matches("[data-vsearch]")) versesFilter(); });
@@ -2971,7 +3001,7 @@ function selInfo() {
 }
 function updateSelbar() {
   const bar = $("#selbar"), info = selInfo();
-  if (!bar.dataset.ready) { bar.querySelectorAll("[data-sel]").forEach(el => el.innerHTML = icon({ copy: "copy", link: "link", image: "image", share: "share", clear: "x", fav: "heart", mark: "marker", note: "pen" }[el.dataset.sel])); bar.dataset.ready = 1; }
+  if (!bar.dataset.ready) { bar.querySelectorAll("[data-sel]").forEach(el => el.innerHTML = icon({ copy: "copy", link: "link", image: "image", share: "share", clear: "x", fav: "heart", mark: "roller", note: "pen" }[el.dataset.sel])); bar.dataset.ready = 1; }
   bar.hidden = !info;
   if (info) { $("#selLabel").textContent = info.label; bar.setAttribute("aria-label", "Ações para " + info.label); }
 }
